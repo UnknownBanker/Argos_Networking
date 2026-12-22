@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,6 +52,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private class TNode(
     val key: String,
@@ -264,10 +267,15 @@ private fun shareNetworkMapPdf(context: Context, devices: List<Device>, lan: Loc
 
 @Composable
 fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
-    val context = LocalContext.current
+    val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val colors = MaterialTheme.colorScheme
-    val lan = remember(context) { runCatching { NetScanner.getLocalNet(context) }.getOrNull() }
+    var lan by remember(context) { mutableStateOf<LocalNet?>(null) }
+    LaunchedEffect(context) {
+        lan = withContext(Dispatchers.IO) {
+            runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+        }
+    }
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Text("Network Map", style = MaterialTheme.typography.titleLarge)
@@ -352,10 +360,11 @@ fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
     }
 
     Spacer(Modifier.height(8.dp))
-    if (lan != null) {
-        val networkAddress = NetLogic.fmt(lan.ip and NetLogic.maskOf(lan.prefix))
-        val speed = lan.linkSpeedMbps?.let { " · Link $it Mbps" } ?: ""
-        Text("Network: $networkAddress/${lan.prefix} · ${lan.type}$speed", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    val currentLan = lan
+    if (currentLan != null) {
+        val networkAddress = NetLogic.fmt(currentLan.ip and NetLogic.maskOf(currentLan.prefix))
+        val speed = currentLan.linkSpeedMbps?.let { " · Link $it Mbps" } ?: ""
+        Text("Network: $networkAddress/${currentLan.prefix} · ${currentLan.type}$speed", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
     Text("$identifiedCount of ${devices.size} devices have a hostname, manufacturer, or device-type match · $categoryCount categories", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
 
