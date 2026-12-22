@@ -1,0 +1,107 @@
+# This workflow creates a signed Debug APK from the Code-Corrections branch.
+# It is intended for testing code fixes before those fixes are reviewed and merged.
+# It does not create a Release APK and does not publish anything outside GitHub Actions artifacts.
+name: Argos Code-Corrections
+
+# workflow_dispatch makes this a manually started workflow.
+# Select the Code-Corrections branch in the Actions page before starting the build.
+on:
+  workflow_dispatch:
+
+# Builds started on the same branch share a concurrency group.
+# If a newer Debug build starts on that branch, an older in-progress build is cancelled.
+# Builds on different branches use different groups and therefore do not cancel each other.
+concurrency:
+  group: argos-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+# Give the workflow only read access to repository contents.
+# The build does not need permission to push commits, create releases, or modify repository settings.
+permissions:
+  contents: read
+
+jobs:
+  # This job checks out the selected revision, prepares the Android build environment,
+  # signs the Debug APK with the persistent Debug keystore, verifies its signature,
+  # and stores the APK as a downloadable workflow artifact.
+  debug-apk:
+    name: Code-Corrections Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the exact commit that triggered this workflow.
+      # github.sha keeps the build tied to the selected branch revision even if the branch moves later.
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      # Install the Eclipse Temurin distribution of JDK 25.
+      # Java is required by the Android Gradle Plugin and the Gradle build process.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Install Gradle 9.6.0 and configure the Gradle environment.
+      # Keeping the Gradle version fixed makes CI builds consistent with the project toolchain.
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v5.0.2
+        with:
+          gradle-version: '9.6.0'
+
+      # Confirm that all four persistent Debug signing secrets exist before starting the build.
+      # The Base64 secret contains the keystore file; the other three values unlock the keystore
+      # and identify the signing key. The workflow stops here if any required value is missing.
+      - name: Validate persistent debug signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing ANDROID_DEBUG_KEYSTORE_BASE64 repository secret" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Missing ANDROID_DEBUG_KEYSTORE_PASSWORD repository secret" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing ANDROID_DEBUG_KEY_ALIAS repository secret" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_DEBUG_KEY_PASSWORD repository secret" && exit 1)
+
+      # Decode the Base64-encoded keystore into the runner's temporary directory.
+      # chmod 600 restricts file access to the runner user; the keystore is not added to the repository.
+      - name: Prepare persistent debug signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/argos-debug.jks"
+          chmod 600 "$RUNNER_TEMP/argos-debug.jks"
+
+      # Pass the temporary keystore path and its credentials to the Android Gradle build.
+      # The Gradle configuration reads these ANDROID_DEBUG_* environment variables to sign
+      # the Debug variant. assembleDebug builds only the Debug APK, not the Release variant.
+      - name: Build Debug APK
+        env:
+          ANDROID_DEBUG_KEYSTORE_PATH: ${{ runner.temp }}/argos-debug.jks
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+          ANDROID_DEBUG_KEY_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEY_PASSWORD }}
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      # Locate the newest Android SDK Build Tools apksigner executable.
+      # First confirm the tool exists, then verify the generated APK's signing information.
+      # A missing APK, missing apksigner, or invalid signature makes this step fail.
+      - name: Verify Debug APK signature
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
+
+      # Upload the verified APK to this workflow run as an artifact.
+      # It can be downloaded from the run's summary page and is retained for 14 days.
+      # if-no-files-found: error prevents a successful upload step when the expected APK is absent.
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Argos Code-Corrections APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
