@@ -397,7 +397,9 @@ private fun RefSubnetResults(output: String) {
             val needLine = needLines.getOrNull(index).orEmpty()
             val needMatch = Regex("Need\\s+(\\d+)\\s+hosts\\s+\\(usable:\\s*(\\d+)").find(needLine)
             val requestedHosts = needMatch?.groupValues?.getOrNull(1).orEmpty()
-            val networkIp = NetLogic.parseIp(network.substringBefore('/'))            val prefix = network.substringAfter('/', "").toIntOrNull()?.takeIf { it in 0..32 }            val derivedBroadcast = if (networkIp != null && prefix != null) {
+            val networkIp = NetLogic.parseIp(network.substringBefore('/'))
+            val prefix = network.substringAfter('/', "").toIntOrNull()?.takeIf { it in 0..32 }
+            val derivedBroadcast = if (networkIp != null && prefix != null) {
                 NetLogic.fmt(networkIp + (1L shl (32 - prefix)) - 1L)
             } else ""
             val derivedFirst = if (networkIp != null && prefix != null) {
@@ -796,3 +798,5 @@ fun ReferenceSummaryScreen() {
         }
         Spacer(Modifier.height(10.dp))
         output?.let { RefResult("SUMMARIZATION RESULT", it) }
+    }
+}
