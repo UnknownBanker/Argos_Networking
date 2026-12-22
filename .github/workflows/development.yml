@@ -1,7 +1,7 @@
 # This workflow creates a signed Debug APK from the Development branch.
 # It is intended for testing new tools and functions before those fixes are reviewed and merged.
 # It does not create a Release APK and does not publish anything outside GitHub Actions artifacts.
-name: Argos Development APK
+name: Argos Development
 
 # workflow_dispatch makes this a manually started workflow.
 # Select the Development branch in the Actions page before starting the build.
