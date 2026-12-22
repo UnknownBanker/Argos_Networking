@@ -229,11 +229,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     if (screen in screensWithIndependentVerticalScroll) Modifier
                     else Modifier.verticalScroll(rememberScrollState())
                 )) {
-                    if (screen != "home" && screen != "devices_home" && screen !in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) {
-                        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("NETWORK UTILITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                        }
-                    }
                     key(screenResetKey) {
                     if (screen == "devices_home") {
                         IpAddressLookupScreen()
