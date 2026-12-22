@@ -70,7 +70,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "network_scan" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "bluetooth_scan", "saved_devices", "tethering", "radio" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
             "connectivity" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
-            "map", "history" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
+            "map", "history" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "device_security" -> { backStack = listOf("home", "hub_diagnostics"); screen = "hub_diagnostics" }
             else -> {
                 if (backStack.size > 1) backStack = backStack.dropLast(1)
@@ -233,7 +233,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     if (screen.startsWith("hub_")) {
                         val hubTools = when (screen) {
                             "hub_discovery" -> listOf(
-                                listOf("Connectivity", "Wi-Fi, mobile, Bluetooth and tethering", "connectivity"),
                                 listOf("Network Scan", "Discover devices on the connected network", "network_scan"),
                                 listOf("Scan History", "Previous scan reports", "history"),
                                 listOf("Network Map", "Visual device map", "map")
