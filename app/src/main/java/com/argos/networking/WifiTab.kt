@@ -1,0 +1,426 @@
+package com.argos.networking
+
+import android.content.*
+import android.net.wifi.WifiManager
+import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
+
+@Composable
+fun WifiTab(
+    ctx: Context,
+    scope: CoroutineScope,
+    lan: LocalNet?,
+    devices: List<Device>,
+    onDevices: (List<Device>) -> Unit,
+    st: WifiUi,
+    locationGranted: Boolean,
+    locationEnabled: Boolean,
+    showNetworkInformation: Boolean = true,
+    showScannerControls: Boolean = true,
+    onAllowLocalNetwork: () -> Unit = {},
+    onAllowLocation: () -> Unit
+) {
+    var deviceQuery by remember { mutableStateOf("") }
+    var deviceFilter by remember { mutableStateOf("All") }
+    var trustFilter by remember { mutableStateOf("All") }
+    var deviceSort by remember { mutableStateOf("IP") }
+    var inventoryRefresh by remember { mutableIntStateOf(0) }
+
+    Text(
+        "Wi-Fi / Wired network",
+        style = MaterialTheme.typography.titleMedium
+    )
+
+    if (!locationGranted) {
+        Spacer(Modifier.height(8.dp))
+
+        Result(
+            "Precise Location permission is required to access Wi-Fi details such as SSID and BSSID."
+        )
+
+        Button(
+            onClick = onAllowLocation,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Allow Location Permission")
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+    } else if (!locationEnabled) {
+        Spacer(Modifier.height(8.dp))
+
+        Result(
+            "Location permission granted. Turn ON Location in phone settings to access Wi-Fi details."
+        )
+
+        Spacer(Modifier.height(8.dp))
+    }
+
+    if (lan == null) {
+        Result(
+            "No Wi-Fi or wired connection. Connect to a network to scan for devices."
+        )
+    } else {
+        val canScanLan = ScannerLogic.supportsLanDiscovery(lan.type)
+
+        if (showNetworkInformation) {
+        val subnetMask = NetLogic.maskOf(lan.prefix)
+        val networkAddress = lan.ip and subnetMask
+        val broadcastAddress = networkAddress or (subnetMask.inv() and 0xFFFFFFFFL)
+        val totalAddresses = 1L shl (32 - lan.prefix)
+        val firstHost = if (lan.prefix >= 31) networkAddress else networkAddress + 1
+        val lastHost = if (lan.prefix >= 31) broadcastAddress else broadcastAddress - 1
+        val usableHosts = when (lan.prefix) { 32 -> 1L; 31 -> 2L; else -> totalAddresses - 2 }
+        val dhcpInfo = if (lan.type == "Wi-Fi") runCatching {
+            (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).dhcpInfo
+        }.getOrNull() else null
+        val dhcpServer = dhcpInfo?.serverAddress?.takeIf { it != 0 }?.let {
+            NetLogic.fmt(Integer.reverseBytes(it).toLong() and 0xFFFFFFFFL)
+        }
+        val dhcpMode = if ((dhcpInfo?.leaseDuration ?: 0) > 0 && dhcpServer != null) {
+            "DHCP (lease provided)"
+        } else "Unknown (not exposed by Android)"
+        val frequencyBand = when {
+            (lan.frequencyMhz ?: 0) >= 5925 -> "6 GHz"
+            (lan.frequencyMhz ?: 0) >= 4900 -> "5 GHz"
+            (lan.frequencyMhz ?: 0) > 0 -> "2.4 GHz"
+            else -> "Not available"
+        }
+        val networkTiles = buildList {
+            add("Connection" to lan.type)
+            add("IP Address / CIDR" to "${NetLogic.fmt(lan.ip)}/${lan.prefix}")
+            add("Network Class" to NetLogic.classOf(lan.ip))
+            add("Address Scope" to NetLogic.ipv4Type(lan.ip))
+            add("Subnet Mask" to NetLogic.fmt(subnetMask))
+            add("Network Address" to NetLogic.fmt(networkAddress))
+            add("Network Size" to "$totalAddresses addresses · $usableHosts usable")
+            add("First Host" to NetLogic.fmt(firstHost))
+            add("Last Host" to NetLogic.fmt(lastHost))
+            add("Broadcast Address" to NetLogic.fmt(broadcastAddress))
+            add("DHCP / Manual" to dhcpMode)
+            if (dhcpServer != null) add("DHCP Server" to dhcpServer)
+            add("Gateway" to (lan.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable"))
+            add("Interface" to lan.ifaceName.ifBlank { "Unavailable" })
+            add("DNS Servers" to lan.dns.joinToString().ifBlank { "Unavailable" })
+            if (lan.type == "Wi-Fi") {
+                add("Wi-Fi Name (SSID)" to (lan.ssid ?: "Unavailable / hidden"))
+                add("BSSID" to (lan.bssid ?: "Unavailable / hidden"))
+            }
+            add("Link Speed" to (lan.linkSpeedMbps?.let { "$it Mbps" } ?: "Unavailable"))
+            if (lan.type == "Wi-Fi") {
+                add("Frequency / Band" to (lan.frequencyMhz?.let { "$it MHz • $frequencyBand" } ?: "Unavailable"))
+                add("Signal Strength" to (lan.rssi?.let { "$it dBm" } ?: "Unavailable"))
+            }
+        }
+        Text("NETWORK INFORMATION", style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        ConnectivityInfoTiles(networkTiles)
+
+        }
+
+        if (showScannerControls) {
+        if (!canScanLan) {
+            Spacer(Modifier.height(8.dp))
+            Result("LAN device discovery is available only on Wi-Fi or Ethernet. Mobile data is not scanned.")
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    RadioButton(selected = !st.detailed, onClick = { st.detailed = false },
+                        enabled = !st.scanning)
+                    Column(Modifier.weight(1f)) {
+                        Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
+                        Text("Common ports • Faster", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    RadioButton(selected = st.detailed, onClick = { st.detailed = true },
+                        enabled = !st.scanning)
+                    Column(Modifier.weight(1f)) {
+                        Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
+                        Text("More supported ports • Takes longer", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (st.scanning) {
+                    Text("Scan mode is locked while scanning.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            enabled = !st.scanning && canScanLan,
+            onClick = {
+                if (!NetScanner.hasLocalNetworkPermission(ctx)) onAllowLocalNetwork()
+                else NetworkScanManager.start(ctx, lan, st.detailed, onDevices)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (st.scanning) "Scanning..." else "Scan Network"
+            )
+        }
+
+        if (st.scanning) {
+            val progress = if (st.progressTotal > 0) {
+                st.progressCurrent.toFloat() / st.progressTotal.toFloat()
+            } else 0f
+            Spacer(Modifier.height(8.dp))
+            LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+            Text(
+                if (st.progressTotal > 0) {
+                    "Hosts checked: ${st.progressCurrent} / ${st.progressTotal} · ${(progress * 100).toInt()}%"
+                } else "Preparing device discovery...",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (st.status.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(st.status, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (st.scanning && devices.isEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text("DISCOVERING DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            SkeletonDeviceList(4)
+        }
+
+        val lastScanAtMillis = st.lastScanAtMillis
+        val lastScanDurationMs = st.lastScanDurationMs
+        if (lastScanAtMillis != null && lastScanDurationMs != null) {
+            val durationSeconds = lastScanDurationMs / 1000.0
+            val durationLabel = if (durationSeconds < 1.0) {
+                "${lastScanDurationMs} ms"
+            } else {
+                String.format(java.util.Locale.US, "%.1f sec", durationSeconds)
+            }
+            val scanTime = java.text.SimpleDateFormat(
+                "dd MMM yyyy, hh:mm a", java.util.Locale.US
+            ).format(java.util.Date(lastScanAtMillis))
+            Spacer(Modifier.height(8.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Devices found: ${st.lastScanDeviceCount ?: 0}",
+                        style = MaterialTheme.typography.titleSmall)
+                    Text("Scan duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
+                    Text("Completed: $scanTime", style = MaterialTheme.typography.bodySmall)
+                    if (st.progressTotal > 0) {
+                        Text("Hosts checked: ${st.progressTotal}",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        if (st.scanning) {
+            TextButton(onClick = {
+                st.status = "Cancelling scan..."
+                st.scanJob?.cancel()
+            }) { Text("Cancel Scan") }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "Devices connected by Wi-Fi or by cable to your router/switch all appear here, " +
+                "since they share the same network. Android 10+ hides the MAC addresses of other " +
+                "devices from apps, so MAC is shown only when the device reports it itself " +
+                "(for example Windows PCs). Brand and model come from UPnP when available.",
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        if (devices.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text("DEVICE INVENTORY", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            val trustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Trusted" }
+            val untrustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Untrusted" }
+            val unknownCount = devices.size - trustedCount - untrustedCount
+            val devicesWithPorts = devices.count { it.openPorts.isNotEmpty() }
+            val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
+            val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Trusted: $trustedCount  ·  Untrusted: $untrustedCount  ·  Unknown: $unknownCount",
+                        style = MaterialTheme.typography.bodyMedium)
+                    Text("Devices with detected open ports: $devicesWithPorts of ${devices.size}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary)
+                    Text("Review indicators only — not confirmed vulnerabilities.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = deviceQuery,
+                onValueChange = { deviceQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("Search name, IP, MAC or brand") }
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+            ) {
+                listOf("All", "Gateway", "Open ports").forEach { option ->
+                    FilterChip(
+                        selected = deviceFilter == option,
+                        onClick = { deviceFilter = option },
+                        label = { Text(option) }
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                Text("Trust:", modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
+                    FilterChip(selected = trustFilter == option, onClick = { trustFilter = option }, label = { Text(option) })
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+            ) {
+                Text("Sort:", modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilterChip(selected = deviceSort == "IP", onClick = { deviceSort = "IP" },
+                    label = { Text("IP address") })
+                FilterChip(selected = deviceSort == "Name", onClick = { deviceSort = "Name" },
+                    label = { Text("Device name") })
+                FilterChip(selected = deviceSort == "Open ports", onClick = { deviceSort = "Open ports" },
+                    label = { Text("Open ports") })
+            }
+            val visibleDevices = remember(devices, deviceFilter, trustFilter, deviceQuery, deviceSort, inventoryRefresh) {
+                devices.filter { device ->
+                    val profile = DeviceInventoryStore.load(ctx, device)
+                    val matchesFilter = when (deviceFilter) {
+                        "Gateway" -> device.isGateway
+                        "Open ports" -> device.openPorts.isNotEmpty()
+                        else -> true
+                    }
+                    val matchesTrust = trustFilter == "All" || profile.trust == trustFilter
+                    val searchable = listOfNotNull(NetLogic.fmt(device.ip), device.hostname, device.mac,
+                        device.brand, device.model, device.type, profile.customName).joinToString(" ").lowercase()
+                    matchesFilter && matchesTrust && searchable.contains(deviceQuery.trim().lowercase())
+                }.let { filtered ->
+                    when (deviceSort) {
+                        "Name" -> filtered.sortedBy {
+                            DeviceInventoryStore.load(ctx, it).customName.ifBlank { it.hostname ?: it.type }.lowercase()
+                        }
+                        "Open ports" -> filtered.sortedByDescending { it.openPorts.size }
+                        else -> filtered.sortedBy { it.ip }
+                    }
+                }
+            }
+            Text(
+                "Showing ${visibleDevices.size} of ${devices.size} devices · ${devices.sumOf { it.openPorts.size }} detected open ports",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (visibleDevices.isEmpty()) {
+                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    Text(
+                        "No matching devices. Try another search or filter.",
+                        modifier = Modifier.padding(14.dp),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            } else {
+                visibleDevices.forEach { device -> DeviceCard(device) { inventoryRefresh++ } }
+            }
+        }
+
+        if (devices.isNotEmpty()) {
+            val report = buildString {
+                appendLine("Argos Network Scan Report")
+                appendLine("Devices found: ${devices.size}")
+                appendLine("Open ports: ${devices.sumOf { it.openPorts.size }}")
+                appendLine()
+                devices.forEachIndexed { index, device ->
+                    appendLine("Device ${index + 1}")
+                    appendLine("IP: ${NetLogic.fmt(device.ip)}")
+                    val profile = DeviceInventoryStore.load(ctx, device)
+                    appendLine("Custom name: ${profile.customName.ifBlank { "Not set" }}")
+                    appendLine("Trust status: ${profile.trust}")
+                    appendLine("Hostname: ${device.hostname ?: "Unknown"}")
+                    appendLine("Manufacturer: ${device.brand ?: "Unknown"}")
+                    appendLine("Device type: ${device.type}")
+                    appendLine("MAC: ${device.mac ?: "Unavailable"}")
+                    appendLine("Open ports: ${device.openPorts.joinToString().ifBlank { "None detected" }}")
+                    val review = reviewablePorts(device)
+                    appendLine("Services to review: ${review.joinToString { "${it.first} (${it.second})" }.ifBlank { "None identified" }}")
+                    appendLine()
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Argos scan report", report))
+                        Toast.makeText(ctx, "Scan report copied", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { AppIcon("content_copy", "Copy results", Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Copy Results") }
+                Button(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Argos Network Scan Report")
+                            putExtra(Intent.EXTRA_TEXT, report)
+                        }
+                        ctx.startActivity(Intent.createChooser(intent, "Share scan report"))
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { AppIcon("share", "Share results", Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Share Results") }
+            }
+        }
+        }
+    }
+}
