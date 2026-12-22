@@ -72,7 +72,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "network_scan" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "bluetooth_scan", "saved_devices", "tethering", "radio" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
             "connectivity" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
-            "map", "history" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
+            "map", "history" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "device_security" -> { backStack = listOf("home", "hub_diagnostics"); screen = "hub_diagnostics" }
             else -> {
                 if (backStack.size > 1) backStack = backStack.dropLast(1)
