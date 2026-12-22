@@ -1,107 +1,95 @@
-# Argos Networking
+# Argos Networking Utility
 
-**Argos Networking** is an Android network discovery, diagnostics, monitoring, and IP/subnet utility app built with Kotlin, Jetpack Compose, and Material 3.
+Argos Networking Utility is an Android application for network discovery, diagnostics, monitoring, and IP/subnet calculations. It is built with Kotlin, Jetpack Compose, and Material 3.
 
-It helps users inspect their current network, discover devices on an authorized local network, review commonly exposed services, monitor connectivity, analyze Wi-Fi and DNS behavior, inspect TLS certificates, and calculate IPv4/IPv6 subnet information.
+## Current app configuration
 
-## Current version
-
-- App name: **Argos Networking**
-- App version: **4.0.1** (release build)
-- Version code: **49**
-- Android application ID: `com.argos.networking`
-- Android namespace (source package): `com.argos.networking`
+- App name: **Argos Networking Utility**
+- Application ID / namespace: `com.argos.networking`
+- Current version name: `1.0.5`
+- Version code: `1`
 - Minimum Android version: Android 7.0 (API 24)
 - Target SDK: Android 17 (API 37)
+- Compile SDK: Android 17 (API 37, extension 2)
 - Build stack: Kotlin, Jetpack Compose, Material 3, JDK 25, Gradle 9.6
 
 ## Features
 
-### Network discovery
-- **Home network overview** — current Wi-Fi, Ethernet or mobile-data connection details; Wi-Fi signal (RSSI), link speed and frequency when available. Home and practical tool screens support swipe-down refresh.
-- **Network Scanner** — current LAN details, automatic Deep Scan on Wi-Fi/Ethernet while Home is open, Quick/Deep manual scans, progress, device inventory and device details. LAN discovery is not run over mobile data.
-- **Persistent in-app scanning** — scan work continues while navigating between app screens; it is not an Android foreground/background service and stops if the app process is terminated.
-- **Network Map** — visual device map, search, trust filters, device detail cards, PDF export and share.
-- **Scan History** — local scan records, comparisons, text and CSV reports.
-- **Bluetooth Scanner and Saved Devices** — separate screens for nearby Bluetooth discovery and already-paired devices; Bluetooth radio information appears under Connectivity.
-- **Network Security Scanner** — flags selected commonly exposed services for review. An open port alone does not prove a vulnerability.
+### Network discovery and monitoring
+- Home network overview and connection details
+- Wi-Fi/Ethernet LAN scanner, device inventory and device details
+- Network Map, Scan History and Network Security Scanner
+- Bluetooth Scanner and Saved Devices
+- Device Monitoring, Network Change Monitor and Network Quality Monitor
 
-### Network diagnostics and monitoring
-- Network Health Check
-- Wi-Fi Network Monitoring
-- Device Monitoring with teal Online and red Offline cards (best-effort while the screen is active)
-- Network Change Monitor
-- Network Quality Monitor (HTTPS response-time samples while the screen is open)
-- Network Speed Test with a live download speedometer gauge
-- Ping / Reachability, Traceroute and DNS Lookup with structured result cards
-
-### Network Utilities
-- **Wake on LAN** — sends a standard magic packet to a MAC address and broadcast destination.
-- **Wi-Fi Signal Strength** — live connected-network RSSI, signal quality, link speed and frequency.
-- **Wi-Fi Channel Analyzer** — nearby SSID/BSSID, band, channel and signal data, subject to Android permissions and scan throttling.
-- **DNS Benchmark** — compares Android's system resolver with Cloudflare and Google DNS-over-HTTPS endpoints.
-- **SSL / TLS Checker** — inspects the certificate presented by an HTTPS endpoint using Android's trusted TLS stack and hostname verification.
+### Network diagnostics and utilities
+- Network Health Check, Speed Test, Ping, Traceroute and DNS Lookup
+- Wake on LAN, Wi-Fi Signal Strength and Wi-Fi Channel Analyzer
+- DNS Benchmark and SSL/TLS Checker
 
 ### IP and subnet tools
-- IPv4 Subnet Calculator with classful network, borrowed-bit and sibling-subnet insights
-- IPv4 Class Detector
-- Base Converter
-- FLSM and VLSM Calculators, including unallocated requests and free CIDR blocks
-- Overlap-aware Route Summarization with duplicate-range accounting
-- IPv6 Calculator
-- Copy and Share results for calculator tools
+- IPv4 Subnet Calculator and IPv4 Class Detector
+- Base Converter, FLSM and VLSM Calculators
+- Route Summarization and IPv6 Calculator
+- IP Addresses List and Subnet Design
+- Copy/share support in applicable tools
 
-For full behavior, permissions, and limitations, see [Feature Guide](docs/FEATURES.md), [Privacy and Permissions](docs/PRIVACY.md), [Architecture](docs/ARCHITECTURE.md), and [Offline OUI Database](docs/OUI_DATABASE.md).
-For branch organization and GitHub Actions workflow purposes, see [Development Branches and Workflows](docs/DEVELOPMENT_BRANCHES_AND_WORKFLOWS.md).
+Feature behavior, permission requirements and known limitations are described in [Feature Guide](docs/FEATURES.md) and [Privacy and Permissions](docs/PRIVACY.md).
 
-## Install the APK
+## Build a Debug APK
 
-The signed release APK is produced by the final Android Build workflow on `main`. After that workflow succeeds:
+Only the Debug APK workflow is part of the normal development and testing process. Do not run the signed Release workflow.
 
-1. Open [GitHub Actions → Android Build](https://github.com/UnknownBanker/Argos_Networking/actions/workflows/build.yml).
-2. Open the successful release run on `main`.
-3. Download the `Argos-Signed-Release-APK` artifact and extract the ZIP.
-4. Install the APK and complete the device checklist in [Testing Checklist](docs/TESTING.md).
-
-Argos uses the Android application ID `com.argos.networking`. Android treats apps with different application IDs as separate installations, and their private data is not transferred automatically. An existing installation signed with a different release key may need to be uninstalled before installing this release; uninstalling can erase that app's data.
-
-## Build from source
+### Local build
 
 Requirements:
 - JDK 25
 - Gradle 9.6
-- Android SDK Platform 37.2 and compatible build tools
-- Internet access for Gradle dependency resolution
+- Android SDK Platform 37 and compatible build tools
+- Internet access for dependency resolution
 
-Build a local debug APK:
+From the repository root:
 
 ```bash
-gradle assembleDebug --no-daemon
+gradle :app:assembleDebug --no-daemon
 ```
 
-Output:
+APK output:
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See [Build Guide](docs/BUILD.md) and [Testing Checklist](docs/TESTING.md).
+Run unit tests separately (this does not create an APK):
 
-## Privacy and permissions
+```bash
+gradle test --no-daemon
+```
 
-Argos Networking uses Android network, Wi-Fi, Bluetooth, phone-state, and location-related permissions for the tools that need them. Some data such as SSID/BSSID may be restricted by Android or the device vendor. Scan history, device profiles, watchlists, preferences, and monitoring history are stored in app-private local storage. The Home screen automatically checks the public IP through `https://api.ipify.org`. Other diagnostics contact public endpoints, including Cloudflare and Google DNS-over-HTTPS services.
+### GitHub Actions Debug APK
 
-Read [Privacy and Permissions](docs/PRIVACY.md) before use. Only scan networks and devices you own or are authorized to assess.
+1. Open [Argos Debug APK workflow](https://github.com/UnknownBanker/Argos_Networking/actions/workflows/debug-apk.yml).
+2. Select the `integration/argos-next` branch.
+3. Choose **Run workflow**.
+4. After the run succeeds, download the `Argos-Debug-APK` artifact.
+
+The workflow builds and verifies a Debug APK. It does not create a signed Release APK. See [Build Guide](docs/BUILD.md) and [Testing Checklist](docs/TESTING.md).
+
+## Privacy and responsible use
+
+Some tools use Android network, Wi-Fi, Bluetooth or location-related permissions. Local scan history, device profiles, watchlists and preferences are stored in app-private storage. Network diagnostics may contact public services as described in [Privacy and Permissions](docs/PRIVACY.md).
+
+Only scan networks and devices that you own or are authorized to assess. Review exported reports before sharing because they can contain network identifiers and device details.
 
 ## Project structure
 
 ```
 .
 ├── app/
-│   ├── src/main/java/com/argos/networking/   # Kotlin application source package
-│   ├── src/main/res/                   # Android resources
-│   ├── src/test/java/com/argos/networking/   # JVM regression tests
-│   └── build.gradle.kts                # Android app configuration
+│   ├── src/main/java/com/argos/networking/  # Kotlin application source
+│   ├── src/main/res/                        # Android resources
+│   ├── src/test/java/com/argos/networking/  # JVM regression tests
+│   └── build.gradle.kts                     # Android app configuration
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── BUILD.md
@@ -110,23 +98,12 @@ Read [Privacy and Permissions](docs/PRIVACY.md) before use. Only scan networks a
 │   ├── RELEASE_NOTES.md
 │   ├── DEVELOPMENT_BRANCHES_AND_WORKFLOWS.md
 │   └── TESTING.md
-├── .github/workflows/
-│   ├── build.yml                       # Gated signed release build
-│   ├── verify-signing.yml               # Manual signing-secret verification; no APK
-│   ├── debug-apk.yml                   # Debug APK build for integration branch
-│   └── unit-tests.yml                  # Tests, Kotlin compile and Android lint; no APK
-├── LICENSE
 └── README.md
 ```
 
-## CI workflows
+## Quality checks
 
-- **Android Build** — gated signed release APK build; it does not run for ordinary commits.
-- **Argos Signing Key Verification** — manually dispatched validation of the release keystore and credentials; it does not build an APK.
-- **Argos Quality Checks** — pull-request tests, Kotlin compilation and Android lint; no APK is produced.
-- **Argos Debug APK** — manually dispatched final development APK build from `integration/argos-next`; run it after code changes and quality checks are complete.
-
-[View Android Build workflow](.github/workflows/build.yml) · [View Debug APK workflow](.github/workflows/debug-apk.yml) · [View Quality Checks workflow](.github/workflows/unit-tests.yml).
+The **Argos Quality Checks** workflow runs JVM unit tests, Kotlin compilation and Android lint. It does not produce an APK. The **Argos Debug APK** workflow is run separately when a development APK is required.
 
 ## License
 

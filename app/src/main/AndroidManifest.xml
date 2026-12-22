@@ -38,7 +38,7 @@
 
     <application
         android:icon="@mipmap/argos_launcher"
-        android:label="Argos Networking"
+        android:label="Argos networking"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -64,6 +64,19 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <receiver
+            android:name=".PublicIpWidgetProvider"
+            android:exported="true"
+            android:label="Argos Public IP">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.argos.networking.action.REFRESH_PUBLIC_IP" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/public_ip_widget_info" />
+        </receiver>
     </application>
 
 </manifest>
