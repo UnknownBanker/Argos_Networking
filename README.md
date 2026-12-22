@@ -1,12 +1,12 @@
-# Argos Networking Utility
+# Argos Networking
 
-**Argos Networking Utility** is an Android network discovery, diagnostics, monitoring, and IP/subnet utility app built with Kotlin, Jetpack Compose, and Material 3.
+**Argos Networking** is an Android network discovery, diagnostics, monitoring, and IP/subnet utility app built with Kotlin, Jetpack Compose, and Material 3.
 
 It helps users inspect their current network, discover devices on an authorized local network, review commonly exposed services, monitor connectivity, analyze Wi-Fi and DNS behavior, inspect TLS certificates, and calculate IPv4/IPv6 subnet information.
 
 ## Current version
 
-- App name: **Argos Networking Utility**
+- App name: **Argos Networking**
 - App version: **4.0.1** (release build)
 - Version code: **49**
 - Android application ID: `com.argos.networking`
@@ -89,7 +89,7 @@ See [Build Guide](docs/BUILD.md) and [Testing Checklist](docs/TESTING.md).
 
 ## Privacy and permissions
 
-Argos Networking Utility uses Android network, Wi-Fi, Bluetooth, phone-state, and location-related permissions for the tools that need them. Some data such as SSID/BSSID may be restricted by Android or the device vendor. Scan history, device profiles, watchlists, preferences, and monitoring history are stored in app-private local storage. The Home screen automatically checks the public IP through `https://api.ipify.org`. Other diagnostics contact public endpoints, including Cloudflare and Google DNS-over-HTTPS services.
+Argos Networking uses Android network, Wi-Fi, Bluetooth, phone-state, and location-related permissions for the tools that need them. Some data such as SSID/BSSID may be restricted by Android or the device vendor. Scan history, device profiles, watchlists, preferences, and monitoring history are stored in app-private local storage. The Home screen automatically checks the public IP through `https://api.ipify.org`. Other diagnostics contact public endpoints, including Cloudflare and Google DNS-over-HTTPS services.
 
 Read [Privacy and Permissions](docs/PRIVACY.md) before use. Only scan networks and devices you own or are authorized to assess.
 
