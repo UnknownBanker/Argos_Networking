@@ -1,7 +1,7 @@
 # This is the production Release workflow for Argos Networking.
 # It builds a signed Release APK only from the main branch; it is separate from the
 # branch-specific Debug APK workflows used during Development, Code-Corrections, and UI-correction.
-name: Argos Release APK
+name: Argos Release
 
 # Run the production build manually from the Actions tab.
 # Select main as the branch before pressing Run workflow.
