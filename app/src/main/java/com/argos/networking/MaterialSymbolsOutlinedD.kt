@@ -11,6 +11,8 @@ internal fun materialSymbolsOutlinedD(name: String): ImageVector = when (name) {
     "expand_more" -> outlinedSymbolVector("expand_more", "M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z")
     "expand_less" -> outlinedSymbolVector("expand_less", "m296-345-56-56 240-240 240 240-56 56-184-184-184 184Z")
     "content_copy" -> outlinedSymbolVector("content_copy", "M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z")
+    "content_paste" -> outlinedSymbolVector("content_paste", "M360-160q-33 0-56.5-23.5T280-240v-560q0-33 23.5-56.5T360-880h240q33 0 56.5 23.5T680-800v40h80v600H360Zm0-80h320v-520H600v-40H360v560Zm80-120h160v-80H440v80Zm0-160h160v-80H440v80Zm-160-360v560-560Z")
+    "chevron_right" -> outlinedSymbolVector("chevron_right", "M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z")
     "close" -> outlinedSymbolVector("close", "m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z")
     "add" -> outlinedSymbolVector("add", "M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z")
     "filter_list" -> outlinedSymbolVector("filter_list", "M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z")

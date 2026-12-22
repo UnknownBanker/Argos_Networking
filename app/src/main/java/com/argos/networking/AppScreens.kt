@@ -52,6 +52,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
@@ -81,7 +83,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var screenResetKey by remember { mutableIntStateOf(0) }
     var scannerRefreshSignal by remember { mutableIntStateOf(0) }
     var devices by remember { mutableStateOf(listOf<Device>()) }
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val connectivityViewModel: ConnectivityViewModel = viewModel()
@@ -112,16 +113,20 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     })
     val internetStatus by connectivityViewModel.internetStatus.collectAsStateWithLifecycle()
     var previousInternetStatus by remember { mutableStateOf<InternetStatus?>(null) }
-    BackHandler(screen != "home" || drawerState.isOpen) {
-        if (drawerState.isOpen) scope.launch { drawerState.close() } else goBack()
-    }
+    BackHandler(screen != "home") { goBack() }
     LaunchedEffect(screen, localNetworkPermissionGranted) {
-        val needsLanAccess = screen == "home" || screen == "device_security" ||
-            screen == "scanner" || screen == "network_scan"
+        val needsLanAccess = screen in setOf(
+            "home", "device_security", "scanner", "network_scan", "lan_messenger",
+            "ping", "traceroute", "mtr", "mtu_test", "wake_on_lan", "router_admin",
+            "device_monitor", "network_health", "ssh_telnet", "http_headers",
+            "http_tester", "sites_monitor", "ssl_tls"
+        )
         if (needsLanAccess && !NetScanner.hasLocalNetworkPermission(context)) {
             localNetworkPermissionLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
         } else if (screen == "home" || screen == "device_security") {
-            val activeNet = runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+            val activeNet = withContext(Dispatchers.IO) {
+                runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+            }
             if (activeNet != null) NetworkScanManager.ensureDeepScan(context, activeNet) { devices = it }
         }
     }
@@ -141,16 +146,19 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         "Network Discovery" to listOf("hub_discovery" to "Network Discovery"),
         "Network Diagnostics" to listOf(
             "speed_test" to "Network Speed Test", "ping" to "Ping / Reachability",
-            "traceroute" to "Traceroute", "dns" to "DNS Lookup",
+            "traceroute" to "Traceroute", "mtr" to "MTR", "mtu_test" to "MTU Test",
+            "http_headers" to "HTTP Header Checker", "lan_messenger" to "LAN Messenger", "http_tester" to "HTTP / HTTPS Tester", "ssh_telnet" to "SSH / Telnet", "dns" to "DNS Lookup",
             "device_security" to "Network Security Scanner"
         ),
         "Monitoring & Security" to listOf(
             "network_health" to "Network Health Check", "wifi_monitor" to "Wi-Fi Network Monitoring",
+            "wifi_security" to "Wi-Fi Security Checker",
             "device_monitor" to "Device Monitoring", "network_changes" to "Network Change Monitor",
-            "network_quality" to "Network Quality Monitor"
+            "network_quality" to "Network Quality Monitor", "sites_monitor" to "Sites & Services Monitor"
         ),
         "Network Utilities" to listOf(
-            "wake_on_lan" to "Wake on LAN",
+            "wake_on_lan" to "Wake on LAN", "router_admin" to "Router Admin",
+            "wifi_qr" to "QR WiFi Generator",
             "wifi_channels" to "Wi-Fi Channel Analyzer",
             "wifi_signal" to "Wi-Fi Signal Strength",
             "dns_benchmark" to "DNS Benchmark",
@@ -160,80 +168,119 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "ipv6" to "IPv6 Calculator", "subnet" to "Subnet Calculator",
             "class" to "IP Class Detector", "base" to "Base Converter",
             "flsm" to "FLSM Calculator", "vlsm" to "VLSM Calculator",
-            "summary" to "Route Summarization"
+            "summary" to "Route Summarization", "ip_list" to "IP Address List",
+            "ip_lookup" to "IP Address Lookup"
         )
     )
     val items = toolGroups.flatMap { it.second }
+    val screensWithIndependentVerticalScroll = setOf(
+        "devices_home", "ip_lookup", "ip_list", "scanner", "connectivity", "network_scan",
+        "bluetooth_scan", "saved_devices", "tethering", "radio",
+        "mtr", "mtu_test", "ssh_telnet", "http_headers", "http_tester",
+        "lan_messenger", "device_monitor"
+    )
     var expandedGroups by remember { mutableStateOf(setOf("Network Discovery")) }
     LaunchedEffect(screen) {
         toolGroups.firstOrNull { group -> group.second.any { it.first == screen } }?.let { group ->
             expandedGroups = expandedGroups + group.first
         }
     }
-    ModalNavigationDrawer(drawerState = drawerState, drawerContent = {
-        ModalDrawerSheet(Modifier.fillMaxHeight().width(304.dp)) {
-            Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("Argos", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                IconButton(onClick = { backStack = listOf("home"); screen = "home"; scope.launch { drawerState.close() } }) { AppIcon("home", "Home", Modifier.size(20.dp), Color(0xFFE53935)) }
-            }
-            HorizontalDivider()
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                toolGroups.forEach { (groupName, groupItems) ->
-                    TextButton(
-                        onClick = {
-                            expandedGroups = if (groupName in expandedGroups) expandedGroups - groupName else expandedGroups + groupName
+    Scaffold(bottomBar = {
+            NavigationBar {
+                val destinations = listOf(
+                    Triple("Dashboard", "home", "home"),
+                    Triple("IP", "public", "devices_home"),
+                    Triple("Tools", "build", "tools_home"),
+                    Triple("Connectivity", "hub", "connectivity"),
+                    Triple("More", "more_vert", "more_home")
+                )
+                destinations.forEach { (label, icon, route) ->
+                    NavigationBarItem(
+                        selected = when (route) {
+                            "home" -> screen == "home"
+                            "devices_home" -> screen == "devices_home"
+                            "tools_home" -> screen == "tools_home" || screen.startsWith("hub_") || items.any { it.first == screen }
+                            "connectivity" -> screen in setOf("connectivity", "network_scan", "map", "history")
+                            else -> screen in setOf("more_home", "settings", "privacy_policy", "feedback", "about", "app_version")
                         },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                AppIcon(appIconForTool(groupName), groupName, Modifier.size(18.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Text(groupName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                            Text(if (groupName in expandedGroups) "−" else "+", style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                    if (groupName in expandedGroups) {
-                        groupItems.forEach { (id, label) ->
-                            NavigationDrawerItem(
-                                label = { Text(label) },
-                                icon = { AppIcon(appIconForTool(label), label, Modifier.size(20.dp)) },
-                                selected = screen == id,
-                                onClick = { navigate(id); scope.launch { drawerState.close() } },
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
+                        onClick = { backStack = listOf("home", route); screen = route },
+                        icon = { AppIcon(icon, label, Modifier.size(22.dp)) },
+                        label = { Text(label, maxLines = 1) },
+                        alwaysShowLabel = true
+                    )
                 }
             }
-            HorizontalDivider()
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                AppIcon(if (darkMode) "dark_mode" else "light_mode", if (darkMode) "Dark mode" else "Light mode", Modifier.size(24.dp))
-                Spacer(Modifier.width(12.dp)); Text(if (darkMode) "Dark Mode" else "Light Mode", Modifier.weight(1f))
-                Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
-            }
-        }
-    }) {
-        Scaffold(topBar = {
-            TopAppBar(title = { val label = when (screen) { "home" -> "Argos"; "network_scan" -> "Network Scan"; "bluetooth_scan" -> "Bluetooth Scan"; "saved_devices" -> "Saved Devices"; "tethering" -> "Tethering"; "radio" -> "Bluetooth"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) label.uppercase() else label, modifier = Modifier.fillMaxWidth(), textAlign = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start, fontWeight = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
-                navigationIcon = { IconButton(onClick = { scope.launch { drawerState.open() } }) { AppIcon("menu", "Open navigation menu", Modifier.size(24.dp), MaterialTheme.colorScheme.onBackground) } },
+        }, topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    if (screen in setOf("settings", "privacy_policy", "feedback", "about", "app_version")) {
+                        IconButton(onClick = { goBack() }) {
+                            AppIcon("arrow_back", "Back", Modifier.size(22.dp))
+                        }
+                    }
+                },
+                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "bluetooth_scan" -> "Bluetooth Scan"; "saved_devices" -> "Saved Devices"; "tethering" -> "Tethering"; "radio" -> "Bluetooth"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) label.uppercase() else label, modifier = Modifier.fillMaxWidth(), textAlign = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start, fontWeight = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, titleContentColor = MaterialTheme.colorScheme.onBackground),
-                actions = { if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) IconButton(onClick = { backStack = listOf("home"); screen = "home" }) { AppIcon("close", "Close calculator", Modifier.size(24.dp), MaterialTheme.colorScheme.onBackground) } })
+                actions = { if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) IconButton(onClick = { backStack = listOf("home"); screen = "home" }) { AppIcon("close", "Close calculator", Modifier.size(24.dp), MaterialTheme.colorScheme.onBackground) } })
         }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).then(if (screen == "connectivity") Modifier else Modifier.pullRefresh(pullRefreshState))) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize().padding(16.dp).then(if (screen == "connectivity") Modifier else Modifier.verticalScroll(rememberScrollState()))) {
-                    if (screen != "home" && screen !in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) {
+                Column(Modifier.fillMaxSize().padding(16.dp).then(
+                    if (screen in screensWithIndependentVerticalScroll) Modifier
+                    else Modifier.verticalScroll(rememberScrollState())
+                )) {
+                    if (screen != "home" && screen != "devices_home" && screen !in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text("NETWORK UTILITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                         }
                     }
                     key(screenResetKey) {
-                    if (screen.startsWith("hub_")) {
+                    if (screen == "devices_home") {
+                        IpAddressLookupScreen()
+                    } else if (screen == "tools_home") {
+                        ToolCategoryScreen(
+                            "Network Tools",
+                            listOf(
+                                listOf("Network Discovery", "Find devices and map your network", "hub_discovery"),
+                                listOf("Network Diagnostics", "Test connectivity and troubleshoot issues", "hub_diagnostics"),
+                                listOf("Monitoring & Security", "Monitor network health and security", "hub_monitoring"),
+                                listOf("Network Utilities", "Useful network management tools", "hub_network_tools"),
+                                listOf("IP & Subnet Tools", "Calculate and inspect IP networks", "hub_ip")
+                            )
+                        ) { navigate(it) }
+                    } else if (screen == "more_home") {
+                        Text("More", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(12.dp))
+                        listOf(
+                            "Settings" to "settings",
+                            "Privacy Policy" to "privacy_policy",
+                            "Feedback" to "feedback",
+                            "About Argos" to "about",
+                            "App Version" to "app_version"
+                        ).forEach { (entry, destination) ->
+                            Card(
+                                onClick = { navigate(destination) },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            ) {
+                                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text(entry, style = MaterialTheme.typography.titleMedium)
+                                    Spacer(Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    } else if (screen == "settings") {
+                        SettingsScreen(darkMode, onDarkModeChange)
+                    } else if (screen == "privacy_policy") {
+                        PrivacyPolicyScreen()
+                    } else if (screen == "feedback") {
+                        FeedbackScreen()
+                    } else if (screen == "about") {
+                        AboutArgosScreen()
+                    } else if (screen == "app_version") {
+                        AppVersionScreen()
+                    } else if (screen.startsWith("hub_")) {
                         val hubTools = when (screen) {
                             "hub_discovery" -> listOf(
-                                listOf("Connectivity", "Wi-Fi, mobile, Bluetooth and tethering", "connectivity"),
                                 listOf("Network Scan", "Discover devices on the connected network", "network_scan"),
                                 listOf("Scan History", "Previous scan reports", "history"),
                                 listOf("Network Map", "Visual device map", "map")
@@ -242,31 +289,43 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                 listOf("Network Speed Test", "Download and upload", "speed_test"),
                                 listOf("Ping / Reachability", "Latency and packet loss", "ping"),
                                 listOf("Traceroute", "Inspect network path", "traceroute"),
+                                listOf("SSH / Telnet", "Connect to remote hosts using SSH or Telnet", "ssh_telnet"),
+                                listOf("LAN Messenger", "Discover devices and exchange messages on your local network", "lan_messenger"),
+                                listOf("MTR", "Measure latency and packet loss per hop", "mtr"),
+                                listOf("MTU Test", "Discover the path MTU using DF probes", "mtu_test"),
+                                listOf("HTTP Header Checker", "Inspect HTTP response headers", "http_headers"),
+                                listOf("HTTP / HTTPS Tester", "Send HTTP requests and inspect responses", "http_tester"),
                                 listOf("DNS Lookup", "Resolve domain records", "dns"),
                                 listOf("Network Security Scanner", "Review exposed services", "device_security")
                             )
                             "hub_monitoring" -> listOf(
                                 listOf("Network Health Check", "Connectivity checks", "network_health"),
                                 listOf("Wi-Fi Network Monitoring", "Connection information", "wifi_monitor"),
+                                listOf("Wi-Fi Security Checker", "Inspect the connected Wi-Fi security type", "wifi_security"),
                                 listOf("Device Monitoring", "Online device status", "device_monitor"),
                                 listOf("Network Change Monitor", "Track network changes", "network_changes"),
-                                listOf("Network Quality Monitor", "Track latency and availability", "network_quality")
+                                listOf("Network Quality Monitor", "Track latency and availability", "network_quality"),
+                                listOf("Sites & Services Monitor", "Check website and TCP service availability", "sites_monitor")
                             )
                             "hub_network_tools" -> listOf(
                                 listOf("Wake on LAN", "Send a device magic packet", "wake_on_lan"),
+                                listOf("QR WiFi Generator", "Create a scannable Wi-Fi connection QR code", "wifi_qr"),
+                                listOf("Router Admin", "Open your router administration page", "router_admin"),
                                 listOf("Wi-Fi Channel Analyzer", "Inspect nearby Wi-Fi channels", "wifi_channels"),
                                 listOf("Wi-Fi Signal Strength", "Live signal, link speed and frequency", "wifi_signal"),
                                 listOf("DNS Benchmark", "Compare resolver response times", "dns_benchmark"),
                                 listOf("SSL / TLS Checker", "Inspect HTTPS certificates", "ssl_tls")
                             )
                             else -> listOf(
+                                listOf("IP Address Lookup", "Look up public IP details and identify private addresses", "ip_lookup"),
                                 listOf("IPv6 Calculator", "Address and prefix details", "ipv6"),
                                 listOf("Subnet Calculator", "IPv4 subnet information", "subnet"),
                                 listOf("IP Class Detector", "IPv4 classification", "class"),
                                 listOf("Base Converter", "Binary, decimal and hex", "base"),
                                 listOf("FLSM Calculator", "Fixed-length subnetting", "flsm"),
                                 listOf("VLSM Calculator", "Variable-length subnetting", "vlsm"),
-                                listOf("Route Summarization", "Combine network ranges", "summary")
+                                listOf("Route Summarization", "Combine network ranges", "summary"),
+                                listOf("IP Address List", "Build and manage a list of IPv4 addresses", "ip_list"),
                             )
                         }
                         ToolCategoryScreen(
@@ -280,8 +339,8 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             hubTools
                         ) { navigate(it) }
                     } else if (screen != "home") {
-                        Card(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier), colors = CardDefaults.cardColors(containerColor = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) 0.dp else 20.dp)) {
-                            Column((if (screen == "connectivity") Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary")) 0.dp else 16.dp)) {
+                        Card(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier), colors = CardDefaults.cardColors(containerColor = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 20.dp)) {
+                            Column((if (screen == "connectivity") Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 16.dp)) {
                                 when (screen) {
                         "home" -> HomeScreen(devices, { devices = it }) { navigate(it) }
                         "scanner" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "overview")
@@ -290,13 +349,18 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         "bluetooth_scan" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "bluetooth_scan")
                         "saved_devices" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "saved_devices")
                         "tethering" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "tethering")
-                        "device_security" -> NetworkSecurityScreen(devices, onScanAgain = { NetScanner.getLocalNet(context)?.let { net -> NetworkScanManager.start(context, net, true) { devices = it } } }, onOpenScanner = { navigate("scanner") })
+                        "device_security" -> NetworkSecurityScreen(devices, onScanAgain = { scope.launch { val net = withContext(Dispatchers.IO) { NetScanner.getLocalNet(context) }; if (net != null) NetworkScanManager.start(context, net, true) { devices = it } } }, onOpenScanner = { navigate("scanner") })
                         "network_health" -> NetworkHealthScreen()
                         "wifi_monitor" -> WifiMonitoringScreen()
+                        "wifi_security" -> WifiSecurityCheckerScreen()
                         "device_monitor" -> DeviceMonitoringScreen(devices)
                         "network_changes" -> NetworkChangeScreen()
                         "network_quality" -> NetworkQualityMonitorScreen()
+                        "sites_monitor" -> SitesServicesMonitorScreen()
                         "wake_on_lan" -> WakeOnLanScreen()
+                        "wifi_qr" -> WifiQrGeneratorScreen()
+                        "ip_lookup" -> IpAddressLookupScreen()
+                        "router_admin" -> RouterAdminScreen()
                         "wifi_channels" -> WifiChannelAnalyzerScreen()
                         "wifi_signal" -> WifiSignalStrengthScreen()
                         "dns_benchmark" -> DnsBenchmarkScreen()
@@ -307,12 +371,19 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         "dns" -> DnsLookupScreen()
                         "ping" -> PingScreen()
                         "traceroute" -> TracerouteScreen()
+                        "ssh_telnet" -> SshTelnetScreen()
+                        "mtr" -> MtrScreen()
+                        "mtu_test" -> MtuTestScreen()
+                        "http_headers" -> HttpHeaderCheckerScreen()
+                        "http_tester" -> HttpHttpsTesterScreen()
+                        "lan_messenger" -> LanMessengerScreen()
                         "subnet" -> ReferenceSubnetScreen()
                         "class" -> ReferenceClassScreen()
                         "base" -> ReferenceBaseScreen()
                         "flsm" -> ReferenceFlsmScreen()
                         "vlsm" -> ReferenceVlsmScreen()
                         "summary" -> ReferenceSummaryScreen()
+                        "ip_list" -> ReferenceIpAddressListScreen()
                         "history" -> ScanHistoryScreen()
                                 }
                             }
@@ -324,6 +395,119 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
             PullRefreshIndicator(refreshing, pullRefreshState, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
+            }
+        }
+    }
+
+@Composable
+fun SettingsScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (darkMode) "Dark Mode" else "Light Mode", style = MaterialTheme.typography.titleMedium)
+                    Text("Choose the app appearance.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
+            }
+        }
+    }
+}
+
+@Composable
+fun PrivacyPolicyScreen() {
+    Column(Modifier.fillMaxWidth()) {
+        Text("Privacy Policy", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(10.dp))
+        Text("Local Data", style = MaterialTheme.typography.titleMedium)
+        Text("Scan history, device labels, monitoring records, theme preferences and recent speed-test results are stored in this app's private storage. Argos does not provide cloud synchronization for these records. Clearing app data or uninstalling the app can remove them.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        Text("Network Activity", style = MaterialTheme.typography.titleMedium)
+        Text("Network requests are made when you use related tools. The Home screen also checks the public IP address through ipify and can discover devices on connected Wi-Fi or Ethernet. Depending on the tool, requests may contact Cloudflare, Google DNS or the host you enter. These services and your network provider may receive normal connection metadata.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        Text("Sharing", style = MaterialTheme.typography.titleMedium)
+        Text("Reports and results are shared only when you choose a share or export action. Shared reports can contain IP addresses, hostnames, MAC addresses and other network details. Review them before sharing.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        Text("Permissions", style = MaterialTheme.typography.titleMedium)
+        Text("Android permissions are used for the corresponding network, Wi-Fi, Bluetooth and device information features. Location permission may be required by Android to expose Wi-Fi scan results; Argos does not use it as a location-tracking feature.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        Text("Responsible Use", style = MaterialTheme.typography.titleMedium)
+        Text("Use discovery and diagnostic tools only on networks and devices you own or are authorized to assess. Network checks are best-effort and do not prove that a device is secure or vulnerable.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        Text("For complete permission details and technical behavior, see the Privacy and Permissions document in the project repository.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun FeedbackScreen() {
+    val context = LocalContext.current
+    var message by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxWidth()) {
+        Text("Feedback", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Text("Share a suggestion or report a problem.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = message,
+            onValueChange = { message = it },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 5,
+            label = { Text("Your feedback") },
+            placeholder = { Text("Describe your suggestion or issue") }
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Argos Networking Feedback")
+                    putExtra(Intent.EXTRA_TEXT, message.trim())
+                }
+                runCatching { context.startActivity(Intent.createChooser(intent, "Send feedback")) }
+                    .onFailure { Toast.makeText(context, "No app is available to send feedback.", Toast.LENGTH_SHORT).show() }
+            },
+            enabled = message.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("SEND FEEDBACK") }
+    }
+}
+
+@Composable
+fun AboutArgosScreen() {
+    Column(Modifier.fillMaxWidth()) {
+        Text("About Argos", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Text("Argos Networking Utility", style = MaterialTheme.typography.titleMedium)
+        Text("Network discovery, diagnostics, monitoring, security checks and IP/subnet utilities.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        Text("Argos helps you understand your connected network, inspect devices, troubleshoot connectivity and work with IP network calculations. Results are informational and may depend on Android permissions, device capabilities and network behavior.", style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+fun AppVersionScreen() {
+    val context = LocalContext.current
+    val packageInfo = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text("App Version", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("Argos Networking Utility", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Text("Version", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(packageInfo?.versionName ?: "Unavailable", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                Text("Version Code", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(packageInfo?.versionCode?.toString() ?: "Unavailable", style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -1184,4 +1368,5 @@ fun ScanHistoryScreen() {
             }
         }
     }
+
 }

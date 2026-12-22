@@ -287,3 +287,150 @@ private fun DetailLine(label: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
     }
 }
+
+
+@Composable
+fun MtrScreen() {
+    var host by remember { mutableStateOf("1.1.1.1") }
+    var result by remember { mutableStateOf("Repeated TTL-limited probes estimate per-hop latency and ICMP reply loss.") }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Text("MTR", style = MaterialTheme.typography.headlineSmall)
+        Text("Repeated route probes. Routers may rate-limit or block ICMP; missing replies do not always indicate forwarded traffic loss.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            if (loading) return@Button
+            val destination = host.trim()
+            if (destination.isBlank()) { result = "Enter a destination hostname or IP."; return@Button }
+            loading = true
+            result = "Running MTR probes..."
+            scope.launch {
+                result = withContext(Dispatchers.IO) {
+                    try {
+                        val target = InetAddress.getByName(destination).hostAddress
+                        val output = StringBuilder("Destination: $target\nProbes per hop: 3\n\n")
+                        var reached = false
+                        for (ttl in 1..10) {
+                            currentCoroutineContext().ensureActive()
+                            var hopAddress: String? = null
+                            val times = mutableListOf<Double>()
+                            var received = 0
+                            repeat(3) {
+                                currentCoroutineContext().ensureActive()
+                                val process = try {
+                                    ProcessBuilder("/system/bin/ping", "-c", "1", "-W", "1", "-t", ttl.toString(), target).redirectErrorStream(true).start()
+                                } catch (e: Exception) {
+                                    return@withContext "MTR unavailable: system ping with TTL support is not available on this Android build."
+                                }
+                                val completed = try {
+                                    withTimeoutOrNull(1800) {
+                                        while (true) {
+                                            currentCoroutineContext().ensureActive()
+                                            try { process.exitValue(); break } catch (_: IllegalThreadStateException) { delay(75) }
+                                        }
+                                        true
+                                    } ?: false
+                                } catch (e: CancellationException) { process.destroy(); throw e }
+                                if (!completed) process.destroy()
+                                val raw = runCatching { process.inputStream.bufferedReader().readText() }.getOrDefault("")
+                                val reply = raw.lineSequence().firstOrNull { it.contains("bytes from", true) || it.contains("time to live", true) }
+                                if (reply != null) {
+                                    val reachedHop = reply.contains("bytes from", true) || reply.contains("time to live", true)
+                                    if (reachedHop) received++
+                                    val parsedHop = Regex("bytes from ([^: ]+)", RegexOption.IGNORE_CASE).find(reply)?.groupValues?.getOrNull(1)
+                                        ?: Regex("from ([^ ]+)", RegexOption.IGNORE_CASE).find(reply)?.groupValues?.getOrNull(1)
+                                    hopAddress = parsedHop ?: hopAddress
+                                    Regex("time[=<]([0-9.]+)\\s*ms", RegexOption.IGNORE_CASE).find(reply)?.groupValues?.getOrNull(1)?.toDoubleOrNull()?.let(times::add)
+                                    if (hopAddress?.substringBefore("%") == target.substringBefore("%")) reached = true
+                                }
+                            }
+                            val loss = ((3 - received) * 100) / 3
+                            val average = if (times.isEmpty()) "—" else String.format(Locale.US, "%.2f ms", times.average())
+                            output.appendLine(String.format(Locale.US, "%2d  %-18s  %d/3  %d%%  %s", ttl, hopAddress ?: "*", received, loss, average))
+                            if (reached) break
+                        }
+                        output.append("\nICMP response loss may reflect router rate limiting, not end-to-end packet loss.")
+                        output.toString().trim()
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { "MTR failed: ${e.localizedMessage ?: e.javaClass.simpleName}" }
+                }
+                loading = false
+            }
+        }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Measuring..." else "Start MTR") }
+        Spacer(Modifier.height(12.dp))
+        DiagnosticResultCard("MTR results", result)
+    }
+}
+
+@Composable
+fun MtuTestScreen() {
+    var host by remember { mutableStateOf("1.1.1.1") }
+    var minimum by remember { mutableStateOf("576") }
+    var maximum by remember { mutableStateOf("1472") }
+    var result by remember { mutableStateOf("Uses IPv4 ping probes with the Don't Fragment flag. This Android device must support ping -M do.") }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Text("MTU Test", style = MaterialTheme.typography.headlineSmall)
+        Text("Find the largest IPv4 ICMP payload that passes with fragmentation prohibited. Add 28 bytes for IPv4 and ICMP headers to estimate path MTU.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(minimum, { minimum = it.filter(Char::isDigit).take(4) }, label = { Text("Minimum payload (bytes)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(maximum, { maximum = it.filter(Char::isDigit).take(4) }, label = { Text("Maximum payload (bytes)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            if (loading) return@Button
+            val lowInput = minimum.toIntOrNull()
+            val highInput = maximum.toIntOrNull()
+            if (host.isBlank() || lowInput == null || highInput == null || lowInput !in 0..1472 || highInput !in 1..1472 || lowInput >= highInput) {
+                result = "Enter a destination and valid payload range (0–1472 bytes, minimum below maximum)."
+                return@Button
+            }
+            loading = true
+            result = "Testing path MTU..."
+            scope.launch {
+                result = withContext(Dispatchers.IO) {
+                    try {
+                        val target = InetAddress.getByName(host.trim()).hostAddress
+                        suspend fun probe(size: Int): Boolean {
+                            currentCoroutineContext().ensureActive()
+                            val process = ProcessBuilder("/system/bin/ping", "-c", "1", "-W", "2", "-M", "do", "-s", size.toString(), target).redirectErrorStream(true).start()
+                            val completed = withTimeoutOrNull(3000) {
+                                while (true) {
+                                    currentCoroutineContext().ensureActive()
+                                    try { process.exitValue(); break } catch (_: IllegalThreadStateException) { delay(75) }
+                                }
+                                true
+                            } ?: false
+                            if (!completed) process.destroy()
+                            val raw = runCatching { process.inputStream.bufferedReader().readText() }.getOrDefault("")
+                            if (raw.contains("invalid option", true) || raw.contains("unknown option", true) || raw.contains("unrecognized option", true) || raw.contains("usage:", true) && !raw.contains("-M", true)) {
+                                throw IllegalStateException("This Android ping implementation does not support DF (-M do); a reliable MTU test cannot run on this device.")
+                            }
+                            return completed && raw.contains("bytes from", true)
+                        }
+                        val minPayload = lowInput ?: throw IllegalArgumentException("Invalid minimum payload.")
+                        val maxPayload = highInput ?: throw IllegalArgumentException("Invalid maximum payload.")
+                        if (!probe(minPayload)) throw IllegalStateException("Minimum payload probe failed. Check connectivity or lower the minimum.")
+                        var low = minPayload
+                        var high = maxPayload
+                        while (low < high) {
+                            currentCoroutineContext().ensureActive()
+                            val mid = (low + high + 1) / 2
+                            if (probe(mid)) low = mid else high = mid - 1
+                        }
+                        if (!probe(low)) throw IllegalStateException("Final verification failed; path MTU could not be confirmed.")
+                        "Destination: $target\nLargest verified ICMP payload: $low bytes\nEstimated IPv4 path MTU: ${low + 28} bytes\nMethod: DF (Don't Fragment) binary search\n\nICMP filtering at the destination can affect the estimate."
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { "MTU test unavailable: ${e.localizedMessage ?: e.javaClass.simpleName}" }
+                }
+                loading = false
+            }
+        }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Testing..." else "Find Path MTU") }
+        Spacer(Modifier.height(12.dp))
+        DiagnosticResultCard("MTU test results", result)
+    }
+}

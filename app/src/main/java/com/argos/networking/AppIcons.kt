@@ -24,6 +24,18 @@ internal fun appIconForTool(title: String): String = when (title) {
     "IP & Subnet Tools" -> "lan"
     "Network Utilities" -> "build"
     "Connectivity" -> "hub"
+    "MTR" -> "alt_route"
+    "MTU Test" -> "network_check"
+    "HTTP Header Checker" -> "language"
+    "LAN Messenger" -> "hub"
+    "HTTP / HTTPS Tester", "SSH / Telnet" -> "lock"
+    "Wi-Fi Security Checker" -> "security"
+    "Sites & Services Monitor" -> "monitor_heart"
+    "Router Admin" -> "settings"
+    "QR WiFi Generator" -> "wifi"
+    "IP Address Lookup" -> "public"
+    "IP Address List" -> "public"
+    "Subnet Design" -> "schema"
     "Network Scanner" -> "radar"
     "Network Scan" -> "network_check"
     "Network Map" -> "lan"
@@ -105,7 +117,7 @@ private fun appIconVector(name: String): ImageVector {
             materialSymbolsOutlinedC(symbol)
         "warning", "check_circle", "error", "arrow_back", "more_vert",
         "expand_more", "expand_less", "content_copy", "close", "add",
-        "filter_list", "sort", "picture_as_pdf", "table_view" ->
+        "filter_list", "sort", "picture_as_pdf", "table_view", "content_paste", "chevron_right" ->
             materialSymbolsOutlinedD(symbol)
         else -> error("Unmapped app icon: $name")
     }

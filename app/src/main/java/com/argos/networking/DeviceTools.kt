@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private data class SecurityFinding(val port: Int, val service: String, val level: String, val reason: String, val action: String)
 
@@ -194,14 +197,20 @@ fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit, onOpen
 @Composable
 fun WifiMonitoringScreen() {
     val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
     var network by remember(context) {
-        mutableStateOf(runCatching { NetScanner.getLocalNet(context) }.getOrNull())
+        mutableStateOf<LocalNet?>(null)
     }
     var lastRefreshed by remember { mutableStateOf("--") }
 
     fun refreshNetwork() {
-        network = runCatching { NetScanner.getLocalNet(context) }.getOrNull()
-        lastRefreshed = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
+        scope.launch {
+            val updated = withContext(Dispatchers.IO) {
+                runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+            }
+            network = updated
+            lastRefreshed = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
+        }
     }
 
     DisposableEffect(context) {

@@ -32,19 +32,19 @@ private val RefBg = Color(0xFF11121F)
 private val RefPanel = Color(0xFF20212C)
 private val RefField = Color(0xFF343540)
 private val RefPink = Color(0xFFE91E63)
-private val RefBlue = Color(0xFF6684FF)
+private val RefBlue = Color(0xFF00C9D5)
 private val RefCyan = Color(0xFF00C9D5)
 private val RefOrange = Color(0xFFFFA000)
 private val RefText = Color(0xFFF2F1F7)
 private val RefMuted = Color(0xFFB9B8C7)
 
 @Composable
-private fun RefInput(value: String, onValue: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, number: Boolean = false, error: Boolean = false, outlined: Boolean = false, centered: Boolean = true) {
+private fun RefInput(value: String, onValue: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, number: Boolean = false, error: Boolean = false, outlined: Boolean = false, centered: Boolean = true, fieldHeight: Int = 42) {
     OutlinedTextField(
         value = value, onValueChange = onValue, placeholder = { Box(Modifier.fillMaxWidth(), contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart) {
             Text(placeholder, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
         } },
-        singleLine = true, modifier = modifier.height(48.dp),
+        singleLine = true, modifier = modifier.height(fieldHeight.dp),
         textStyle = androidx.compose.ui.text.TextStyle(color = RefText, fontSize = 16.sp, fontFamily = FontFamily.Monospace,
             textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start),
         keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Decimal),
@@ -61,7 +61,7 @@ private fun RefInput(value: String, onValue: (String) -> Unit, placeholder: Stri
 @Composable
 private fun RefField(value: String, onValue: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false) {
     Column(modifier) {
-        Text("$label:", color = RefBlue, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text("$label:", color = RefBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
         RefInput(value, onValue, "E.g. 192.168.1.1", Modifier.fillMaxWidth(), number)
     }
@@ -79,7 +79,7 @@ private fun RefButton(label: String, onClick: () -> Unit, enabled: Boolean = tru
 
 @Composable
 private fun RefLabel(text: String, color: Color = RefCyan) {
-    Text(text, color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text(text, color = color, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 }
 
 private fun refRows(value: String): List<Pair<String, String>> {
@@ -169,15 +169,15 @@ private fun RefResult(title: String, value: String, compact: Boolean = false) {
             }
             Spacer(Modifier.height(18.dp))
             rows.forEachIndexed { index, row ->
-                Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 5.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 6.dp)) {
                     val binaryRow = row.first in setOf("IP (binary)", "Subnet Mask (binary)", "Wildcard (binary)", "Summary (binary)")
                     if (binaryRow) {
-                        Text(row.second, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace,
+                        Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace,
                             modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     } else {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(row.first, color = RefBlue, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                            Text(row.second, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                            Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                            Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace)
                         }
                     }
                     val primaryBeforeBinary = row.first in setOf("IP Address", "Subnet Mask", "Wildcard Mask", "Summary Address") &&
@@ -362,9 +362,9 @@ private fun RefVlsmSummary(address: String, prefixText: String, requirements: Li
                     "Total Space Required" to java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(requiredSpace)
                 )
                 rows.forEachIndexed { index, row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(row.first, color = RefBlue, fontSize = 16.sp)
-                        Text(row.second, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                        Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                     if (index < rows.lastIndex) HorizontalDivider(color = Color(0xFF41414A))
                 }
@@ -437,9 +437,9 @@ private fun RefSubnetResults(output: String) {
                     }
                     if (expanded) {
                         fields.forEachIndexed { rowIndex, row ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(row.first, color = RefBlue, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                                Text(row.second, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                                Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                             }
                             if (rowIndex < fields.lastIndex) HorizontalDivider(color = Color(0xFF41414A))
                         }
@@ -450,61 +450,70 @@ private fun RefSubnetResults(output: String) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RefFlsmResultsSheet(output: String, onClose: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+private fun RefFlsmResults(output: String) {
     val sections = output.split(Regex("(?m)(?=^#\\d+\\s)")).filter { it.trimStart().startsWith("#") }
     val context = androidx.compose.ui.platform.LocalContext.current
-    ModalBottomSheet(
-        onDismissRequest = onClose, sheetState = sheetState, containerColor = RefBg,
-        scrimColor = Color.Black.copy(alpha = 0.78f), dragHandle = { }
-    ) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 760.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {
-                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(android.content.Intent.EXTRA_TEXT, output)
-                        putExtra(android.content.Intent.EXTRA_SUBJECT, "FLSM Results")
-                    }
-                    context.startActivity(android.content.Intent.createChooser(intent, "Share FLSM Results"))
-                }) { AppIcon("share", "Share FLSM results", Modifier.size(24.dp), RefMuted) }
-                Text("FLSM Results", color = RefCyan, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                IconButton(onClick = onClose) { AppIcon("close", "Close results", Modifier.size(24.dp), RefMuted) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Calculated Subnet(s):", color = RefBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = {
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, output)
+                    putExtra(android.content.Intent.EXTRA_SUBJECT, "FLSM Results")
+                }
+                context.startActivity(android.content.Intent.createChooser(intent, "Share FLSM Results"))
+            }) { AppIcon("share", "Share calculated subnets", Modifier.size(22.dp), RefMuted) }
+        }
+        sections.forEachIndexed { index, section ->
+            val lines = section.lines()
+            val heading = lines.firstOrNull().orEmpty().trim()
+            val network = heading.substringAfter(Regex("#\\d+\\s").find(heading)?.value.orEmpty()).trim()
+            val networkIp = NetLogic.parseIp(network.substringBefore('/'))
+            val prefix = network.substringAfter('/', "").toIntOrNull()?.takeIf { it in 0..32 }
+            val broadcastValue = if (networkIp != null && prefix != null) {
+                networkIp + (1L shl (32 - prefix)) - 1L
+            } else null
+            val broadcast = lines.firstOrNull { it.trim().startsWith("Broadcast:") }
+                ?.substringAfter(':')?.trim().orEmpty()
+                .ifBlank { broadcastValue?.let(NetLogic::fmt).orEmpty() }
+            val hostRange = lines.firstOrNull { it.trim().startsWith("Hosts:") }
+                ?.substringAfter(':')?.trim().orEmpty()
+            val firstIp = hostRange.substringBefore(" - ").trim().ifBlank {
+                if (networkIp != null && prefix != null) NetLogic.fmt(if (prefix >= 31) networkIp else networkIp + 1L) else ""
             }
-            sections.forEachIndexed { index, section ->
-                var expanded by remember(section) { mutableStateOf(index == 0) }
-                val lines = section.lines()
-                val heading = lines.firstOrNull().orEmpty().trim()
-                val network = heading.substringAfter(Regex("#\\d+\\s").find(heading)?.value.orEmpty()).trim()
-                val fields = lines.drop(1).mapNotNull { line ->
-                    val split = line.trim().indexOf(':')
-                    if (split > 0) line.trim().substring(0, split).trim() to line.trim().substring(split + 1).trim() else null
-                }.toMap()
-                Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1D1E27)), shape = RoundedCornerShape(12.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("#${index + 1}", color = RefOrange, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.width(14.dp))
-                                Text(network, color = RefCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            }
-                            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "⌃" else "⌄", color = if (expanded) RefOrange else RefCyan, fontSize = 20.sp) }
+            val lastIp = hostRange.substringAfter(" - ", "").trim().ifBlank {
+                if (broadcastValue != null && prefix != null) NetLogic.fmt(if (prefix >= 31) broadcastValue else broadcastValue - 1L) else ""
+            }
+            val mask = lines.firstOrNull { it.trim().startsWith("Mask:") }
+                ?.substringAfter(':')?.trim().orEmpty()
+                .ifBlank { prefix?.let { NetLogic.fmt(NetLogic.maskOf(it)) }.orEmpty() }
+            val availableSpace = Regex("Usable hosts:\\s*(\\d+)")
+                .find(lines.firstOrNull { it.contains("Addresses:") }.orEmpty())
+                ?.groupValues?.getOrNull(1).orEmpty()
+            val fields = listOf(
+                "Available Space" to availableSpace.ifBlank { "—" },
+                "Network ID" to network.ifBlank { "—" },
+                "Subnet Mask" to mask.ifBlank { "—" },
+                "First IP" to firstIp.ifBlank { "—" },
+                "Last IP" to lastIp.ifBlank { "—" },
+                "Broadcast" to broadcast.ifBlank { "—" }
+            )
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1D1E27)), shape = RoundedCornerShape(10.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text("Net ${index + 1}", color = RefCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    }
+                    fields.forEachIndexed { rowIndex, row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                            Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
-                        if (expanded) {
-                            Spacer(Modifier.height(8.dp))
-                            listOf("Hosts", "Broadcast").forEach { key ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(if (key == "Hosts") "Range:" else "Broadcast:", color = RefBlue, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    Text(fields[key].orEmpty(), color = RefText, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
-                                }
-                            }
-                        }
+                        if (rowIndex < fields.lastIndex) HorizontalDivider(color = Color(0xFF41414A))
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -515,8 +524,6 @@ fun ReferenceFlsmScreen() {
     var prefix by remember { mutableStateOf("") }
     var count by remember { mutableStateOf("") }
     var output by remember { mutableStateOf<String?>(null) }
-    var showResults by remember { mutableStateOf(false) }
-    val valid = NetLogic.parseIp(address) != null && prefix.toIntOrNull()?.let { it in 0..32 } == true && count.toLongOrNull()?.let { it > 0 } == true
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RefLabel("Major IP Address:", RefBlue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -530,9 +537,17 @@ fun ReferenceFlsmScreen() {
             RefInput(count, { count = it.filter(Char::isDigit); output = null }, "E.g. 5", Modifier.weight(1f), true)
         }
         Spacer(Modifier.height(4.dp))
-        RefButton("CALCULATE", { output = NetLogic.flsm("$address/$prefix", false, count); showResults = true })
+        RefButton("CALCULATE", { output = NetLogic.flsm("$address/$prefix", false, count) })
+        output?.let { result ->
+            if (!Regex("(?m)^#\\d+\\s").containsMatchIn(result)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF3A2028)), shape = RoundedCornerShape(10.dp)) {
+                    Text(result, color = Color(0xFFFF8A80), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(14.dp))
+                }
+            } else {
+                RefFlsmResults(result)
+            }
+        }
     }
-    if (showResults && output != null) RefFlsmResultsSheet(output!!) { showResults = false }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -546,28 +561,34 @@ fun ReferenceVlsmScreen() {
     val valid = NetLogic.parseIp(address) != null && prefix.toIntOrNull()?.let { it in 0..32 } == true &&
         requirements.isNotEmpty() && requirements.all { it.toLongOrNull()?.let { n -> n > 0 } == true }
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        RefLabel("Major IP Address:", RefBlue)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f))
-            Text("/", color = RefText, fontSize = 18.sp)
-            RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.weight(1f), true)
+        val addSubnet = {
+            if (hostEntry.toLongOrNull()?.let { it > 0 } == true) {
+                requirements = requirements + hostEntry
+                hostEntry = ""
+                output = null
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        RefLabel("Major IP Address:", RefBlue)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), fieldHeight = 52)
+            Text("/", color = RefText, fontSize = 18.sp)
+            RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.weight(1f), true, fieldHeight = 52)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(4f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 RefLabel("Add Subnet", RefBlue)
                 Text("Number of hosts required:", color = RefMuted, fontSize = 16.sp)
+                RefInput(hostEntry, { hostEntry = it.filter(Char::isDigit); output = null }, "E.g. 10", Modifier.width(118.dp), true, fieldHeight = 52)
             }
-            RefInput(hostEntry, { hostEntry = it.filter(Char::isDigit); output = null }, "E.g. 10", Modifier.width(150.dp), true)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = {
-                if (hostEntry.toLongOrNull()?.let { it > 0 } == true) {
-                    requirements = requirements + hostEntry
-                    hostEntry = ""
-                    output = null
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(4.dp))
+                IconButton(
+                    onClick = addSubnet,
+                    modifier = Modifier.size(40.dp).background(RefOrange, androidx.compose.foundation.shape.CircleShape)
+                ) {
+                    AppIcon("add", "Add subnet", Modifier.size(22.dp), RefBg)
                 }
-            }) {
-                Text("+  Add Subnet", color = RefOrange, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(10.dp)) {
@@ -624,6 +645,80 @@ fun ReferenceVlsmScreen() {
             } else {
                 RefVlsmSummary(address, prefix, requirements)
                 RefSubnetResults(result)
+            }
+        }
+    }
+}
+
+@Composable
+fun ReferenceIpAddressListScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var entry by remember { mutableStateOf("") }
+    var addresses by remember { mutableStateOf(listOf<String>()) }
+    fun shareList() {
+        if (addresses.isNotEmpty()) {
+            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(android.content.Intent.EXTRA_SUBJECT, "IP Address List")
+                putExtra(android.content.Intent.EXTRA_TEXT, addresses.joinToString("\n"))
+            }
+            context.startActivity(android.content.Intent.createChooser(intent, "Share IP Address List"))
+        }
+    }
+    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        RefLabel("Add IP Address", RefBlue)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            RefInput(entry, { entry = it }, "E.g. 192.168.1.10", Modifier.weight(1f))
+            IconButton(onClick = {
+                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty().trim()
+                if (NetLogic.parseIp(pasted) != null) entry = pasted
+            }) { AppIcon("content_paste", "Paste IP address", Modifier.size(22.dp), RefMuted) }
+        }
+        RefButton("ADD IP ADDRESS", {
+            val value = entry.trim()
+            if (NetLogic.parseIp(value) != null && value !in addresses) {
+                addresses = addresses + value
+                entry = ""
+            }
+        }, enabled = NetLogic.parseIp(entry.trim()) != null && entry.trim() !in addresses)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("IP ADDRESSES LIST", color = RefCyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { shareList() }, enabled = addresses.isNotEmpty()) {
+                            AppIcon("share", "Share IP address list", Modifier.size(20.dp), RefMuted)
+                        }
+                        IconButton(onClick = { addresses = emptyList() }, enabled = addresses.isNotEmpty()) {
+                            AppIcon("delete", "Clear IP address list", Modifier.size(20.dp), RefMuted)
+                        }
+                    }
+                }
+                if (addresses.isEmpty()) {
+                    Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+                        Text("No IP addresses added.", color = RefMuted, fontSize = 15.sp)
+                    }
+                } else {
+                    addresses.forEachIndexed { index, address ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("IP ${index + 1}", color = RefBlue, fontSize = 13.sp)
+                                Text(address, color = RefText, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                                Text(NetLogic.parseIp(address)?.let { NetLogic.bin(it) }.orEmpty(),
+                                    color = RefMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                            }
+                            IconButton(onClick = {
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("IP address", address))
+                            }) { AppIcon("content_copy", "Copy $address", Modifier.size(20.dp), RefOrange) }
+                            IconButton(onClick = { addresses = addresses.filterIndexed { i, _ -> i != index } }) {
+                                AppIcon("close", "Remove $address", Modifier.size(20.dp), RefPink)
+                            }
+                        }
+                        if (index < addresses.lastIndex) HorizontalDivider(color = Color(0xFF41414A))
+                    }
+                }
             }
         }
     }
@@ -703,6 +798,5 @@ fun ReferenceSummaryScreen() {
         }
         Spacer(Modifier.height(10.dp))
         output?.let { RefResult("SUMMARIZATION RESULT", it) }
-        RefButton("CALCULATE", { output = NetLogic.summarize(networks.joinToString("\n")) })
     }
 }

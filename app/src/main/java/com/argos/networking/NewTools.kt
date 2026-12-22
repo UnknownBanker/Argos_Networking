@@ -273,7 +273,7 @@ fun WifiChannelAnalyzerScreen() {
             loading = true
             status = "Scanning for nearby Wi-Fi networks..."
             scope.launch {
-                val result = withContext(Dispatchers.IO) {
+                val scanResult = withContext(Dispatchers.IO) {
                     val fineLocationGranted = ContextCompat.checkSelfPermission(
                         context, Manifest.permission.ACCESS_FINE_LOCATION
                     ) == PackageManager.PERMISSION_GRANTED
@@ -281,26 +281,32 @@ fun WifiChannelAnalyzerScreen() {
                         ContextCompat.checkSelfPermission(
                             context, Manifest.permission.NEARBY_WIFI_DEVICES
                         ) == PackageManager.PERMISSION_GRANTED
-                    if (!fineLocationGranted || !nearbyWifiGranted) return@withContext emptyList()
+                    if (!fineLocationGranted || !nearbyWifiGranted) return@withContext false to emptyList()
                     try {
                         val manager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                        if (!manager.startScan()) return@withContext emptyList()
-                        delay(1800)
-                        manager.scanResults.map { scan ->
+                        val scanStarted = manager.startScan()
+                        if (scanStarted) delay(1800)
+                        val cachedResults = manager.scanResults.map { scan ->
                             val frequency = scan.frequency
                             val (channel, band) = wifiChannel(frequency)
                             WifiChannelEntry(scan.SSID.ifBlank { "(Hidden network)" }, scan.BSSID ?: "Unavailable", frequency, channel, scan.level, band)
                         }.sortedByDescending { it.rssi }
+                        scanStarted to cachedResults
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: SecurityException) {
-                        emptyList()
+                        false to emptyList()
                     } catch (_: Exception) {
-                        emptyList()
+                        false to emptyList()
                     }
                 }
+                val (scanStarted, result) = scanResult
                 entries = result
-                status = if (result.isEmpty()) "No scan results available. Check Wi-Fi and Location settings, then retry." else "Found ${result.size} nearby access points."
+                status = when {
+                    result.isEmpty() -> "No scan results available. Check Wi-Fi and Location settings, then retry."
+                    scanStarted -> "Found ${result.size} nearby access points."
+                    else -> "Showing ${result.size} cached access points. Android throttled the new scan request."
+                }
                 loading = false
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Scanning..." else "Refresh Wi-Fi Scan") }
@@ -335,8 +341,9 @@ fun WifiChannelAnalyzerScreen() {
     }
 }
 
-private fun wifiChannel(frequency: Int): Pair<Int, String> = when {
+internal fun wifiChannel(frequency: Int): Pair<Int, String> = when {
     frequency == 2484 -> 14 to "2.4 GHz"
+    frequency == 5935 -> 2 to "6 GHz"
     frequency in 2412..2472 -> ((frequency - 2407) / 5) to "2.4 GHz"
     frequency in 5000..5895 -> ((frequency - 5000) / 5) to "5 GHz"
     frequency in 5955..7115 -> ((frequency - 5950) / 5) to "6 GHz"
