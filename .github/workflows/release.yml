@@ -1,38 +1,59 @@
+# This is the production Release workflow for Argos Networking.
+# It builds a signed Release APK only from the main branch; it is separate from the
+# branch-specific Debug APK workflows used during Development, Code-Corrections, and UI-correction.
 name: Argos Release APK
 
+# Run the production build manually from the Actions tab.
+# Select main as the branch before pressing Run workflow.
 on:
   workflow_dispatch:
 
+# The workflow only downloads source code and dependencies.
+# It does not need permission to push commits, create tags, or publish a GitHub Release.
 permissions:
   contents: read
 
+# Release builds are serialized under one shared group.
+# cancel-in-progress: false prevents a new release request from cancelling a release build already running.
 concurrency:
   group: argos-release-main
   cancel-in-progress: false
 
 jobs:
+  # Build, sign, verify, and upload the production Release APK.
   release-apk:
     name: Build Signed Release APK
     runs-on: ubuntu-latest
+
+    # This condition is a safety guard: the job runs only for a workflow dispatch on main.
+    # If the workflow is started from another branch, this job is skipped.
     if: github.ref == 'refs/heads/main'
 
     steps:
+      # Check out main explicitly so the release is built from the production branch.
+      # The branch restriction above prevents this workflow job from running on other branches.
       - name: Checkout main source
         uses: actions/checkout@v7
         with:
           ref: main
 
+      # Install JDK 25 (Temurin), which is required for the Android Gradle build.
       - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
+      # Install the pinned Gradle 9.6.0 version and configure the Gradle environment.
+      # Using a fixed version helps keep production builds reproducible.
       - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v5.0.2
         with:
           gradle-version: '9.6.0'
 
+      # Verify that all required Release signing secrets are present before decoding the key.
+      # The Base64 secret contains the private Release keystore; the remaining secrets provide
+      # its store password, signing-key alias, and key password. Missing values stop the job.
       - name: Validate Release signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -45,6 +66,9 @@ jobs:
           test -n "$KEY_ALIAS" || (echo "Missing ANDROID_RELEASE_KEY_ALIAS" && exit 1)
           test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_RELEASE_KEY_PASSWORD" && exit 1)
 
+      # Decode the Base64 Release keystore into the runner's temporary directory.
+      # chmod 600 restricts access to the temporary signing file; the private key is not
+      # stored in the repository or attached to the build artifact.
       - name: Prepare Release Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -52,6 +76,9 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/argos-release.jks"
           chmod 600 "$RUNNER_TEMP/argos-release.jks"
 
+      # Map the Release GitHub Secrets to the exact environment variable names read by
+      # app/build.gradle.kts: ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD,
+      # ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD. Then build only the Release variant.
       - name: Build Signed Release APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/argos-release.jks
@@ -60,6 +87,9 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
+      # Confirm the expected Release APK exists, locate Android's apksigner utility,
+      # and validate the APK signature. The printed certificate details help identify
+      # which signing certificate was used. Any failed check stops the workflow.
       - name: Verify Release APK Signature
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
@@ -68,6 +98,9 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
+      # Upload the verified Release APK to the workflow run as a downloadable artifact.
+      # The artifact name identifies it as the production Release build and it is retained
+      # for 30 days. The upload fails if the APK file is missing.
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
@@ -76,6 +109,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Always remove the temporary private keystore file, including when a previous
+      # build, verification, or upload step fails. This cleanup does not remove repository secrets.
       - name: Cleanup Release Keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/argos-release.jks"
