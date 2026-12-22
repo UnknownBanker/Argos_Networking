@@ -1,5 +1,5 @@
 # Workflow name displayed in GitHub Actions
-name: Argos UI-correction APK
+name: Argos UI-correction
 
 # Run manually from GitHub Actions
 on:
