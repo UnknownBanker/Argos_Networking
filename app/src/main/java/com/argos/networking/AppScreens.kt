@@ -57,7 +57,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         when (screen) {
             
             "network_scan" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
-            "bluetooth_scan", "saved_devices", "tethering", "radio" -> { backStack = listOf("home", "connectivity"); screen = "connectivity" }
+            "tethering" -> { backStack = listOf("home", "connectivity"); screen = "connectivity" }
             "connectivity" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "map", "history" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "device_security" -> { backStack = listOf("home", "hub_diagnostics"); screen = "hub_diagnostics" }
@@ -129,40 +129,11 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         }
         previousInternetStatus = internetStatus
     }
-    val toolGroups = listOf(
-        "Network Discovery" to listOf("hub_discovery" to "Network Discovery"),
-        "Network Diagnostics" to listOf(
-            "speed_test" to "Network Speed Test", "ping" to "Ping / Reachability",
-            "traceroute" to "Traceroute", "mtr" to "MTR", "mtu_test" to "MTU Test",
-            "http_headers" to "HTTP Header Checker", "lan_messenger" to "LAN Messenger", "http_tester" to "HTTP / HTTPS Tester", "ssh_telnet" to "SSH / Telnet", "dns" to "DNS Lookup",
-            "device_security" to "Network Security Scanner"
-        ),
-        "Monitoring & Security" to listOf(
-            "network_health" to "Network Health Check", "wifi_monitor" to "Wi-Fi Network Monitoring",
-            "wifi_security" to "Wi-Fi Security Checker",
-            "device_monitor" to "Device Monitoring", "network_changes" to "Network Change Monitor",
-            "network_quality" to "Network Quality Monitor", "sites_monitor" to "Sites & Services Monitor"
-        ),
-        "Network Utilities" to listOf(
-            "wake_on_lan" to "Wake on LAN", "router_admin" to "Router Admin",
-            "wifi_qr" to "QR WiFi Generator",
-            "wifi_channels" to "Wi-Fi Channel Analyzer",
-            "wifi_signal" to "Wi-Fi Signal Strength",
-            "dns_benchmark" to "DNS Benchmark",
-            "ssl_tls" to "SSL / TLS Checker"
-        ),
-        "IP & Subnet Tools" to listOf(
-            "ipv6" to "IPv6 Calculator", "subnet" to "Subnet Calculator",
-            "class" to "IP Class Detector", "base" to "Base Converter",
-            "flsm" to "FLSM Calculator", "vlsm" to "VLSM Calculator",
-            "summary" to "Route Summarization", "ip_list" to "IP Address List",
-            "ip_lookup" to "IP Address Lookup"
-        )
-    )
+    val toolGroups = AppNavigationCatalog.groups
     val items = toolGroups.flatMap { it.second }
     val screensWithIndependentVerticalScroll = setOf(
         "devices_home", "ip_lookup", "ip_list", "connectivity", "network_scan",
-        "bluetooth_scan", "saved_devices", "tethering", "radio",
+        "tethering",
         "mtr", "mtu_test", "ssh_telnet", "http_headers", "http_tester",
         "lan_messenger", "device_monitor"
     )
@@ -206,7 +177,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                     }
                 },
-                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "bluetooth_scan" -> "Bluetooth Scan"; "saved_devices" -> "Saved Devices"; "tethering" -> "Tethering"; "radio" -> "Bluetooth"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; "map" -> "Network Map"; "history" -> "Scan History"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(label, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal) },
+                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "tethering" -> "Tethering"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; "map" -> "Network Map"; "history" -> "Scan History"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(label, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, titleContentColor = MaterialTheme.colorScheme.onBackground),
                 actions = {
                     IconButton(onClick = {}) {
@@ -332,8 +303,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         
                         "connectivity" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "connectivity")
                         "network_scan" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "network_scan")
-                        "bluetooth_scan" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "bluetooth_scan")
-                        "saved_devices" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "saved_devices")
                         "tethering" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "tethering")
                         "device_security" -> NetworkSecurityScreen(devices, onScanAgain = { scope.launch { val net = withContext(Dispatchers.IO) { NetScanner.getLocalNet(context) }; if (net != null) NetworkScanManager.start(context, net, true) { devices = it } } })
                         "network_health" -> NetworkHealthScreen()

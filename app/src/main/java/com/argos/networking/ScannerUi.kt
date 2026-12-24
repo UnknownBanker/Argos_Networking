@@ -91,10 +91,7 @@ fun ScannerScreen(
         tab = when (destination) {
             "connectivity" -> -1
             "network_scan" -> 0
-            "radio" -> 3
             "tethering" -> 4
-            "bluetooth_scan" -> 5
-            "saved_devices" -> 6
             else -> -1
         }
     }
