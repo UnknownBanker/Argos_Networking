@@ -22,7 +22,7 @@ class NetworkCalculatorEdgeCaseTest {
         assertTrue(NetLogic.vlsm("192.168.1.0/24", "").contains("Enter host requirements"))
         assertTrue(NetLogic.vlsm("192.168.1.0/24", "ten").contains("Invalid number: ten"))
         assertTrue(NetLogic.vlsm("192.168.1.0/24", "0").contains("Each host count must be 1 or more"))
-        assertTrue(NetLogic.vlsm("192.168.1.0/24", "254").contains("Insufficient network space"))
+        assertTrue(NetLogic.vlsm("192.168.1.0/24", "255").contains("Insufficient network space"))
     }
 
     @Test
