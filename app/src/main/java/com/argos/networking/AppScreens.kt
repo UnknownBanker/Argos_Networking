@@ -469,7 +469,7 @@ fun AboutArgosScreen() {
     Column(Modifier.fillMaxWidth()) {
         Text("About Argos", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
-        Text("Argos Networking Utility", style = MaterialTheme.typography.titleMedium)
+        Text("Argos Networking", style = MaterialTheme.typography.titleMedium)
         Text("Network discovery, diagnostics, monitoring, security checks and IP/subnet utilities.", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         Text("Argos helps you understand your connected network, inspect devices, troubleshoot connectivity and work with IP network calculations. Results are informational and may depend on Android permissions, device capabilities and network behavior.", style = MaterialTheme.typography.bodyMedium)
@@ -487,7 +487,7 @@ fun AppVersionScreen() {
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("Argos Networking Utility", style = MaterialTheme.typography.titleMedium)
+                Text("Argos Networking", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 Text("Version", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(packageInfo?.versionName ?: "Unavailable", style = MaterialTheme.typography.bodyLarge)
