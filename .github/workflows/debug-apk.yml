@@ -1,5 +1,5 @@
-# Manually run Debug validation. This workflow does not assemble or publish an APK.
-name: Argos Networking Debug Checks
+# Manually run Debug validation and build the Debug APK.
+name: Argos Networking Debug APK
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   debug-checks:
-    name: Debug compile, unit tests and lint
+    name: Debug compile, unit tests, lint and APK
     runs-on: ubuntu-latest
 
     steps:
@@ -41,6 +41,17 @@ jobs:
 
       - name: Run Debug Lint
         run: gradle :app:lintDebug --no-daemon --stacktrace
+
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: argos-networking-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload Test and Lint Reports
         if: always()
