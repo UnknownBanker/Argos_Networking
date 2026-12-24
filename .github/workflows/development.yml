@@ -1,4 +1,4 @@
-# Manually run Development checks. This workflow does not build or publish an APK.
+# Manually run Development checks. Instrumentation builds a test APK only; no app APK is published.
 name: Argos Development Checks
 
 on:
