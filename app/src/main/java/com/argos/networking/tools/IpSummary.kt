@@ -39,7 +39,7 @@ fun ReferenceSummaryScreen() {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
                 if (pasted.isNotBlank()) { entry = pasted.trim(); output = null }
-            }) { AppIcon("content_paste", "Paste IP address") }
+            }) { AppIcon("content_paste", "Paste IP address", Modifier.size(24.dp), RefCyan) }
             IconButton(onClick = {
                 if (NetLogic.parseIp(entry.trim()) != null && entry.trim() !in networks) {
                     networks = networks + entry.trim()
