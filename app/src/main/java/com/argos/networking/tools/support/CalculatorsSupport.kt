@@ -96,6 +96,11 @@ internal fun OutlinedTextField(
         cursorColor = RefPink
     )
 ) {
+    val fieldInteraction = interactionSource ?: remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by fieldInteraction.collectIsFocusedAsState()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -106,7 +111,20 @@ internal fun OutlinedTextField(
         label = label,
         placeholder = placeholder,
         leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                trailingIcon?.invoke()
+                if (focused && enabled && !readOnly) {
+                    IconButton(onClick = {
+                        onValueChange("")
+                        focusManager.clearFocus(force = true)
+                        keyboardController?.hide()
+                    }) {
+                        AppIcon("close", "Clear input and dismiss keyboard")
+                    }
+                }
+            }
+        },
         prefix = prefix,
         suffix = suffix,
         supportingText = supportingText,
@@ -117,7 +135,7 @@ internal fun OutlinedTextField(
         singleLine = singleLine,
         maxLines = maxLines,
         minLines = minLines,
-        interactionSource = interactionSource,
+        interactionSource = fieldInteraction,
         shape = shape,
         colors = colors
     )
