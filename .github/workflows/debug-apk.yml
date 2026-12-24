@@ -26,6 +26,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Make the local Git repository use SHA-256 before checkout initializes it.
+      # This matches the repository object format and prevents SHA-1/SHA-256 fetch errors.
+      - name: Configure Git for SHA-256 repository
+        run: git config --global init.defaultObjectFormat sha256
+
       # Check out the exact main-branch commit that started this workflow.
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
