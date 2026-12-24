@@ -4,5 +4,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "Argos Networking Utility"
+rootProject.name = "Argos Networking"
 include(":app")
