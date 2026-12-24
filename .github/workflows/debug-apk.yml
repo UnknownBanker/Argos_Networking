@@ -30,7 +30,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
 
       # Install JDK 21, which is compatible with the project's Java 17 target.
       - name: Set up JDK 21
