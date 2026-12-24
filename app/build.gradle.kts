@@ -47,6 +47,7 @@ android {
 
     buildTypes {
         getByName("debug") {
+            enableUnitTestCoverage = true
         }
         getByName("release") {
             if (releaseSigningReady) {
