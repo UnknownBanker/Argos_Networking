@@ -130,7 +130,7 @@ private fun appIconVector(name: String): ImageVector {
 @Composable
 internal fun AppIcon(
     name: String,
-    contentDescription: String?,
+    contentDescription: String? = null,
     modifier: Modifier = Modifier.size(24.dp),
     tint: Color = MaterialTheme.colorScheme.primary
 ) {
