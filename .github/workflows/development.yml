@@ -1,51 +1,43 @@
-# This workflow checks Kotlin compilation for Development.
-# It intentionally does not build, sign, verify, or upload any APK.
-name: Argos Development Compile Checks
+# This workflow runs Development checks without building an APK.
+name: Argos Development Checks
 
-# Start this workflow manually from GitHub Actions.
-# Select the corresponding branch when choosing Run workflow.
 on:
   workflow_dispatch:
 
-# Keep only the newest in-progress check for the same branch.
-# Checks running on other branches remain independent.
 concurrency:
-  group: argos-compile-checks-${{ github.ref }}
+  group: argos-development-checks-${{ github.ref }}
   cancel-in-progress: true
 
-# The workflow only reads repository source and dependencies.
-# It does not need permission to push commits or change repository settings.
 permissions:
   contents: read
 
 jobs:
-  # Set up the Android/Gradle toolchain and compile the Debug Kotlin sources.
-  # This job does not run assembleDebug and does not produce an APK artifact.
-  compile-check:
-    name: Development Kotlin compile check
+  development-checks:
+    name: Kotlin compile, unit tests and lint
     runs-on: ubuntu-latest
 
     steps:
-      # Check out the exact commit selected when the workflow was started.
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
 
-      # Install JDK 21 using the Temurin distribution required by the project.
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
 
-      # Install the project's Gradle version and configure dependency caching.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           gradle-version: '9.9.4'
 
-      # Compile the app's Debug Kotlin sources only.
-      # No APK assembly, signing, signature verification, or artifact upload is performed.
       - name: Compile Debug Kotlin
         run: gradle :app:compileDebugKotlin --no-daemon --stacktrace
+
+      - name: Run Debug Unit Tests
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Run Debug Lint
+        run: gradle :app:lintDebug --no-daemon --stacktrace
