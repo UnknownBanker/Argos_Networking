@@ -3,9 +3,15 @@ name: Argos Development Checks
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - Development
+  pull_request:
+    branches:
+      - Development
 
 concurrency:
-  group: argos-development-checks-${{ github.ref }}
+  group: argos-development-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -41,3 +47,15 @@ jobs:
 
       - name: Run Debug Lint
         run: gradle :app:lintDebug --no-daemon --stacktrace
+
+      - name: Upload Unit Test and Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-check-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
