@@ -1,5 +1,6 @@
 package com.argos.networking
 
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -15,10 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -237,19 +238,19 @@ fun IpAddressLookupScreen() {
                 append("Hostname: ${item.hostname}")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = {
+                IconButton(onClick = {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard.setPrimaryClip(ClipData.newPlainText("IP information", shareText))
                     Toast.makeText(context, "IP information copied", Toast.LENGTH_SHORT).show()
-                }) { Text("Copy Details") }
-                TextButton(onClick = {
+                }) { AppIcon("content_copy", "Copy Details") }
+                IconButton(onClick = {
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, "IP Address Details")
                         putExtra(Intent.EXTRA_TEXT, shareText)
                     }
                     context.startActivity(Intent.createChooser(shareIntent, "Share IP details"))
-                }) { Text("Share Details") }
+                }) { AppIcon("share", "Share Details") }
             }
             val fields = listOf(
                 "Country" to item.country,

@@ -68,14 +68,24 @@
         <receiver
             android:name=".PublicIpWidgetProvider"
             android:exported="true"
+            android:permission="android.permission.BIND_APPWIDGET"
             android:label="Argos Public IP">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.argos.networking.action.REFRESH_PUBLIC_IP" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/public_ip_widget_info" />
+        </receiver>
+
+        <!-- This app-internal receiver handles the widget's refresh button.
+             It is not exported, so other apps cannot invoke the custom refresh action. -->
+        <receiver
+            android:name=".PublicIpWidgetRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.argos.networking.action.REFRESH_PUBLIC_IP" />
+            </intent-filter>
         </receiver>
     </application>
 

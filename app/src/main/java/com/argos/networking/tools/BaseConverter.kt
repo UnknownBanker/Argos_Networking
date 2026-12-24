@@ -1,0 +1,84 @@
+package com.argos.networking
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
+import kotlin.math.cos
+import kotlin.math.sin
+
+@Composable
+fun ReferenceBaseScreen() {
+    var tab by remember { mutableIntStateOf(0) }
+    var binary by remember { mutableStateOf("") }
+    var octal by remember { mutableStateOf("") }
+    var decimal by remember { mutableStateOf("") }
+    var hex by remember { mutableStateOf("") }
+    var ip by remember { mutableStateOf("") }
+    var ipOutput by remember { mutableStateOf("IP to Binary Conversion Result") }
+    fun convert(value: String, base: Int) {
+        if (value.isBlank()) { binary = ""; octal = ""; decimal = ""; hex = ""; return }
+        val rows = refRows(NetLogic.convert(value, base)).toMap()
+        if (rows.isNotEmpty()) {
+            binary = rows["Binary (2)"].orEmpty(); octal = rows["Octal (8)"].orEmpty()
+            decimal = rows["Decimal (10)"].orEmpty(); hex = rows["Hex (16)"].orEmpty()
+        } else when (base) { 2 -> binary = value; 8 -> octal = value; 10 -> decimal = value; 16 -> hex = value }
+    }
+    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TabRow(selectedTabIndex = tab, containerColor = RefBg, contentColor = RefCyan) {
+            Tab(tab == 0, { tab = 0 }, icon = { Text("⇄", color = if (tab == 0) RefCyan else RefMuted, fontSize = 24.sp) }, text = { Text("Base Converter", fontSize = 13.sp) })
+            Tab(tab == 1, { tab = 1 }, icon = { Text("⇄", color = if (tab == 1) RefCyan else RefMuted, fontSize = 24.sp) }, text = { Text("IP to Binary", fontSize = 13.sp) })
+        }
+        if (tab == 0) {
+            RefLabel("BASE CONVERTER", RefBlue)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Binary (Base 2)", color = RefBlue, fontSize = 13.sp)
+                RefInput(binary, { convert(it, 2) }, "E.g. 11001", Modifier.fillMaxWidth(), outlined = true, labelText = "Binary")
+                Text("${binary.length}/50", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                RefInput(octal, { convert(it, 8) }, "Octal (Base 8)", Modifier.fillMaxWidth(), centered = false)
+                Text("${octal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                RefInput(decimal, { convert(it, 10) }, "Decimal (Base 10)", Modifier.fillMaxWidth(), number = true, centered = false)
+                Text("${decimal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                RefInput(hex, { convert(it, 16) }, "Hexadecimal (Base 16)", Modifier.fillMaxWidth(), centered = false)
+                Text("${hex.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+            }
+        } else {
+            RefLabel("IP TO BINARY CONVERSION", RefBlue)
+            RefLabel("IP Address", RefBlue)
+            RefInput(ip, { ip = it }, "E.g. 192.168.10.20", Modifier.fillMaxWidth(), error = ip.isBlank(), labelText = "IP Address")
+            if (ip.isBlank()) Text("Required", color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp))
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(10.dp)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(14.dp), contentAlignment = Alignment.Center) {
+                    Text(ipOutput, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                }
+            }
+            RefButton("CONVERT", {
+                ipOutput = NetLogic.parseIp(ip)?.let { NetLogic.bin(it) } ?: "Invalid IPv4 address."
+            })
+        }
+    }
+}

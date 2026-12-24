@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -202,12 +201,7 @@ fun ConnectivityTab(
                             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                                ScannerSectionIcon(when (section) {
-                                    ConnectivitySection.WIFI -> "wifi"
-                                    ConnectivitySection.MOBILE -> "mobile"
-                                    ConnectivitySection.BLUETOOTH -> "bluetooth"
-                                    ConnectivitySection.TETHERING -> "tether"
-                                })
+                                AppIcon(when (section) { ConnectivitySection.WIFI -> "wifi"; ConnectivitySection.MOBILE -> "signal_cellular_alt"; ConnectivitySection.BLUETOOTH -> "bluetooth"; ConnectivitySection.TETHERING -> "wifi_tethering" }, title)
                                 Spacer(Modifier.height(6.dp))
                                 Text(title, style = MaterialTheme.typography.titleSmall)
                                 Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

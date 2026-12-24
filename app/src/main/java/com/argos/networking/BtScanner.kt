@@ -226,12 +226,6 @@ object BtScanner {
         }
     }
 
-    // PAN profile enumeration is not available in the public Android SDK.
-    // Kept for compatibility with existing callers.
-    fun panDevices(ctx: Context): List<BtDevice> {
-        return emptyList()
-    }
-
     suspend fun scan(
         ctx: Context,
         onUpdate: (List<BtDevice>) -> Unit

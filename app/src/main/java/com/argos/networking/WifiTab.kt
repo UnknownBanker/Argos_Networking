@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 
@@ -399,26 +398,20 @@ fun WifiTab(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Argos scan report", report))
-                        Toast.makeText(ctx, "Scan report copied", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.weight(1f)
-                ) { AppIcon("content_copy", "Copy results", Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Copy Results") }
-                Button(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "Argos Network Scan Report")
-                            putExtra(Intent.EXTRA_TEXT, report)
-                        }
-                        ctx.startActivity(Intent.createChooser(intent, "Share scan report"))
-                    },
-                    modifier = Modifier.weight(1f)
-                ) { AppIcon("share", "Share results", Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Share Results") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                IconButton(onClick = {
+                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Argos scan report", report))
+                    Toast.makeText(ctx, "Scan report copied", Toast.LENGTH_SHORT).show()
+                }) { AppIcon("content_copy", "Copy results") }
+                IconButton(onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Argos Network Scan Report")
+                        putExtra(Intent.EXTRA_TEXT, report)
+                    }
+                    ctx.startActivity(Intent.createChooser(intent, "Share scan report"))
+                }) { AppIcon("share", "Share results") }
             }
         }
         }

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.ClipData
 import android.widget.Toast
 import android.content.Intent
-import android.os.Bundle
 import android.os.Build
 import android.net.ConnectivityManager
 import android.net.Network
@@ -12,19 +11,11 @@ import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.ui.graphics.Color
-import androidx.activity.ComponentActivity
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.material.ExperimentalMaterialApi
@@ -33,23 +24,19 @@ import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.Image
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
@@ -68,11 +55,11 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     }
     fun goBack() {
         when (screen) {
-            "scanner" -> { backStack = listOf("home"); screen = "home" }
+            
             "network_scan" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
-            "bluetooth_scan", "saved_devices", "tethering", "radio" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
+            "bluetooth_scan", "saved_devices", "tethering", "radio" -> { backStack = listOf("home", "connectivity"); screen = "connectivity" }
             "connectivity" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
-            "map", "history" -> { backStack = listOf("home", "scanner"); screen = "scanner" }
+            "map", "history" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "device_security" -> { backStack = listOf("home", "hub_diagnostics"); screen = "hub_diagnostics" }
             else -> {
                 if (backStack.size > 1) backStack = backStack.dropLast(1)
@@ -106,7 +93,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     val pullRefreshState = rememberPullRefreshState(refreshing = refreshing, onRefresh = {
         if (!refreshing) scope.launch {
             refreshing = true
-            if (screen == "scanner") scannerRefreshSignal++ else screenResetKey++
+            screenResetKey++
             delay(650)
             refreshing = false
         }
@@ -116,7 +103,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     BackHandler(screen != "home") { goBack() }
     LaunchedEffect(screen, localNetworkPermissionGranted) {
         val needsLanAccess = screen in setOf(
-            "home", "device_security", "scanner", "network_scan", "lan_messenger",
+            "home", "device_security", "network_scan", "lan_messenger",
             "ping", "traceroute", "mtr", "mtu_test", "wake_on_lan", "router_admin",
             "device_monitor", "network_health", "ssh_telnet", "http_headers",
             "http_tester", "sites_monitor", "ssl_tls"
@@ -174,7 +161,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     )
     val items = toolGroups.flatMap { it.second }
     val screensWithIndependentVerticalScroll = setOf(
-        "devices_home", "ip_lookup", "ip_list", "scanner", "connectivity", "network_scan",
+        "devices_home", "ip_lookup", "ip_list", "connectivity", "network_scan",
         "bluetooth_scan", "saved_devices", "tethering", "radio",
         "mtr", "mtu_test", "ssh_telnet", "http_headers", "http_tester",
         "lan_messenger", "device_monitor"
@@ -199,12 +186,12 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         selected = when (route) {
                             "home" -> screen == "home"
                             "devices_home" -> screen == "devices_home"
-                            "tools_home" -> screen == "tools_home" || screen.startsWith("hub_") || items.any { it.first == screen }
-                            "connectivity" -> screen in setOf("connectivity", "network_scan", "map", "history")
+                            "tools_home" -> screen == "tools_home" || screen.startsWith("hub_") || items.any { it.first == screen } || screen in setOf("network_scan", "map", "history")
+                            "connectivity" -> screen == "connectivity"
                             else -> screen in setOf("more_home", "settings", "privacy_policy", "feedback", "about", "app_version")
                         },
                         onClick = { backStack = listOf("home", route); screen = route },
-                        icon = { AppIcon(icon, label, Modifier.size(22.dp)) },
+                        icon = { AppIcon(icon, label) },
                         label = { Text(label, maxLines = 1) },
                         alwaysShowLabel = true
                     )
@@ -215,13 +202,17 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 navigationIcon = {
                     if (screen in setOf("settings", "privacy_policy", "feedback", "about", "app_version")) {
                         IconButton(onClick = { goBack() }) {
-                            AppIcon("arrow_back", "Back", Modifier.size(22.dp))
+                            AppIcon("arrow_back", "Back")
                         }
                     }
                 },
-                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "bluetooth_scan" -> "Bluetooth Scan"; "saved_devices" -> "Saved Devices"; "tethering" -> "Tethering"; "radio" -> "Bluetooth"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) label.uppercase() else label, modifier = Modifier.fillMaxWidth(), textAlign = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start, fontWeight = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
+                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "bluetooth_scan" -> "Bluetooth Scan"; "saved_devices" -> "Saved Devices"; "tethering" -> "Tethering"; "radio" -> "Bluetooth"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; "map" -> "Network Map"; "history" -> "Scan History"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(label, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, titleContentColor = MaterialTheme.colorScheme.onBackground),
-                actions = { if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) IconButton(onClick = { backStack = listOf("home"); screen = "home" }) { AppIcon("close", "Close calculator", Modifier.size(24.dp), MaterialTheme.colorScheme.onBackground) } })
+                actions = {
+                    IconButton(onClick = {}) {
+                        AppIcon("search", "Search")
+                    }
+                })
         }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).then(if (screen == "connectivity") Modifier else Modifier.pullRefresh(pullRefreshState))) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -229,11 +220,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     if (screen in screensWithIndependentVerticalScroll) Modifier
                     else Modifier.verticalScroll(rememberScrollState())
                 )) {
-                    if (screen != "home" && screen != "devices_home" && screen !in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) {
-                        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("NETWORK UTILITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                        }
-                    }
                     key(screenResetKey) {
                     if (screen == "devices_home") {
                         IpAddressLookupScreen()
@@ -343,13 +329,13 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             Column((if (screen == "connectivity") Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 16.dp)) {
                                 when (screen) {
                         "home" -> HomeScreen(devices, { devices = it }) { navigate(it) }
-                        "scanner" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "overview")
+                        
                         "connectivity" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "connectivity")
                         "network_scan" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "network_scan")
                         "bluetooth_scan" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "bluetooth_scan")
                         "saved_devices" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "saved_devices")
                         "tethering" -> ScannerScreen(devices, { devices = it }, scannerRefreshSignal, snackbarHostState, { navigate(it) }, "tethering")
-                        "device_security" -> NetworkSecurityScreen(devices, onScanAgain = { scope.launch { val net = withContext(Dispatchers.IO) { NetScanner.getLocalNet(context) }; if (net != null) NetworkScanManager.start(context, net, true) { devices = it } } }, onOpenScanner = { navigate("scanner") })
+                        "device_security" -> NetworkSecurityScreen(devices, onScanAgain = { scope.launch { val net = withContext(Dispatchers.IO) { NetScanner.getLocalNet(context) }; if (net != null) NetworkScanManager.start(context, net, true) { devices = it } } })
                         "network_health" -> NetworkHealthScreen()
                         "wifi_monitor" -> WifiMonitoringScreen()
                         "wifi_security" -> WifiSecurityCheckerScreen()
@@ -366,7 +352,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         "dns_benchmark" -> DnsBenchmarkScreen()
                         "ssl_tls" -> SslTlsCheckerScreen()
                         "speed_test" -> SpeedTestScreen()
-                        "map" -> NetworkMapScreen(devices) { navigate("scanner") }
+                        "map" -> NetworkMapScreen(devices)
                         "ipv6" -> Ipv6CalculatorScreen()
                         "dns" -> DnsLookupScreen()
                         "ping" -> PingScreen()
@@ -600,7 +586,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                AppIcon("globe_book", "Overview", Modifier.size(30.dp))
+                AppIcon("globe_book", "Overview")
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text("Argos", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
@@ -609,8 +595,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                AppIcon(statusIcon, "Network status: $activeTransport", Modifier.size(20.dp),
-                    if (isNetworkConnected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
+                AppIcon(statusIcon, "Network status: $activeTransport")
                 Spacer(Modifier.width(8.dp))
                 Text(if (isNetworkConnected) "$activeTransport connected" else "No active network",
                     color = if (isNetworkConnected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
@@ -629,7 +614,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
                     HorizontalDivider()
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        AppIcon("wifi", "Wi-Fi connection", Modifier.size(18.dp))
+                        AppIcon("wifi", "Wi-Fi connection")
                         Spacer(Modifier.width(8.dp))
                         Text("WI-FI CONNECTION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
@@ -724,7 +709,7 @@ fun QuickToolCard(title: String, subtitle: String, modifier: Modifier, onClick: 
     )
     Card(onClick = onClick, modifier = modifier.heightIn(min = 124.dp), interactionSource = interactionSource, colors = CardDefaults.cardColors(containerColor = cardColor)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            AppIcon(appIconForTool(title), title, Modifier.size(34.dp))
+            AppIcon(appIconForTool(title), title)
             Spacer(Modifier.height(6.dp))
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -752,19 +737,19 @@ fun ShareableResult(title: String, content: String) {
         InfoTableCard(rows.ifEmpty { listOf("Status" to "Unavailable") })
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = {
+            IconButton(onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText(title, content))
                 Toast.makeText(context, "Results copied", Toast.LENGTH_SHORT).show()
-            }) { AppIcon("content_copy", "Copy", Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Copy") }
-            TextButton(onClick = {
+            }) { AppIcon("content_copy", "Copy") }
+            IconButton(onClick = {
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, "Argos · $title")
                     putExtra(Intent.EXTRA_TEXT, content)
                 }
                 context.startActivity(Intent.createChooser(intent, "Share $title"))
-            }) { AppIcon("share", "Share", Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Share") }
+            }) { AppIcon("share", "Share") }
         }
     }
 }
@@ -773,428 +758,6 @@ fun ShareableResult(title: String, content: String) {
 fun Result(text: String) {
     Spacer(Modifier.height(12.dp))
     Text(text, fontFamily = FontFamily.Monospace)
-}
-
-@Composable
-private fun SubnetMetricCard(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(
-                    value,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = FontFamily.Monospace
-                )
-                IconButton(
-                    onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText(label, value))
-                        Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    AppIcon("content_copy", "Copy $label", Modifier.size(16.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ExpandableSubnetResults(title: String, content: String) {
-    val sections = content.split("\n\n").filter { it.trim().startsWith("#") || it.contains("\n#") }
-    val summaryLines = content.lines().takeWhile { !it.trim().startsWith("#") && !it.contains("\n#") }
-    Column(Modifier.fillMaxWidth()) {
-        val summaryRows = summaryLines.mapNotNull { line ->
-            val split = line.indexOf(':')
-            if (split > 0) line.substring(0, split).trim() to line.substring(split + 1).trim() else null
-        }
-        if (summaryRows.isNotEmpty()) {
-            InfoTableCard(summaryRows)
-            Spacer(Modifier.height(8.dp))
-        }
-        Text("Calculated Subnet(s)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        sections.forEachIndexed { index, section ->
-            var expanded by remember(section) { mutableStateOf(false) }
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text("Subnet ${index + 1}", style = MaterialTheme.typography.titleSmall)
-                        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Collapse" else "Expand") }
-                    }
-                    if (expanded) Text(section, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-        ShareableResult(title, content)
-    }
-}
-
-@Composable
-fun SubnetScreen() {
-    val context = LocalContext.current
-    var address by remember { mutableStateOf("10.10.10.10") }
-    var prefixText by remember { mutableStateOf("24") }
-    var result by remember { mutableStateOf<String?>(null) }
-    var savedInputs by remember(context) {
-        mutableStateOf(
-            context.getSharedPreferences("subnet_calculator", Context.MODE_PRIVATE)
-                .getString("saved_inputs", "").orEmpty().split('\n').filter { it.isNotBlank() }
-        )
-    }
-    val prefix = prefixText.toIntOrNull()?.takeIf { it in 0..32 }
-    val calculation = if (prefix != null) NetLogic.subnetInfo("$address/$prefix") else "Invalid prefix. Enter a value from 0 to 32."
-    val values = remember(calculation) {
-        calculation.lines().mapNotNull { line ->
-            val split = line.indexOf(':')
-            if (split in 1..48) line.substring(0, split).trim() to line.substring(split + 1).trim() else null
-        }.toMap()
-    }
-    Column(Modifier.fillMaxWidth()) {
-        Text("Subnetting Calculator", style = MaterialTheme.typography.titleLarge)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(address, { address = it; result = null }, label = { Text("IP Address") },
-                placeholder = { Text("10.10.10.10") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(3f))
-            OutlinedTextField(prefixText, { prefixText = it.filter(Char::isDigit).take(2); result = null },
-                label = { Text("Prefix") }, placeholder = { Text("24") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(8.dp))
-        if (prefix != null && NetLogic.parseIp(address) != null) {
-            val preview = NetLogic.subnetInfo("$address/$prefix").lines().mapNotNull { line ->
-                val split = line.indexOf(':')
-                if (split > 0) line.substring(0, split).trim() to line.substring(split + 1).trim() else null
-            }.toMap()
-            Text("Subnet Mask: " + (preview["Subnet Mask"] ?: "—"), style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
-            Spacer(Modifier.height(8.dp))
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Network Bits: $prefix", color = MaterialTheme.colorScheme.primary)
-                        Text("Networks: ${1L shl prefix}", color = MaterialTheme.colorScheme.primary)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("Host Bits: ${32 - prefix}", color = MaterialTheme.colorScheme.primary)
-                        Text("Hosts: ${preview["Usable Hosts"] ?: "—"}", color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text("Prefix Length: /$prefix", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Slider(value = prefix.toFloat(), onValueChange = { prefixText = it.toInt().toString(); result = null }, valueRange = 0f..32f, steps = 31)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("/0", style = MaterialTheme.typography.labelSmall)
-                Text("/32", style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = { result = calculation }, enabled = prefix != null && NetLogic.parseIp(address) != null,
-            modifier = Modifier.fillMaxWidth()) { Text("CALCULATE") }
-        if (savedInputs.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text("SAVED CALCULATIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-            savedInputs.forEach { saved ->
-                TextButton(onClick = {
-                    address = saved.substringBefore("/")
-                    prefixText = saved.substringAfter("/", "24")
-                    result = null
-                }) { Text(saved) }
-            }
-        }
-        result?.let { output ->
-            Spacer(Modifier.height(12.dp))
-            if (output.startsWith("Invalid")) {
-                Text(output, color = MaterialTheme.colorScheme.error)
-            } else {
-                val summaryKeys = listOf("Network", "Subnet Mask", "Broadcast", "First Host", "Last Host", "Wildcard", "Total Addresses", "Usable Hosts", "Host Bits")
-                summaryKeys.forEach { key ->
-                    val value = values[key] ?: return@forEach
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(key, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(value, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                    }
-                    HorizontalDivider()
-                }
-                TextButton(onClick = {
-                    val saved = "$address/$prefix"
-                    val updated = (listOf(saved) + savedInputs.filterNot { it == saved }).take(8)
-                    savedInputs = updated
-                    context.getSharedPreferences("subnet_calculator", Context.MODE_PRIVATE)
-                        .edit().putString("saved_inputs", updated.joinToString("\n")).apply()
-                }) { Text("Save Calculation") }
-                ShareableResult("Subnet Calculator", output)
-            }
-        }
-    }
-}
-
-@Composable
-fun ClassScreen() {
-    var input by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxWidth()) {
-        Text("IP Class Detector", style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(input, { input = it; result = null }, label = { Text("IP Address") },
-            placeholder = { Text("192.168.1.10") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = { result = NetLogic.classInfo(input) }, enabled = NetLogic.parseIp(input) != null,
-            modifier = Modifier.fillMaxWidth()) { Text("CALCULATE") }
-        result?.let { Spacer(Modifier.height(10.dp)); ShareableResult("IP Class Detector", it) }
-    }
-}
-
-@Composable
-fun BaseScreen() {
-    var ipMode by remember { mutableStateOf(false) }
-    var binary by remember { mutableStateOf("") }
-    var octal by remember { mutableStateOf("") }
-    var decimal by remember { mutableStateOf("") }
-    var hexadecimal by remember { mutableStateOf("") }
-    var ipInput by remember { mutableStateOf("") }
-    var ipResult by remember { mutableStateOf("IP to Binary Conversion Result") }
-
-    fun convertFrom(value: String, sourceBase: Int) {
-        if (value.isBlank()) {
-            binary = ""; octal = ""; decimal = ""; hexadecimal = ""
-            return
-        }
-        val converted = NetLogic.convert(value, sourceBase)
-        if (converted.startsWith("Invalid")) {
-            binary = if (sourceBase == 2) value else ""
-            octal = if (sourceBase == 8) value else ""
-            decimal = if (sourceBase == 10) value else ""
-            hexadecimal = if (sourceBase == 16) value else ""
-            return
-        }
-        val values = converted.lines().mapNotNull { line ->
-            val split = line.indexOf(':')
-            if (split > 0) line.substring(0, split).trim() to line.substring(split + 1).trim() else null
-        }.toMap()
-        binary = values["Binary (2)"].orEmpty()
-        octal = values["Octal (8)"].orEmpty()
-        decimal = values["Decimal (10)"].orEmpty()
-        hexadecimal = values["Hex (16)"].orEmpty()
-    }
-
-    Column(Modifier.fillMaxWidth()) {
-        Text("Base Converter", style = MaterialTheme.typography.titleLarge)
-        TabRow(selectedTabIndex = if (ipMode) 1 else 0) {
-            Tab(selected = !ipMode, onClick = { ipMode = false }, text = { Text("Base Converter") })
-            Tab(selected = ipMode, onClick = { ipMode = true }, text = { Text("IP to Binary") })
-        }
-        if (!ipMode) {
-            Text("BASE CONVERTER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(binary, { convertFrom(it, 2) }, label = { Text("Binary (Base 2)") },
-                placeholder = { Text("E.g. 11001") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-                modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(octal, { convertFrom(it, 8) }, label = { Text("Octal (Base 8)") },
-                placeholder = { Text("E.g. 31") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(decimal, { convertFrom(it, 10) }, label = { Text("Decimal (Base 10)") },
-                placeholder = { Text("E.g. 25") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(hexadecimal, { convertFrom(it, 16) }, label = { Text("Hexadecimal (Base 16)") },
-                placeholder = { Text("E.g. 19") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-                modifier = Modifier.fillMaxWidth())
-        } else {
-            Text("IP TO BINARY CONVERSION", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(ipInput, { ipInput = it; ipResult = "IP to Binary Conversion Result" },
-                label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.20") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(10.dp))
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                Text(ipResult, Modifier.fillMaxWidth().padding(16.dp), fontFamily = FontFamily.Monospace)
-            }
-            Spacer(Modifier.height(10.dp))
-            Button(onClick = {
-                val ip = NetLogic.parseIp(ipInput)
-                ipResult = if (ip == null) "Invalid IPv4 address." else NetLogic.bin(ip)
-            }, enabled = NetLogic.parseIp(ipInput) != null, modifier = Modifier.fillMaxWidth()) { Text("CONVERT") }
-        }
-    }
-}
-
-@Composable
-fun FlsmScreen() {
-    var address by remember { mutableStateOf("192.168.1.1") }
-    var prefix by remember { mutableStateOf("22") }
-    var byHosts by remember { mutableStateOf(false) }
-    var value by remember { mutableStateOf("5") }
-    var result by remember { mutableStateOf<String?>(null) }
-    val networkValid = NetLogic.parseIp(address) != null && (prefix.toIntOrNull()?.let { it in 0..32 } == true)
-    Column(Modifier.fillMaxWidth()) {
-        Text("FLSM Calculator", style = MaterialTheme.typography.titleLarge)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(address, { address = it; result = null }, label = { Text("Major IP Address") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(3f))
-            OutlinedTextField(prefix, { prefix = it.filter(Char::isDigit).take(2); result = null },
-                label = { Text("Prefix") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value, { value = it.filter(Char::isDigit); result = null },
-            label = { Text("Number of subnets required") },
-            singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = { result = NetLogic.flsm("$address/$prefix", byHosts, value) },
-            enabled = networkValid && value.toLongOrNull()?.let { it > 0 } == true,
-            modifier = Modifier.fillMaxWidth()) { Text("CALCULATE") }
-        result?.let { Spacer(Modifier.height(10.dp)); ExpandableSubnetResults("FLSM Calculator", it) }
-    }
-}
-
-@Composable
-fun VlsmScreen() {
-    var address by remember { mutableStateOf("192.168.1.1") }
-    var prefix by remember { mutableStateOf("22") }
-    var requirements by remember { mutableStateOf(listOf("")) }
-    var result by remember { mutableStateOf<String?>(null) }
-    val validNetwork = NetLogic.parseIp(address) != null && (prefix.toIntOrNull()?.let { it in 0..32 } == true)
-    Column(Modifier.fillMaxWidth()) {
-        Text("VLSM Calculator", style = MaterialTheme.typography.titleLarge)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(address, { address = it; result = null }, label = { Text("Major IP Address") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(3f))
-            OutlinedTextField(prefix, { prefix = it.filter(Char::isDigit).take(2); result = null },
-                label = { Text("Prefix") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(12.dp))
-        Text("ADD SUBNET", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        requirements.forEachIndexed { index, hosts ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                OutlinedTextField(hosts, { value -> requirements = requirements.toMutableList().also { it[index] = value.filter(Char::isDigit) }; result = null },
-                    label = { Text("Number of hosts required") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                IconButton(onClick = { requirements = requirements.toMutableList().also { it.removeAt(index) }; result = null }) { AppIcon("delete", "Remove subnet", Modifier.size(20.dp)) }
-            }
-        }
-        TextButton(onClick = { requirements = requirements + ""; result = null }) { Text("+ Add Subnet") }
-        if (requirements.any { it.isNotBlank() }) {
-            Text("REQUIRED SUBNETS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                requirements.filter { it.isNotBlank() }.forEachIndexed { index, hosts ->
-                    AssistChip(onClick = {}, label = { Text("Subnet ${index + 1}: $hosts") })
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Button(onClick = { result = NetLogic.vlsm("$address/$prefix", requirements.joinToString(",")) },
-            enabled = validNetwork && requirements.isNotEmpty() && requirements.all { it.toLongOrNull()?.let { n -> n > 0 } == true },
-            modifier = Modifier.fillMaxWidth()) { Text("CALCULATE") }
-        result?.let { output ->
-            Spacer(Modifier.height(10.dp))
-            val usageMatch = Regex("Used: ([0-9]+) of ([0-9]+) addresses").find(output)
-            val used = usageMatch?.groupValues?.getOrNull(1)?.toLongOrNull()
-            val total = usageMatch?.groupValues?.getOrNull(2)?.toLongOrNull()
-            if (used != null && total != null && total > 0) {
-                val ratio = (used.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Text("VLSM Summary", style = MaterialTheme.typography.titleMedium)
-                        Text("Approximate Space Usage", style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(progress = ratio, modifier = Modifier.fillMaxWidth())
-                        Text("${(ratio * 100).toInt()}% · $used of $total addresses", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-            ExpandableSubnetResults("VLSM Calculator", output)
-        }
-    }
-}
-
-@Composable
-fun SummaryScreen() {
-    val context = LocalContext.current
-    var entry by remember { mutableStateOf("") }
-    var networks by remember { mutableStateOf(listOf<String>()) }
-    var result by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxWidth()) {
-        Text("Route Summarization", style = MaterialTheme.typography.titleLarge)
-        Text("Add IP Address", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        OutlinedTextField(entry, { entry = it; result = null }, label = { Text("IP Address") },
-            placeholder = { Text("E.g. 192.168.10.10") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-                if (pasted.isNotBlank()) {
-                    val additions = pasted.split(Regex("[,;\\s]+")).filter { it.isNotBlank() }
-                    networks = (networks + additions).distinct()
-                    result = null
-                }
-            }) { Text("Paste") }
-            TextButton(onClick = {
-                if (NetLogic.parseIp(entry.trim()) != null && entry.trim() !in networks) networks = networks + entry.trim()
-                entry = ""
-                result = null
-            }, enabled = NetLogic.parseIp(entry.trim()) != null) { Text("+ Add IP Address") }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("IP ADDRESSES LIST", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text("Swipe to Remove", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (networks.isEmpty()) Text("No IP addresses added.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        networks.forEachIndexed { index, network ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                var dragOffset by remember(network) { mutableFloatStateOf(0f) }
-                Row(
-                    Modifier.fillMaxWidth().graphicsLayer { translationX = dragOffset }
-                        .pointerInput(network) {
-                            detectHorizontalDragGestures(
-                                onHorizontalDrag = { _, amount -> dragOffset = (dragOffset + amount).coerceIn(-180f, 0f) },
-                                onDragEnd = {
-                                    if (dragOffset < -90f) {
-                                        networks = networks.filterIndexed { itemIndex, _ -> itemIndex != index }
-                                        result = null
-                                    }
-                                    dragOffset = 0f
-                                }
-                            )
-                        }.padding(start = 12.dp, end = 4.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("IP ${index + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(network, fontFamily = FontFamily.Monospace)
-                        NetLogic.parseIp(network)?.let { ip ->
-                            Text(NetLogic.bin(ip), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    IconButton(onClick = { networks = networks.toMutableList().also { it.removeAt(index) }; result = null }) {
-                        AppIcon("close", "Remove $network", Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = { result = NetLogic.summarize(networks.joinToString("\n")) },
-            enabled = networks.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("CALCULATE") }
-        result?.let { Spacer(Modifier.height(10.dp)); ShareableResult("Route Summarization", it) }
-    }
 }
 
 @Composable
@@ -1270,14 +833,14 @@ fun ScanHistoryScreen() {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Text("Scan History", style = MaterialTheme.typography.titleLarge)
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            IconButton(onClick = { records = ScanHistory.load(context) }) { AppIcon("refresh", contentDescription = "Refresh scan history", modifier = Modifier.size(24.dp), tint = Color(0xFFE53935)) }
-            IconButton(onClick = { ScanHistory.clear(context); records = emptyList() }, enabled = records.isNotEmpty()) { AppIcon("delete", contentDescription = "Delete scan history", modifier = Modifier.size(24.dp), tint = Color(0xFFE53935)) }
+            IconButton(onClick = { records = ScanHistory.load(context) }) { AppIcon("refresh", contentDescription = "Refresh scan history") }
+            IconButton(onClick = { ScanHistory.clear(context); records = emptyList() }, enabled = records.isNotEmpty()) { AppIcon("delete", contentDescription = "Delete scan history") }
             IconButton(onClick = {
                 if (records.isNotEmpty()) {
                     val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Argos Network Scan Report"); putExtra(Intent.EXTRA_TEXT, reportText()) }
                     context.startActivity(Intent.createChooser(intent, "Share scan report"))
                 }
-            }, enabled = records.isNotEmpty()) { AppIcon("share", contentDescription = "Share scan report", modifier = Modifier.size(24.dp), tint = Color(0xFFE53935)) }
+            }, enabled = records.isNotEmpty()) { AppIcon("share", contentDescription = "Share scan report") }
             IconButton(onClick = {
                 if (records.isNotEmpty()) runCatching {
                     val reportDirectory = java.io.File(context.cacheDir, "shared_reports")
@@ -1289,14 +852,14 @@ fun ScanHistoryScreen() {
                     context.startActivity(Intent.createChooser(intent, "Export CSV scan report"))
                     Toast.makeText(context, "CSV file ready to share", Toast.LENGTH_SHORT).show()
                 }.onFailure { Toast.makeText(context, "Could not create CSV report", Toast.LENGTH_LONG).show() }
-            }, enabled = records.isNotEmpty()) { AppIcon("download", contentDescription = "Export CSV", modifier = Modifier.size(24.dp), tint = Color(0xFFE53935)) }
+            }, enabled = records.isNotEmpty()) { AppIcon("download", contentDescription = "Export CSV") }
         }
     }
     Spacer(Modifier.height(4.dp))
     Text("Saved locally on this device. Latest 30 scans are kept.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(8.dp))
     if (records.isEmpty()) {
-        Result("No saved scans yet. Open Network Scanner and tap Scan Network.")
+        Result("No saved scans yet. Open Network Discovery and run Network Scan.")
     } else {
         if (previous == null) {
             Text("Run another scan to compare network changes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

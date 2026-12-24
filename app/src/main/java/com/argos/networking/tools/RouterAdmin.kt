@@ -1,5 +1,6 @@
 package com.argos.networking
 
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,9 +37,7 @@ fun RouterAdminScreen() {
             }.getOrNull()
         }
     }
-    var address by remember(gateway) {
-        mutableStateOf(gateway?.let { "http://$it" }.orEmpty())
-    }
+    var address by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Detects the default gateway and opens its administration page in your browser.") }
 
     Column(
@@ -48,7 +46,7 @@ fun RouterAdminScreen() {
     ) {
         Text("Router Admin", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Connect to your router's local administration interface. Sign-in and available controls are provided by the router itself.",
+            "Connect to your router's local administration interface. HTTPS is preferred; some routers support only HTTP. Sign-in and available controls are provided by the router itself.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -67,14 +65,14 @@ fun RouterAdminScreen() {
             onValueChange = { address = it.trim() },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Router address") },
-            placeholder = { Text("http://192.168.1.1") },
+            placeholder = { Text("https://192.168.1.1") },
             singleLine = true
         )
         Button(
             onClick = {
                 val target = address.trim().let {
                     if (it.startsWith("http://", true) || it.startsWith("https://", true)) it
-                    else "http://$it"
+                    else "https://$it"
                 }
                 val uri = runCatching { Uri.parse(target) }.getOrNull()
                 if (uri == null || uri.host.isNullOrBlank() || uri.scheme !in setOf("http", "https")) {
@@ -83,7 +81,7 @@ fun RouterAdminScreen() {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                     }.onSuccess {
-                        status = "Router administration page opened in the browser."
+                        status = if (uri.scheme == "https") "Router page opened using HTTPS. If the router does not support HTTPS, change the address to HTTP on your trusted LAN." else "Router page opened using HTTP. HTTP is not encrypted; use it only on a trusted local network."
                     }.onFailure {
                         status = "No browser is available to open this router address."
                     }

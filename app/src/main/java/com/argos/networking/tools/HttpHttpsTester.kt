@@ -1,5 +1,6 @@
 package com.argos.networking
 
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,11 +41,11 @@ private data class HttpTestResult(
 
 @Composable
 fun HttpHttpsTesterScreen() {
-    var address by remember { mutableStateOf("https://example.com") }
+    var address by remember { mutableStateOf("") }
     var method by remember { mutableStateOf("GET") }
     var headers by remember { mutableStateOf("") }
     var requestBody by remember { mutableStateOf("") }
-    var timeoutText by remember { mutableStateOf("10000") }
+    var timeoutText by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<HttpTestResult?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }

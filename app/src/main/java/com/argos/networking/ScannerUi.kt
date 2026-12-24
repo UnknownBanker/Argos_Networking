@@ -7,9 +7,6 @@ import android.bluetooth.BluetoothAdapter
 import android.net.wifi.WifiManager
 import android.telephony.TelephonyManager
 import android.content.Intent
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.widget.Toast
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
@@ -27,28 +24,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,12 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import android.net.ConnectivityManager
-import android.net.LinkProperties
 import android.net.Network
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,7 +76,7 @@ fun ScannerScreen(
     refreshSignal: Int,
     snackbarHostState: SnackbarHostState,
     onNavigate: (String) -> Unit,
-    destination: String = "overview"
+    destination: String
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -318,19 +296,6 @@ fun ScannerScreen(
         }
     }
 
-    if (destination == "overview" || destination == "connectivity") {
-    if (destination == "overview") {
-    Text("Network Scanner", style = MaterialTheme.typography.titleLarge)
-    Spacer(Modifier.height(8.dp))
-    QuickToolCard("Network Scan", "Discover devices on the connected network", Modifier.fillMaxWidth()) { onNavigate("network_scan") }
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-        QuickToolCard("Scan History", "Previous scan reports", Modifier.weight(1f)) { onNavigate("history") }
-        QuickToolCard("Network Map", "Visual device map", Modifier.weight(1f)) { onNavigate("map") }
-    }
-    Spacer(Modifier.height(8.dp))
-    }
-
     val scannerSections = listOf(
         Triple("Wi-Fi", "LAN device discovery", "wifi"),
         Triple("Mobile Network", "Cellular details", "mobile"),
@@ -352,22 +317,27 @@ fun ScannerScreen(
     val mobileConnected = mobile.contains("Mobile data: Connected (Active)")
     val bluetoothEnabled = if (BtScanner.hasPermissions(ctx)) BtScanner.isEnabled(ctx) else null
 
+    val indicatorColors = MaterialTheme.colorScheme
     fun indicatorColor(kind: String): Color = when (kind) {
         "wifi" -> connectivityIndicatorColor(
             enabled = wifiEnabled,
-            connected = wifiEnabled == true && lan?.type.equals("Wi-Fi", ignoreCase = true)
+            connected = wifiEnabled == true && lan?.type.equals("Wi-Fi", ignoreCase = true),
+            colors = indicatorColors
         )
         "mobile" -> connectivityIndicatorColor(
             enabled = mobileDataEnabled,
-            connected = mobileDataEnabled == true && mobileConnected
+            connected = mobileDataEnabled == true && mobileConnected,
+            colors = indicatorColors
         )
         "bluetooth" -> connectivityIndicatorColor(
             enabled = bluetoothEnabled,
-            connected = bluetoothEnabled == true && bt.paired.any { it.connected }
+            connected = bluetoothEnabled == true && bt.paired.any { it.connected },
+            colors = indicatorColors
         )
         else -> connectivityIndicatorColor(
             enabled = tethers.isNotEmpty(),
-            connected = tethers.isNotEmpty()
+            connected = tethers.isNotEmpty(),
+            colors = indicatorColors
         )
     }
 
@@ -396,7 +366,7 @@ fun ScannerScreen(
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                ScannerSectionIcon(item.third)
+                                AppIcon(when (item.third) { "wifi" -> "wifi"; "mobile" -> "signal_cellular_alt"; "bluetooth" -> "bluetooth"; "devices" -> "devices"; "tether" -> "wifi_tethering"; else -> error("Unmapped scanner section icon: ${item.third}") }, item.first)
                                 Spacer(Modifier.weight(1f))
                                 Canvas(Modifier.size(10.dp)) {
                                     drawCircle(indicatorColor(item.third))
@@ -417,7 +387,6 @@ fun ScannerScreen(
 
     Spacer(Modifier.height(8.dp))
 
-    }
     }
 
     if (tab >= 0) when (tab) {

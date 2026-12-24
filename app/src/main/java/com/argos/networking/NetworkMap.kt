@@ -1,5 +1,6 @@
 package com.argos.networking
 
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.pdf.PdfDocument
@@ -29,7 +30,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,8 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -266,7 +264,7 @@ private fun shareNetworkMapPdf(context: Context, devices: List<Device>, lan: Loc
 }
 
 @Composable
-fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
+fun NetworkMapScreen(devices: List<Device>) {
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val colors = MaterialTheme.colorScheme
@@ -280,7 +278,7 @@ fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Text("Network Map", style = MaterialTheme.typography.titleLarge)
         IconButton(onClick = { shareNetworkMapPdf(context, devices, lan) }, modifier = Modifier.size(40.dp)) {
-            AppIcon("share", "Share Network Map PDF", Modifier.size(26.dp), Color(0xFFED174A))
+            AppIcon("share", "Share Network Map PDF")
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -295,11 +293,8 @@ fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
         } else {
             Result(
                 "No scan results yet.\n\n" +
-                    "Open Network Scanner, go to the Wi-Fi tab and tap Scan Network. " +
-                    "Then come back here to see the map."
+                    "Open Network Discovery and run Network Scan first. Then come back here to see the map."
             )
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onOpenScanner) { Text("Open Network Scanner") }
         }
         return
     }
@@ -512,12 +507,7 @@ fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
         layout.nodes.forEach { node ->
             val iconX = if (node.kind == 0) node.rect.center.x / density - 11f else node.rect.left / density + 7f
             val iconY = if (node.kind == 0) node.rect.top / density + 2f else node.rect.center.y / density - 11f
-            AppIcon(
-                name = node.icon,
-                contentDescription = null,
-                modifier = Modifier.offset(x = iconX.dp, y = iconY.dp).size(22.dp),
-                tint = colors.primary
-            )
+            AppIcon(name = node.icon, contentDescription = null)
         }
     }
 
@@ -558,8 +548,4 @@ fun NetworkMapScreen(devices: List<Device>, onOpenScanner: () -> Unit) {
         }
     }
 
-    Spacer(Modifier.height(12.dp))
-    OutlinedButton(onClick = onOpenScanner, modifier = Modifier.fillMaxWidth()) {
-        Text("Go to Network Scanner")
-    }
 }
