@@ -217,13 +217,4 @@ private fun HealthCheckRow(title: String, detail: String, passed: Boolean) {
     }
 }
 
-@Composable
-private fun HealthDetail(label: String, value: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(label, Modifier.weight(0.9f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, Modifier.weight(1.1f), style = MaterialTheme.typography.bodySmall)
-    }
-}
+

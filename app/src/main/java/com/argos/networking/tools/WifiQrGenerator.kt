@@ -18,6 +18,10 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import java.nio.charset.StandardCharsets
+import java.io.File
+import java.util.UUID
+
+private const val WIFI_QR_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000L
 
 @Composable
 fun WifiQrGeneratorScreen() {
@@ -125,11 +129,24 @@ fun WifiQrGeneratorScreen() {
                     Text("Scan with the device camera to connect.", style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = {
                         runCatching {
-                            val directory = java.io.File(context.cacheDir, "shared_reports")
-                            directory.mkdirs()
-                            val file = java.io.File(directory, "Argos_WiFi_QR.png")
+                            val directory = File(context.cacheDir, "shared_reports")
+                            check(directory.exists() || directory.mkdirs()) { "Could not create the cache directory." }
+
+                            // Keep old shared QR files only for a bounded period.
+                            val now = System.currentTimeMillis()
+                            directory.listFiles()
+                                ?.filter {
+                                    it.isFile && it.name.startsWith("argos_wifi_qr_") &&
+                                        now - it.lastModified() > WIFI_QR_CACHE_MAX_AGE_MS
+                                }
+                                ?.forEach { it.delete() }
+
+                            // Unique names avoid overwriting files another app may still be reading.
+                            val file = File(directory, "argos_wifi_qr_${UUID.randomUUID()}.png")
                             file.outputStream().use { output ->
-                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                                    "Could not write the QR image."
+                                }
                             }
                             val uri = androidx.core.content.FileProvider.getUriForFile(
                                 context,
@@ -146,7 +163,7 @@ fun WifiQrGeneratorScreen() {
                         }.onFailure {
                             Toast.makeText(context, "Unable to share QR code", Toast.LENGTH_SHORT).show()
                         }
-                    }) { Text("SHARE QR CODE") }
+                    }) { AppIcon("share", "Share QR code") }
                 }
             }
             Text("The QR code contains your Wi-Fi password. Share it only with people you trust.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

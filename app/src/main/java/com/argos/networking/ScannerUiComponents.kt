@@ -6,12 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-internal fun connectivityIndicatorColor(enabled: Boolean?, connected: Boolean): Color = when {
-    enabled == false -> Color(0xFFE53935) // Off
-    enabled == true && connected -> Color(0xFF00BFA5) // On and connected
-    else -> Color(0xFFFF9800) // On, but not connected (or status unavailable)
+internal fun connectivityIndicatorColor(
+    enabled: Boolean?,
+    connected: Boolean,
+    colors: ColorScheme
+): Color = when {
+    enabled == false -> colors.error
+    enabled == true && connected -> colors.primary
+    else -> colors.tertiary
 }
 
 

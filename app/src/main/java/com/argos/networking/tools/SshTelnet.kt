@@ -27,7 +27,7 @@ fun SshTelnetScreen() {
     val scope = rememberCoroutineScope()
     var protocol by remember { mutableStateOf("SSH") }
     var host by remember { mutableStateOf("") }
-    var port by remember { mutableStateOf("22") }
+    var port by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var knownHosts by remember { mutableStateOf("") }
@@ -53,8 +53,8 @@ fun SshTelnetScreen() {
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = protocol == "SSH", onClick = { if (!connected) { protocol = "SSH"; port = "22" } }, label = { Text("SSH") }, enabled = !connected)
-            FilterChip(selected = protocol == "Telnet", onClick = { if (!connected) { protocol = "Telnet"; port = "23" } }, label = { Text("Telnet") }, enabled = !connected)
+            FilterChip(selected = protocol == "SSH", onClick = { if (!connected) { protocol = "SSH"; port = "" } }, label = { Text("SSH") }, enabled = !connected)
+            FilterChip(selected = protocol == "Telnet", onClick = { if (!connected) { protocol = "Telnet"; port = "" } }, label = { Text("Telnet") }, enabled = !connected)
         }
         OutlinedTextField(host, { host = it }, label = { Text("Host / IP address") }, singleLine = true, enabled = !connected, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text("Port") }, singleLine = true, enabled = !connected, modifier = Modifier.fillMaxWidth())

@@ -1,16 +1,16 @@
-# This workflow checks Kotlin compilation for UI-correction.
+# This workflow checks Kotlin compilation for UI changes on the UI-correction branch.
 # It intentionally does not build, sign, verify, or upload any APK.
-name: Argos UI-correction Compile Checks
+name: Argos UI-correction Code Checks
 
 # Start this workflow manually from GitHub Actions.
-# Select the corresponding branch when choosing Run workflow.
+# Select the UI-correction branch when choosing Run workflow.
 on:
   workflow_dispatch:
 
 # Keep only the newest in-progress check for the same branch.
 # Checks running on other branches remain independent.
 concurrency:
-  group: argos-compile-checks-${{ github.ref }}
+  group: argos-code-checks-${{ github.ref }}
   cancel-in-progress: true
 
 # The workflow only reads repository source and dependencies.

@@ -1,5 +1,6 @@
 package com.argos.networking
 
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,11 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -145,19 +146,19 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
                     ) {
-                        TextButton(onClick = {
+                        IconButton(onClick = {
                             val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("IP Address", NetLogic.fmt(d.ip)))
                             Toast.makeText(ctx, "IP address copied", Toast.LENGTH_SHORT).show()
-                        }) { AppIcon("content_copy", "Copy IP", Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Copy IP") }
-                        TextButton(
+                        }) { AppIcon("content_copy", "Copy IP") }
+                        IconButton(
                             enabled = !d.mac.isNullOrBlank(),
                             onClick = {
                                 val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 clipboard.setPrimaryClip(ClipData.newPlainText("MAC Address", d.mac.orEmpty()))
                                 Toast.makeText(ctx, "MAC address copied", Toast.LENGTH_SHORT).show()
                             }
-                        ) { AppIcon("content_copy", "Copy MAC", Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Copy MAC") }
+                        ) { AppIcon("content_copy", "Copy MAC") }
                         TextButton(onClick = {
                             val details = buildString {
                                 appendLine("Argos Device Details")
@@ -180,7 +181,7 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
                                 putExtra(Intent.EXTRA_TEXT, details)
                             }
                             ctx.startActivity(Intent.createChooser(intent, "Share device details"))
-                        }) { AppIcon("share", "Share device details", Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Share") }
+                        }) { AppIcon("share", "Share device details") }
                     }
                 }
             },

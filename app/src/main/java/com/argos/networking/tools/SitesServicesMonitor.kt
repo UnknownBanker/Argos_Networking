@@ -1,8 +1,6 @@
 package com.argos.networking
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -42,7 +40,7 @@ fun SitesServicesMonitorScreen() {
     var results by remember { mutableStateOf(emptyList<MonitorResult>()) }
     var checking by remember { mutableStateOf(false) }
     var host by remember { mutableStateOf("") }
-    var portText by remember { mutableStateOf("443") }
+    var portText by remember { mutableStateOf("") }
     var customTargets by remember { mutableStateOf(emptyList<MonitoredTarget>()) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
