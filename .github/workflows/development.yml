@@ -1,4 +1,4 @@
-# Manually run Development checks. Instrumentation builds a test APK only; no app APK is published.
+# Manually run Development checks. Debug app/test APKs are built only for emulator tests and are not uploaded or published.
 name: Argos Development Checks
 
 on:
