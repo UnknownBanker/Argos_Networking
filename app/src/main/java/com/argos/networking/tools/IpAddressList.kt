@@ -48,7 +48,7 @@ fun ReferenceIpAddressListScreen() {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty().trim()
                 if (NetLogic.parseIp(pasted) != null) entry = pasted
-            }) { AppIcon("content_paste", null) }
+            }) { AppIcon("content_paste") }
         }
         RefButton("ADD IP ADDRESS", {
             val value = entry.trim()
