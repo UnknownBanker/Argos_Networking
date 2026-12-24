@@ -58,7 +58,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             
             "network_scan" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "tethering" -> { backStack = listOf("home", "connectivity"); screen = "connectivity" }
-            "connectivity" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
+            "connectivity" -> { backStack = listOf("home"); screen = "home" }
             "map", "history" -> { backStack = listOf("home", "hub_discovery"); screen = "hub_discovery" }
             "device_security" -> { backStack = listOf("home", "hub_diagnostics"); screen = "hub_diagnostics" }
             else -> {
