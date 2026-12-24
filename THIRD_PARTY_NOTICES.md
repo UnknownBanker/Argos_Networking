@@ -4,7 +4,7 @@
 
 Copyright (c) silverwind. All rights reserved.
 
-The compact OUI prefix/registrant dataset bundled with Argos Networking Utility is derived from `oui-data` version 2.1.81, https://github.com/silverwind/oui-data, licensed under the BSD 2-Clause License. The exact upstream snapshot used is commit `86a1f41a9972c7aaf9bd43d16afb06c79173147b`.
+The compact OUI prefix/registrant dataset bundled with Argos Networking is derived from `oui-data` version 2.1.81, https://github.com/silverwind/oui-data, licensed under the BSD 2-Clause License. The exact upstream snapshot used is commit `86a1f41a9972c7aaf9bd43d16afb06c79173147b`.
 
 The upstream license text follows:
 
