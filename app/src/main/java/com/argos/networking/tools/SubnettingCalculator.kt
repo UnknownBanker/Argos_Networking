@@ -40,9 +40,9 @@ fun ReferenceSubnetScreen() {
             Text("IP Address:", color = RefBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
+                OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
                 Text("/", color = RefText, fontSize = 18.sp)
-                RefInput(prefixInput, { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, "24", Modifier.weight(1f), true, labelText = "Prefix")
+                OutlinedTextField(value = prefixInput, onValueChange = { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Prefix") }, placeholder = { Text("24") })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
