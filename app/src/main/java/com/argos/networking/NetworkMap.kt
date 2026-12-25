@@ -297,7 +297,7 @@ fun NetworkMapScreen(devices: List<Device>) {
         val stats = listOf(
             Triple("DEVICES", devices.size.toString(), "devices"),
             Triple("GATEWAY", if (gateway == null) "Not found" else "Found", "wifi"),
-            Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", "smartphone")
+            Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", "devices")
         )
         stats.forEach { item ->
             Card(Modifier.weight(1f),
