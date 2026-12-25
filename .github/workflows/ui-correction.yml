@@ -1,5 +1,5 @@
 # Manually run UI-correction validation. No APK is built or published.
-name: Argos UI-correction Checks
+name: Argos UI-correction
 
 on:
   workflow_dispatch:
