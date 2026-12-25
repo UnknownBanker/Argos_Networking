@@ -1,5 +1,5 @@
 # Manually run Debug validation. This workflow does not assemble or publish an APK.
-name: Argos Networking Debug Checks
+name: Argos Networking Debug APK
 
 on:
   workflow_dispatch:
