@@ -103,13 +103,15 @@ private fun NetworkMapNode(
 
 @Composable
 private fun NetworkMapConnector() {
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val dotColor = MaterialTheme.colorScheme.outline
     Canvas(Modifier.fillMaxWidth().height(24.dp)) {
         val x = size.width / 2f
-        drawLine(MaterialTheme.colorScheme.outlineVariant,
+        drawLine(lineColor,
             androidx.compose.ui.geometry.Offset(x, 0f),
             androidx.compose.ui.geometry.Offset(x, size.height),
             strokeWidth = 2.dp.toPx())
-        drawCircle(MaterialTheme.colorScheme.outline, 3.dp.toPx(),
+        drawCircle(dotColor, 3.dp.toPx(),
             androidx.compose.ui.geometry.Offset(x, size.height / 2f))
     }
 }
@@ -142,7 +144,7 @@ private fun NetworkDeviceMapRow(
         Row(Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AppIcon(if (device.isSelf) "smartphone" else "devices", null)
+            AppIcon("devices", null)
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.bodyMedium)
                 Text(NetLogic.fmt(device.ip) + " · " + (device.brand ?: device.type),
@@ -294,7 +296,7 @@ fun NetworkMapScreen(devices: List<Device>) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val stats = listOf(
             Triple("DEVICES", devices.size.toString(), "devices"),
-            Triple("GATEWAY", if (gateway == null) "Not found" else "Found", "router"),
+            Triple("GATEWAY", if (gateway == null) "Not found" else "Found", "wifi"),
             Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", "smartphone")
         )
         stats.forEach { item ->
