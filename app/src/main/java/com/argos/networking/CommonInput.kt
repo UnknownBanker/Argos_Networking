@@ -56,7 +56,6 @@ internal fun OutlinedTextField(
     minLines: Int = 1,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     shape: Shape = RoundedCornerShape(9.dp),
-    showClearIcon: Boolean = true,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = RefText,
         unfocusedTextColor = RefText,
@@ -95,7 +94,7 @@ internal fun OutlinedTextField(
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingIcon?.invoke()
-                if (showClearIcon && focused && enabled && !readOnly) {
+                if (focused && enabled && !readOnly) {
                     IconButton(onClick = {
                         onValueChange("")
                         focusManager.clearFocus(force = true)
