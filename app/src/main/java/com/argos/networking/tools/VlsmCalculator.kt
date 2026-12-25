@@ -52,7 +52,7 @@ fun ReferenceVlsmScreen() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
                 Text("/", modifier = Modifier.width(12.dp), color = RefText, fontSize = 18.sp)
-                RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.width(cidrWidth).height(52.dp), true, labelText = "CIDR")
+                RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.width(cidrWidth), true, labelText = "CIDR")
             }
             // Same column widths as the IP/CIDR row: Hosts ends where IP Address ends,
             // and the add button is centred below CIDR.
@@ -63,7 +63,7 @@ fun ReferenceVlsmScreen() {
                         RefLabel("Add Subnet", RefBlue)
                         Text("Number of hosts required:", color = RefMuted, fontSize = 16.sp)
                     }
-                    RefInput(hostEntry, { hostEntry = it.filter(Char::isDigit); output = null }, "E.g. 10", Modifier.width(cidrWidth).height(52.dp), true, labelText = "Hosts")
+                    RefInput(hostEntry, { hostEntry = it.filter(Char::isDigit); output = null }, "E.g. 10", Modifier.width(cidrWidth), true, labelText = "Hosts")
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.width(cidrWidth).height(56.dp), contentAlignment = Alignment.Center) {
