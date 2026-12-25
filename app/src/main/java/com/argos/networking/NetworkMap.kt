@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -392,24 +391,16 @@ fun NetworkMapScreen(devices: List<Device>) {
     Card(Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Box(Modifier.width(250.dp)) {
-                    NetworkMapNode("Internet", "Upstream network reference", "public",
-                        colors.secondaryContainer) { selected = "internet" }
-                }
-            }
+            NetworkMapNode("Internet", "Upstream network reference", "public",
+                colors.secondaryContainer) { selected = "internet" }
             NetworkMapConnector()
-            Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Box(Modifier.width(250.dp)) {
-                    NetworkMapNode(
-                        gateway?.let { (it.hostname ?: "Router / Gateway").substringBefore('.') } ?: "Router / Gateway",
-                        gateway?.let { NetLogic.fmt(it.ip) + " · " + (it.brand ?: "Gateway") } ?: "Gateway not detected",
-                        "wifi", colors.tertiaryContainer
-                    ) { selected = "router" }
-                }
-            }
+            NetworkMapNode(
+                gateway?.let { (it.hostname ?: "Router / Gateway").substringBefore('.') } ?: "Router / Gateway",
+                gateway?.let { NetLogic.fmt(it.ip) + " · " + (it.brand ?: "Gateway") } ?: "Gateway not detected",
+                "wifi", colors.tertiaryContainer
+            ) { selected = "router" }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text("CONNECTED DEVICE GROUPS", style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant)
@@ -423,69 +414,44 @@ fun NetworkMapScreen(devices: List<Device>) {
                 Text("No devices match the current search or trust filter.",
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 12.dp))
-            } else {
-                val branchWidth = 210
-                val topologyWidth = (grouped.size * branchWidth).dp
-                Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                    Column(Modifier.width(topologyWidth)) {
-                        Canvas(Modifier.fillMaxWidth().height(28.dp)) {
-                            val step = size.width / grouped.size
-                            val first = step / 2f
-                            val last = size.width - first
-                            val y = 1.dp.toPx()
-                            drawLine(colors.outline, androidx.compose.ui.geometry.Offset(first, y),
-                                androidx.compose.ui.geometry.Offset(last, y), 2.dp.toPx())
-                            grouped.indices.forEach { index ->
-                                val x = step * index + step / 2f
-                                drawLine(colors.outline,
-                                    androidx.compose.ui.geometry.Offset(x, y),
-                                    androidx.compose.ui.geometry.Offset(x, size.height),
-                                    2.dp.toPx())
+            }
+            grouped.forEach { entry ->
+                val category = entry.first
+                val members = entry.second
+                val isCollapsed = category in collapsed
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Canvas(Modifier.size(width = 18.dp, height = 28.dp)) {
+                        drawLine(colors.outlineVariant,
+                            androidx.compose.ui.geometry.Offset(size.width / 2f, 0f),
+                            androidx.compose.ui.geometry.Offset(size.width / 2f, size.height),
+                            strokeWidth = 2.dp.toPx())
+                    }
+                    Card(Modifier.weight(1f).clickable {
+                        collapsed = if (isCollapsed) collapsed - category else collapsed + category
+                    }, colors = CardDefaults.cardColors(containerColor = colors.surface)) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            AppIcon("devices", null)
+                            Spacer(Modifier.size(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(category, style = MaterialTheme.typography.titleSmall)
+                                Text(members.size.toString() + " device" +
+                                    if (members.size == 1) "" else "s",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant)
                             }
+                            AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                            grouped.forEach { entry ->
-                                val category = entry.first
-                                val members = entry.second
-                                val isCollapsed = category in collapsed
-                                Column(Modifier.width(branchWidth.dp).padding(horizontal = 8.dp)) {
-                                    Card(Modifier.fillMaxWidth().clickable {
-                                        collapsed = if (isCollapsed) collapsed - category else collapsed + category
-                                    }, colors = CardDefaults.cardColors(containerColor = colors.secondaryContainer),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant)) {
-                                        Row(Modifier.fillMaxWidth().padding(12.dp),
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            AppIcon("devices", null)
-                                            Spacer(Modifier.size(8.dp))
-                                            Column(Modifier.weight(1f)) {
-                                                Text(category, style = MaterialTheme.typography.titleSmall)
-                                                Text(members.size.toString() + " device" +
-                                                    if (members.size == 1) "" else "s",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = colors.onSecondaryContainer)
-                                            }
-                                            AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
-                                        }
-                                    }
-                                    Canvas(Modifier.fillMaxWidth().height(22.dp)) {
-                                        val x = size.width / 2f
-                                        drawLine(colors.outline,
-                                            androidx.compose.ui.geometry.Offset(x, 0f),
-                                            androidx.compose.ui.geometry.Offset(x, size.height),
-                                            2.dp.toPx())
-                                    }
-                                    if (!isCollapsed) {
-                                        Column(Modifier.fillMaxWidth(),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            members.forEach { device ->
-                                                NetworkDeviceMapRow(device, context,
-                                                    selected == "d:" + device.ip) {
-                                                    selected = "d:" + device.ip
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                    }
+                }
+                if (!isCollapsed) {
+                    Column(Modifier.fillMaxWidth().padding(start = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        members.forEach { device ->
+                            NetworkDeviceMapRow(device, context,
+                                selected == "d:" + device.ip) {
+                                selected = "d:" + device.ip
                             }
                         }
                     }
