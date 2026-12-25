@@ -1,5 +1,5 @@
 # Manually run Code-Corrections validation. No APK is built or published.
-name: Argos Code-Corrections Checks
+name: Argos Code-Corrections
 
 on:
   workflow_dispatch:
