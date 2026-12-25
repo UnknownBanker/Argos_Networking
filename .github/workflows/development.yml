@@ -1,5 +1,5 @@
 # Manually run Development checks. Debug app/test APKs are built only for emulator tests and are not uploaded or published.
-name: Argos Development Checks
+name: Argos Development
 
 on:
   workflow_dispatch:
