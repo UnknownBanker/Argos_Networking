@@ -32,6 +32,10 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LaptopChromebook
+import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.TabletAndroid
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Monitor
 import androidx.compose.material.icons.outlined.MoreVert
@@ -131,6 +135,10 @@ private fun appIconVector(name: String): ImageVector = when (name) {
     "globe_book", "public" -> Icons.Outlined.Public
     "door_open" -> Icons.Outlined.Home
     "devices", "devices_other" -> Icons.Outlined.Devices
+    "mobile" -> Icons.Outlined.PhoneAndroid
+    "tablet" -> Icons.Outlined.TabletAndroid
+    "tv" -> Icons.Outlined.Tv
+    "laptop" -> Icons.Outlined.LaptopChromebook
     "settings" -> Icons.Outlined.Settings
     "refresh" -> Icons.Outlined.Refresh
     "radar" -> Icons.Outlined.WifiTethering
