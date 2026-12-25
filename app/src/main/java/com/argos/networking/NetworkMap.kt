@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -388,70 +389,71 @@ fun NetworkMapScreen(devices: List<Device>) {
         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     Spacer(Modifier.height(10.dp))
 
-    Card(Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-            NetworkMapNode("Internet", "Upstream network reference", "public",
-                colors.secondaryContainer) { selected = "internet" }
-            NetworkMapConnector()
-            NetworkMapNode(
-                gateway?.let { (it.hostname ?: "Router / Gateway").substringBefore('.') } ?: "Router / Gateway",
-                gateway?.let { NetLogic.fmt(it.ip) + " · " + (it.brand ?: "Gateway") } ?: "Gateway not detected",
-                "wifi", colors.tertiaryContainer
-            ) { selected = "router" }
-
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("CONNECTED DEVICE GROUPS", style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant)
-                Spacer(Modifier.weight(1f))
-                Text(filteredDevices.size.toString(), style = MaterialTheme.typography.labelMedium,
-                    color = colors.primary)
+    Column(Modifier.fillMaxWidth()) {
+        Card(Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                NetworkMapNode("Internet", "Upstream network reference", "public",
+                    colors.secondaryContainer) { selected = "internet" }
+                NetworkMapConnector()
+                NetworkMapNode(
+                    gateway?.let { (it.hostname ?: "Router / Gateway").substringBefore('.') } ?: "Router / Gateway",
+                    gateway?.let { NetLogic.fmt(it.ip) + " · " + (it.brand ?: "Gateway") } ?: "Gateway not detected",
+                    "wifi", colors.tertiaryContainer
+                ) { selected = "router" }
             }
-            Spacer(Modifier.height(8.dp))
+        }
 
-            if (grouped.isEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("CONNECTED DEVICE GROUPS", style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant)
+            Text(filteredDevices.size.toString(), style = MaterialTheme.typography.labelMedium,
+                color = colors.primary)
+        }
+        Spacer(Modifier.height(8.dp))
+
+        if (grouped.isEmpty()) {
+            Card(Modifier.fillMaxWidth()) {
                 Text("No devices match the current search or trust filter.",
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 12.dp))
+                    modifier = Modifier.padding(14.dp))
             }
-            grouped.forEach { entry ->
-                val category = entry.first
-                val members = entry.second
-                val isCollapsed = category in collapsed
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Canvas(Modifier.size(width = 18.dp, height = 28.dp)) {
-                        drawLine(colors.outlineVariant,
-                            androidx.compose.ui.geometry.Offset(size.width / 2f, 0f),
-                            androidx.compose.ui.geometry.Offset(size.width / 2f, size.height),
-                            strokeWidth = 2.dp.toPx())
-                    }
-                    Card(Modifier.weight(1f).clickable {
-                        collapsed = if (isCollapsed) collapsed - category else collapsed + category
-                    }, colors = CardDefaults.cardColors(containerColor = colors.surface)) {
-                        Row(Modifier.fillMaxWidth().padding(12.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            AppIcon("devices", null)
-                            Spacer(Modifier.size(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(category, style = MaterialTheme.typography.titleSmall)
-                                Text(members.size.toString() + " device" +
-                                    if (members.size == 1) "" else "s",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.onSurfaceVariant)
+        } else {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                grouped.forEach { entry ->
+                    val category = entry.first
+                    val members = entry.second
+                    val isCollapsed = category in collapsed
+                    Card(Modifier.width(220.dp),
+                        colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable {
+                                collapsed = if (isCollapsed) collapsed - category else collapsed + category
+                            }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                AppIcon("devices", null)
+                                Spacer(Modifier.size(8.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(category, style = MaterialTheme.typography.titleSmall)
+                                    Text(members.size.toString() + " device" +
+                                        if (members.size == 1) "" else "s",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant)
+                                }
+                                AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
                             }
-                            AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
-                        }
-                    }
-                }
-                if (!isCollapsed) {
-                    Column(Modifier.fillMaxWidth().padding(start = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        members.forEach { device ->
-                            NetworkDeviceMapRow(device, context,
-                                selected == "d:" + device.ip) {
-                                selected = "d:" + device.ip
+                            if (!isCollapsed) {
+                                Spacer(Modifier.height(10.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    members.forEach { device ->
+                                        NetworkDeviceMapRow(device, context,
+                                            selected == "d:" + device.ip) {
+                                            selected = "d:" + device.ip
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
