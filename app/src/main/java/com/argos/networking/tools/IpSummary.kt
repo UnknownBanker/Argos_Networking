@@ -34,7 +34,7 @@ fun ReferenceSummaryScreen() {
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("Add IP Address", RefBlue)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RefInput(entry, { entry = it; output = null }, "E.g. 192.168.10.10", Modifier.weight(1f), labelText = "IP Address")
+            OutlinedTextField(value = entry, onValueChange = { entry = it; output = null }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.10") })
             IconButton(onClick = {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
