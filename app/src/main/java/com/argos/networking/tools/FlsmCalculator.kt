@@ -36,7 +36,7 @@ fun ReferenceFlsmScreen() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
             Text("/", color = RefText, fontSize = 18.sp)
-            RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.weight(1f), true, labelText = "CIDR")
+            RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.weight(1f).height(52.dp), true, labelText = "CIDR")
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
