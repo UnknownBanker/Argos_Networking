@@ -48,26 +48,6 @@ internal val RefMuted: Color @Composable get() = MaterialTheme.colorScheme.onSur
  * and single-/multi-line behaviour are passed through unchanged.
  */
 @Composable
-internal fun RefInput(value: String, onValue: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, number: Boolean = false, error: Boolean = false, outlined: Boolean = true, centered: Boolean = true, labelText: String = placeholder) {
-    OutlinedTextField(
-        value = value, onValueChange = onValue, label = { Text(labelText) }, isError = error, placeholder = { Box(Modifier.fillMaxWidth(), contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart) {
-            Text(placeholder, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
-        } },
-        singleLine = true, modifier = modifier,
-        textStyle = androidx.compose.ui.text.TextStyle(color = RefText, fontSize = 16.sp, fontFamily = FontFamily.Monospace,
-            textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start),
-        keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Decimal),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = RefText, unfocusedTextColor = RefText,
-            focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = if (error) MaterialTheme.colorScheme.error else if (outlined) RefBlue else RefCyan, unfocusedBorderColor = if (error || outlined) if (error) MaterialTheme.colorScheme.error else RefBlue else Color.Transparent,
-            cursorColor = RefPink
-        ),
-        shape = RoundedCornerShape(9.dp)
-    )
-}
-
-@Composable
 internal fun RefButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
     Button(
         onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(40.dp),
