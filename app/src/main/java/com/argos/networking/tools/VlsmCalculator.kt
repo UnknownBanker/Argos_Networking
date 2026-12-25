@@ -101,14 +101,7 @@ fun ReferenceVlsmScreen() {
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     Text("H: $hosts", color = RefText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.width(8.dp))
-                                    Box(
-                                        Modifier.size(24.dp).background(RefPink, androidx.compose.foundation.shape.CircleShape)
-                                            .clickable { requirements = requirements.filterIndexed { i, _ -> i != index }; output = null },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        AppIcon("close", "Remove subnet ${index + 1}", Modifier.size(14.dp), MaterialTheme.colorScheme.onPrimary)
-                                    }
+
                                 }
                             }
                         }
