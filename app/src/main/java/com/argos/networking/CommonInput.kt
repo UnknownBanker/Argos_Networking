@@ -34,6 +34,7 @@ internal fun OutlinedTextField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    clearable: Boolean = true,
     textStyle: TextStyle = TextStyle(
         color = RefText,
         fontSize = 16.sp,
@@ -94,7 +95,7 @@ internal fun OutlinedTextField(
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingIcon?.invoke()
-                if (focused && enabled && !readOnly) {
+                if (clearable && focused && enabled && !readOnly) {
                     IconButton(onClick = {
                         onValueChange("")
                         focusManager.clearFocus(force = true)
