@@ -1,6 +1,8 @@
 package com.argos.networking
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -33,6 +35,10 @@ fun ReferenceVlsmScreen() {
     var hostEntry by remember { mutableStateOf("") }
     var requirements by remember { mutableStateOf(listOf<String>()) }
     var output by remember { mutableStateOf<String?>(null) }
+    val cidrInteraction = remember { MutableInteractionSource() }
+    val cidrFocused by cidrInteraction.collectIsFocusedAsState()
+    val hostsInteraction = remember { MutableInteractionSource() }
+    val hostsFocused by hostsInteraction.collectIsFocusedAsState()
     val valid = NetLogic.parseIp(address) != null && prefix.toIntOrNull()?.let { it in 0..32 } == true &&
         requirements.isNotEmpty() && requirements.all { it.toLongOrNull()?.let { n -> n > 0 } == true }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -52,7 +58,25 @@ fun ReferenceVlsmScreen() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
                 Text("/", modifier = Modifier.width(12.dp), color = RefText, fontSize = 18.sp)
-                OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("1-32") })
+                Column(Modifier.width(cidrWidth), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("CIDR", color = RefMuted, fontSize = 12.sp, maxLines = 1)
+                    OutlinedTextField(
+                        value = prefix,
+                        onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        placeholder = { Text("1-32") },
+                        interactionSource = cidrInteraction,
+                        trailingIcon = {
+                            if (cidrFocused && prefix.isNotEmpty()) {
+                                IconButton(onClick = { prefix = ""; output = null }) {
+                                    AppIcon("close", "Clear CIDR")
+                                }
+                            }
+                        }
+                    )
+                }
             }
             // Same column widths as the IP/CIDR row: Hosts ends where IP Address ends,
             // and the add button is centred below CIDR.
@@ -63,7 +87,25 @@ fun ReferenceVlsmScreen() {
                         RefLabel("Add Subnet", RefBlue)
                         Text("Number of hosts required:", color = RefMuted, fontSize = 16.sp)
                     }
-                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Hosts") }, placeholder = { Text("E.g. 10") })
+                    Column(Modifier.width(cidrWidth), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Hosts", color = RefMuted, fontSize = 12.sp, maxLines = 1)
+                        OutlinedTextField(
+                            value = hostEntry,
+                            onValueChange = { hostEntry = it.filter(Char::isDigit); output = null },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            placeholder = { Text("E.g. 10") },
+                            interactionSource = hostsInteraction,
+                            trailingIcon = {
+                                if (hostsFocused && hostEntry.isNotEmpty()) {
+                                    IconButton(onClick = { hostEntry = ""; output = null }) {
+                                        AppIcon("close", "Clear Hosts")
+                                    }
+                                }
+                            }
+                        )
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.width(cidrWidth).height(56.dp), contentAlignment = Alignment.Center) {
