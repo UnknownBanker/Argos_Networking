@@ -93,6 +93,34 @@ private fun categoryOf(d: Device): String {
     }
 }
 
+private fun networkDeviceIcon(device: Device, context: Context): String {
+    if (device.isSelf) return detectHostDeviceIcon(context)
+    val type = device.type.lowercase()
+    return when {
+        type.contains("phone") || type.contains("android") -> "mobile"
+        type.contains("tablet") -> "tablet"
+        type.contains("pc") || type.contains("mac") || type.contains("computer") ||
+            type.contains("laptop") -> "laptop"
+        type.contains("printer") -> "devices"
+        type.contains("tv") || type.contains("chromecast") || type.contains("roku") ||
+            type.contains("media") -> "tv"
+        type.contains("camera") -> "monitor"
+        type.contains("nas") || type.contains("server") || type.contains("linux") -> "dns"
+        type.contains("router") || type.contains("gateway") -> "wifi"
+        else -> "devices"
+    }
+}
+
+private fun categoryIcon(category: String): String = when (category) {
+    "Phones & tablets" -> "mobile"
+    "Computers" -> "laptop"
+    "Printers" -> "devices"
+    "TV & media" -> "tv"
+    "Cameras" -> "monitor"
+    "Servers & NAS" -> "dns"
+    else -> "devices"
+}
+
 @Composable
 private fun NetworkMapNode(
     title: String,
@@ -161,7 +189,7 @@ private fun NetworkDeviceMapRow(
         Row(Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AppIcon("devices", null)
+            AppIcon(networkDeviceIcon(device, context), null)
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.bodyMedium)
                 Text(NetLogic.fmt(device.ip) + " · " + (device.brand ?: device.type),
@@ -433,7 +461,7 @@ fun NetworkMapScreen(devices: List<Device>) {
                             Row(Modifier.fillMaxWidth().clickable {
                                 collapsed = if (isCollapsed) collapsed - category else collapsed + category
                             }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                AppIcon("devices", null)
+                                AppIcon(categoryIcon(category), null)
                                 Spacer(Modifier.size(8.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(category, style = MaterialTheme.typography.titleSmall)
