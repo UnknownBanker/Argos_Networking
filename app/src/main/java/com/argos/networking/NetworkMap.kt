@@ -2,6 +2,9 @@ package com.argos.networking
 
 
 import android.content.Context
+import android.content.res.Configuration
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.graphics.pdf.PdfDocument
 import android.widget.Toast
@@ -59,6 +62,19 @@ private val CATS = listOf(
     "Phones & tablets", "Computers", "Printers", "TV & media",
     "Cameras", "Servers & NAS", "Other / unknown"
 )
+
+private fun detectHostDeviceIcon(context: Context): String {
+    val packageManager = context.packageManager
+    val uiModeType = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
+    return when {
+        uiModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) -> "tv"
+        packageManager.hasSystemFeature("android.software.pc") ||
+            Build.DEVICE.startsWith("cheets", ignoreCase = true) -> "laptop"
+        context.resources.configuration.smallestScreenWidthDp >= 600 -> "tablet"
+        else -> "mobile"
+    }
+}
 
 private fun categoryOf(d: Device): String {
     if (d.isSelf) return CATS[0]
@@ -225,6 +241,7 @@ private fun shareNetworkMapPdf(context: Context, devices: List<Device>, lan: Loc
 @Composable
 fun NetworkMapScreen(devices: List<Device>) {
     val context = LocalContext.current.applicationContext
+    val thisDeviceIcon = remember(context) { detectHostDeviceIcon(context) }
     var lan by remember(context) { mutableStateOf<LocalNet?>(null) }
     LaunchedEffect(context) {
         lan = withContext(Dispatchers.IO) {
@@ -297,7 +314,7 @@ fun NetworkMapScreen(devices: List<Device>) {
         val stats = listOf(
             Triple("DEVICES", devices.size.toString(), "devices"),
             Triple("GATEWAY", if (gateway == null) "Not found" else "Found", "wifi"),
-            Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", "devices")
+            Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", thisDeviceIcon)
         )
         stats.forEach { item ->
             Card(Modifier.weight(1f),
