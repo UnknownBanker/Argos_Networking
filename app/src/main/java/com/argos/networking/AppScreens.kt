@@ -593,27 +593,38 @@ private fun VersionInfoRow(label: String, value: String) {
 @Composable
 fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
-    var localNet by remember(context) { mutableStateOf(runCatching { NetScanner.getLocalNet(context) }.getOrNull()) }
+    var localNet by remember(context) { mutableStateOf<LocalNet?>(null) }
     var activeTransport by remember(context) { mutableStateOf("Disconnected") }
     var publicIp by remember(context) { mutableStateOf("Checking...") }
     DisposableEffect(context) {
         val handler = Handler(Looper.getMainLooper())
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val refreshScope = kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate
+        )
+        var refreshJob: kotlinx.coroutines.Job? = null
         val refresh = Runnable {
-            localNet = runCatching { NetScanner.getLocalNet(context) }.getOrNull()
-            activeTransport = runCatching {
-                val network = cm?.activeNetwork
-                val capabilities = network?.let { cm?.getNetworkCapabilities(it) }
-                when {
-                    capabilities == null -> "Disconnected"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Bluetooth"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-                    else -> "Connected"
+            refreshJob?.cancel()
+            refreshJob = refreshScope.launch {
+                val updatedLocalNet = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { NetScanner.getLocalNet(context) }.getOrNull()
                 }
-            }.getOrDefault("Disconnected")
+                val updatedTransport = runCatching {
+                    val network = cm?.activeNetwork
+                    val capabilities = network?.let { cm?.getNetworkCapabilities(it) }
+                    when {
+                        capabilities == null -> "Disconnected"
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Bluetooth"
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+                        else -> "Connected"
+                    }
+                }.getOrDefault("Disconnected")
+                localNet = updatedLocalNet
+                activeTransport = updatedTransport
+            }
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { handler.postDelayed(refresh, 350) }
@@ -630,6 +641,8 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         onDispose {
             handler.removeCallbacks(periodic)
             handler.removeCallbacks(refresh)
+            refreshJob?.cancel()
+            refreshScope.cancel()
             if (registered) runCatching { cm?.unregisterNetworkCallback(callback) }
         }
     }
