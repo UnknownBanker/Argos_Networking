@@ -55,15 +55,15 @@ fun ReferenceBaseScreen() {
                 Text("${binary.length}/50", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                OutlinedTextField(value = octal, onValueChange = { convert(it, 8) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Octal (Base 8)") }, textStyle = androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Start))
+                OutlinedTextField(value = octal, onValueChange = { convert(it, 8) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Octal (Base 8)") })
                 Text("${octal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                OutlinedTextField(value = decimal, onValueChange = { convert(it, 10) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Decimal (Base 10)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Start))
+                OutlinedTextField(value = decimal, onValueChange = { convert(it, 10) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Decimal (Base 10)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Text("${decimal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                OutlinedTextField(value = hex, onValueChange = { convert(it, 16) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Hexadecimal (Base 16)") }, textStyle = androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Start))
+                OutlinedTextField(value = hex, onValueChange = { convert(it, 16) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Hexadecimal (Base 16)") })
                 Text("${hex.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
             }
         } else {
