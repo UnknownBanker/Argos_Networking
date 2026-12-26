@@ -113,7 +113,10 @@ fun ConnectivityTab(
                     val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
                         updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
                     lan = updated
-                    if (changed) onDevices(emptyList())
+                    if (changed) {
+                        onDevices(emptyList())
+                        NetworkScanManager.onNetworkChanged(updated)
+                    }
                 }.onFailure {
                     snackbarHostState.showSnackbar("Could not refresh Wi-Fi network information. Existing scan results were kept.")
                 }
