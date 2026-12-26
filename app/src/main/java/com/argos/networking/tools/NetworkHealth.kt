@@ -97,7 +97,7 @@ fun NetworkHealthScreen() {
         )
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            ArgosButton(
                 onClick = { refreshKey++ },
                 enabled = !loading,
                 modifier = Modifier.weight(1f)
