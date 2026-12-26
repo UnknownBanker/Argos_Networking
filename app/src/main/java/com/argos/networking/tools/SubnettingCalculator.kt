@@ -29,7 +29,7 @@ import kotlin.math.sin
 fun ReferenceSubnetScreen() {
     var address by remember { mutableStateOf("") }
     var prefix by remember { mutableFloatStateOf(24f) }
-    var prefixInput by remember { mutableStateOf("") }
+    var prefixInput by remember { mutableStateOf("24") }
     var output by remember { mutableStateOf<String?>(null) }
     val p = prefix.toInt()
     val previewAddress = address.ifBlank { "192.168.1.1" }
@@ -42,7 +42,12 @@ fun ReferenceSubnetScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
                 Text("/")
-                OutlinedTextField(value = prefixInput, onValueChange = { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Prefix") }, placeholder = { Text("24") }, clearable = false, removeTrailingIconSpace = true)
+                OutlinedTextField(value = prefixInput, onValueChange = { text ->
+                    val digits = text.filter(Char::isDigit).take(2)
+                    prefixInput = digits
+                    digits.toIntOrNull()?.takeIf { it in 0..32 }?.let { prefix = it.toFloat() }
+                    output = null
+                }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Prefix") }, placeholder = { Text("24") }, clearable = false, removeTrailingIconSpace = true)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -55,7 +60,7 @@ fun ReferenceSubnetScreen() {
                 Column(Modifier.weight(1f)) {
                     Text("Network Bits: $p")
                     Spacer(Modifier.height(12.dp))
-                    Text("Networks: ${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(1L shl p)}")
+                    Text("Possible /$p Networks: ${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(1L shl p)}")
                 }
                 Box(Modifier.width(4.dp).height(68.dp))
                 Column(Modifier.weight(1f)) {
@@ -67,7 +72,11 @@ fun ReferenceSubnetScreen() {
         }
         Column {
             Text("Prefix Length:")
-            Slider(value = prefix, onValueChange = { prefix = it; output = null }, valueRange = 0f..32f, steps = 31)
+            Slider(value = prefix, onValueChange = { value ->
+                prefix = value
+                prefixInput = value.roundToInt().toString()
+                output = null
+            }, valueRange = 0f..32f, steps = 31)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("0", "8", "16", "24", "32").forEach { Text(it) }
             }
