@@ -183,7 +183,7 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
     val requiredSpace = requirements.sumOf { it.toLongOrNull() ?: 0L }
     val percent = if (networkSpace > 0) ((requiredSpace.toDouble() / networkSpace) * 100).roundToInt().coerceIn(0, 100) else 0
     val trackColor = MaterialTheme.colorScheme.surface
-    val progressBrush = Brush.sweepGradient(listOf(RefPink, RefBlue))
+    val progressBrush = Brush.sweepGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary))
     val markerColor = RefText
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("VLSM Summary:")
@@ -287,7 +287,7 @@ internal fun RefSubnetResults(output: String) {
                 "Last IP" to lastIp.ifBlank { "—" },
                 "Broadcast" to broadcast.ifBlank { "—" }
             )
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text("Net ${index + 1}")
