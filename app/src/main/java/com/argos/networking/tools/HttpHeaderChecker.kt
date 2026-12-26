@@ -102,13 +102,10 @@ fun HttpHeaderCheckerScreen() {
         ) {
             Text(if (loading) "Checking..." else "Check Headers")
         }
-        if (loading) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CircularProgressIndicator()
-                Text("Connecting to server...")
-            }
-        }
-        if (result.isNotBlank()) {
+        if (loading) ToolLoadingState("Connecting to server...")
+        if (result.startsWith("Request failed:", ignoreCase = true)) {
+            ToolErrorState("Header request failed", result.substringAfter(":").trim())
+        } else if (result.isNotBlank()) {
             Text("RESPONSE", style = MaterialTheme.typography.labelLarge)
             Text(
                 result,
