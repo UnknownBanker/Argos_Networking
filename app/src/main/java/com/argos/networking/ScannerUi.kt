@@ -387,29 +387,33 @@ fun ScannerScreen(
     }
 
     if (tab >= 0) when (tab) {
-        0 -> WifiTab(
-            ctx,
-            scope,
-            lan,
-            devices,
-            onDevices,
-            wifi,
-            locationGranted,
-            locationEnabled,
-            showNetworkInformation = false,
-            showScannerControls = true,
-            onAllowLocalNetwork = {
-                if (Build.VERSION.SDK_INT >= 37 && !localNetworkGranted) {
-                    localNetworkLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
-                }
-            }
+        0 -> Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
         ) {
-            locationLauncher.launch(
-                arrayOf(
-                    android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                    android.Manifest.permission.ACCESS_FINE_LOCATION
+            WifiTab(
+                ctx,
+                scope,
+                lan,
+                devices,
+                onDevices,
+                wifi,
+                locationGranted,
+                locationEnabled,
+                showNetworkInformation = false,
+                showScannerControls = true,
+                onAllowLocalNetwork = {
+                    if (Build.VERSION.SDK_INT >= 37 && !localNetworkGranted) {
+                        localNetworkLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
+                    }
+                }
+            ) {
+                locationLauncher.launch(
+                    arrayOf(
+                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                        android.Manifest.permission.ACCESS_FINE_LOCATION
+                    )
                 )
-            )
+            }
         }
 
         1 -> PullToRefreshBox(
