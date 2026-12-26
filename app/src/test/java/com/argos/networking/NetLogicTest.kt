@@ -49,6 +49,12 @@ class NetLogicTest {
     }
 
     @Test
+    fun vlsmSummaryCountsAllocatedSubnetBlocksInsteadOfRequestedHosts() {
+        assertEquals(224L, NetLogic.vlsmAllocatedAddressCount(listOf("25", "100", "50")))
+        assertEquals(256L, 1L shl (32 - 24))
+    }
+
+    @Test
     fun vlsmAllocatesLargestRequirementsFirst() {
         val result = NetLogic.vlsm("192.168.1.0/24", "25, 100, 50")
         assertTrue(result.contains("#1  192.168.1.0/25"))
