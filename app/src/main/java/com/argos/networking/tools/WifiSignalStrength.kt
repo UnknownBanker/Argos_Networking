@@ -84,7 +84,7 @@ fun WifiSignalStrengthScreen() {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                 Text(quality.uppercase(java.util.Locale.US), style = MaterialTheme.typography.labelLarge, color = if (rssi == null || rssi < -70) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.height(8.dp))
                 Text(rssi?.let { "$it dBm" } ?: "— dBm", style = MaterialTheme.typography.headlineLarge)
