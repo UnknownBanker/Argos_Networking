@@ -117,7 +117,12 @@ fun WifiChannelAnalyzerScreen() {
             }
         }
         entries.forEach { entry ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
                 Column(Modifier.padding(10.dp)) {
                     Text(entry.ssid, style = MaterialTheme.typography.titleSmall)
                     Text("Channel ${entry.channel} · ${entry.band} · ${entry.frequency} MHz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
