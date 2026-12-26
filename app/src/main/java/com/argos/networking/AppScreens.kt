@@ -1050,26 +1050,47 @@ fun ScanHistoryScreen() {
         appendLine(listOf("Scan date", "Network", "Custom name", "IP address", "MAC address", "Hostname", "Manufacturer", "Model", "Device type", "Trust", "Gateway", "Open ports", "Scan duration", "Hosts checked", "Scan mode").joinToString(",") { csvCell(it) })
         records.take(5).forEach { record ->
             val scanDate = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(record.timestamp))
-            record.devices.forEach { device ->
-                val profile = DeviceInventoryStore.load(context, device)
+            if (record.devices.isEmpty()) {
                 val values = listOf(
                     scanDate,
                     record.network,
-                    profile.customName,
-                    NetLogic.fmt(device.ip),
-                    device.mac ?: "Unavailable",
-                    device.hostname ?: "Unavailable",
-                    device.brand ?: "Unavailable",
-                    device.model ?: "Unavailable",
-                    device.type,
-                    profile.trust,
-                    if (device.isGateway) "Yes" else "No",
-                    device.openPorts.joinToString(";").ifBlank { "None detected" },
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "No devices detected",
+                    "",
+                    "",
+                    "",
                     record.durationMs?.let { formatScanDuration(it) } ?: "Unavailable",
                     record.hostsChecked?.toString() ?: "Unavailable",
                     record.scanMode ?: "Unavailable"
                 )
                 appendLine(values.joinToString(",") { csvCell(it) })
+            } else {
+                record.devices.forEach { device ->
+                    val profile = DeviceInventoryStore.load(context, device)
+                    val values = listOf(
+                        scanDate,
+                        record.network,
+                        profile.customName,
+                        NetLogic.fmt(device.ip),
+                        device.mac ?: "Unavailable",
+                        device.hostname ?: "Unavailable",
+                        device.brand ?: "Unavailable",
+                        device.model ?: "Unavailable",
+                        device.type,
+                        profile.trust,
+                        if (device.isGateway) "Yes" else "No",
+                        device.openPorts.joinToString(";").ifBlank { "None detected" },
+                        record.durationMs?.let { formatScanDuration(it) } ?: "Unavailable",
+                        record.hostsChecked?.toString() ?: "Unavailable",
+                        record.scanMode ?: "Unavailable"
+                    )
+                    appendLine(values.joinToString(",") { csvCell(it) })
+                }
             }
         }
     }
