@@ -53,7 +53,7 @@ fun HttpHeaderCheckerScreen() {
             placeholder = { Text("https://example.com") },
             singleLine = true
         )
-        Button(
+        ArgosButton(
             onClick = {
                 val input = address.trim().let {
                     if (it.startsWith("http://", true) || it.startsWith("https://", true)) it else "https://$it"
