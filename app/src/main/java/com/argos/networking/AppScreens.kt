@@ -800,8 +800,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         }
     }
     Spacer(Modifier.height(16.dp))
-    Text("QUICK ACTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(8.dp))
+    DashboardSectionHeader("QUICK ACTIONS", "Frequently used network tools")
     listOf(
         listOf("Network Scan", "Discover connected devices", "network_scan"),
         listOf("Network Map", "View network topology", "map"),
@@ -816,8 +815,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         Spacer(Modifier.height(10.dp))
     }
     Spacer(Modifier.height(8.dp))
-    Text("TOOL CATEGORIES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(8.dp))
+    DashboardSectionHeader("TOOL CATEGORIES", "Browse tools by purpose")
     val categories = listOf(
         listOf("Network Discovery", "Devices, map and scan history", "hub_discovery"),
         listOf("Network Diagnostics", "Speed, ping, route and DNS", "hub_diagnostics"),
@@ -847,6 +845,16 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
             "Android API" to Build.VERSION.SDK_INT.toString()
         )
     )
+}
+
+@Composable
+private fun DashboardSectionHeader(title: String, subtitle: String) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(2.dp))
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Spacer(Modifier.height(8.dp))
 }
 
 @Composable
