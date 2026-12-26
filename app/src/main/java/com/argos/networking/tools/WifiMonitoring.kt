@@ -26,14 +26,17 @@ fun WifiMonitoringScreen() {
         mutableStateOf<LocalNet?>(null)
     }
     var lastRefreshed by remember { mutableStateOf("--") }
+    var refreshing by remember { mutableStateOf(false) }
 
     fun refreshNetwork() {
         scope.launch {
+            refreshing = true
             val updated = withContext(Dispatchers.IO) {
                 runCatching { NetScanner.getLocalNet(context) }.getOrNull()
             }
             network = updated
             lastRefreshed = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
+            refreshing = false
         }
     }
 
@@ -87,6 +90,9 @@ fun WifiMonitoringScreen() {
             OutlinedButton(onClick = { refreshNetwork() }) { Text("Refresh Now") }
         }
         Spacer(Modifier.height(8.dp))
+        if (refreshing && current == null) {
+            ToolLoadingState("Refreshing network information...")
+        }
         Card(
             modifier = Modifier.fillMaxWidth()
         ) {
