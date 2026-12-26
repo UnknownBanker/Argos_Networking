@@ -51,58 +51,33 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
     val profileKey = remember(d.mac, d.ip) { DeviceInventoryStore.key(d) }
     var profile by remember(profileKey) { mutableStateOf(DeviceInventoryStore.load(ctx, d)) }
     var detailsOpen by remember { mutableStateOf(false) }
-    Card(onClick = { detailsOpen = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.padding(12.dp)) {
-
-            Text(profile.customName.ifBlank { d.hostname ?: d.type } + " · " + d.type, style = MaterialTheme.typography.titleSmall)
-            Text("Inventory: ${profile.trust} · ${NetLogic.fmt(d.ip)}", style = MaterialTheme.typography.labelSmall,
+    Card(onClick = { detailsOpen = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(
+                profile.customName.ifBlank { d.hostname ?: d.type } + " · " + d.type,
+                style = MaterialTheme.typography.titleSmall
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "${profile.trust} · ${NetLogic.fmt(d.ip)}",
+                style = MaterialTheme.typography.labelSmall,
                 color = when (profile.trust) {
                     "Trusted" -> MaterialTheme.colorScheme.primary
                     "Untrusted" -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
-                })
-
-            val ports = if (d.openPorts.isEmpty()) {
-                "None found"
-            } else {
-                d.openPorts.joinToString(", ")
-            }
-            val reviewPorts = reviewablePorts(d)
-
-            val macText = d.mac?.takeIf { it.isNotBlank() }
-                ?: if (d.isSelf) {
-               "Android restricted"
-               } else {
-               "ARP/NetBIOS unavailable"
-            }
-
-            val brandText = d.brand?.takeIf { it.isNotBlank() }
-                ?: "Unknown"
-
-            val modelLine = d.model?.let {
-                "Model: $it\n"
-            } ?: ""
-
+                }
+            )
             Text(
-                "Name: ${profile.customName.ifBlank { d.hostname ?: d.type }}\n" +
-                    "IP Address: ${NetLogic.fmt(d.ip)}\n" +
-                    "MAC Address: $macText\n" +
-                    "Manufacturer: $brandText\n" +
-                    modelLine +
-                    "Open ports: $ports",
+                "Open ports: ${if (d.openPorts.isEmpty()) "None found" else d.openPorts.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall
             )
+            val reviewPorts = reviewablePorts(d)
             if (reviewPorts.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     "SECURITY REVIEW: " + reviewPorts.joinToString { "${it.first} (${it.second})" },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.tertiary
-                )
-                Text(
-                    "These services deserve review if they are not intentionally exposed. An open port alone does not confirm a vulnerability.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
