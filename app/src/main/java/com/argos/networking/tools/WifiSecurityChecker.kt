@@ -147,7 +147,7 @@ fun WifiSecurityCheckerScreen() {
         )
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { refreshKey++ }, modifier = Modifier.weight(1f)) {
+            ArgosButton(onClick = { refreshKey++ }, modifier = Modifier.weight(1f)) {
                 Text("Check Security")
             }
             OutlinedButton(onClick = { refreshKey++ }) { Text("Refresh") }
