@@ -92,6 +92,7 @@ fun TracerouteScreen() {
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Tracing..." else "Start Traceroute") }
         Spacer(Modifier.height(12.dp))
-        DiagnosticResultCard("Traceroute results", result)
+        if (loading) ToolLoadingState("Tracing network route...")
+        else DiagnosticResultCard("Traceroute results", result)
     }
 }
