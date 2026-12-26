@@ -833,8 +833,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         Spacer(Modifier.height(10.dp))
     }
     Spacer(Modifier.height(16.dp))
-    Text("DEVICE INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(8.dp))
+    DashboardSectionHeader("DEVICE INFORMATION", "Hardware and Android details for this device")
     InfoTableCard(
         listOf(
             "Device" to "${Build.MANUFACTURER} ${Build.MODEL}",
