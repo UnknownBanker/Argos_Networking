@@ -115,7 +115,7 @@ fun WifiQrGeneratorScreen() {
                 }
             )
         }
-        Button(onClick = { generate() }, modifier = Modifier.fillMaxWidth()) {
+        ArgosButton(onClick = { generate() }, modifier = Modifier.fillMaxWidth()) {
             Text("GENERATE QR CODE")
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
