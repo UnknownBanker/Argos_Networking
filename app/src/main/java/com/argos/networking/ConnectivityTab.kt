@@ -221,7 +221,9 @@ fun ConnectivityTab(
     LaunchedEffect(selected) {
         when (selected) {
             ConnectivitySection.WIFI -> if (!wifiLoaded) refreshWifi()
-            ConnectivitySection.MOBILE -> if (!mobileLoaded) refreshMobile()
+            // Re-register the telephony display callback whenever this section is reopened.
+            // The callback is deliberately unregistered when leaving the section.
+            ConnectivitySection.MOBILE -> refreshMobile()
             ConnectivitySection.BLUETOOTH -> if (!bluetoothLoaded) refreshBluetooth()
             ConnectivitySection.TETHERING -> if (!tetherLoaded) refreshTethering()
             null -> Unit
