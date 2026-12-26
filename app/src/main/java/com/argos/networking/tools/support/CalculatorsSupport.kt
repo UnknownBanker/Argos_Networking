@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.graphics.Shape
@@ -48,115 +47,15 @@ internal val RefMuted: Color @Composable get() = MaterialTheme.colorScheme.onSur
  * and single-/multi-line behaviour are passed through unchanged.
  */
 @Composable
-internal fun OutlinedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: TextStyle = TextStyle(
-        color = RefText,
-        fontSize = 16.sp,
-        fontFamily = FontFamily.Monospace,
-        textAlign = TextAlign.Center
-    ),
-    label: (@Composable () -> Unit)? = null,
-    placeholder: (@Composable () -> Unit)? = null,
-    leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
-    prefix: (@Composable () -> Unit)? = null,
-    suffix: (@Composable () -> Unit)? = null,
-    supportingText: (@Composable () -> Unit)? = null,
-    isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
-    shape: Shape = RoundedCornerShape(9.dp),
-    colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = RefText,
-        unfocusedTextColor = RefText,
-        disabledTextColor = RefText,
-        focusedContainerColor = MaterialTheme.colorScheme.surface,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-        disabledContainerColor = MaterialTheme.colorScheme.surface,
-        focusedBorderColor = RefBlue,
-        unfocusedBorderColor = RefBlue,
-        disabledBorderColor = RefBlue,
-        errorBorderColor = MaterialTheme.colorScheme.error,
-        focusedLabelColor = RefBlue,
-        unfocusedLabelColor = RefMuted,
-        disabledLabelColor = RefMuted,
-        focusedPlaceholderColor = RefMuted,
-        unfocusedPlaceholderColor = RefMuted,
-        disabledPlaceholderColor = RefMuted,
-        cursorColor = RefPink
-    )
-) {
-    androidx.compose.material3.OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        label = label,
-        placeholder = placeholder,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        prefix = prefix,
-        suffix = suffix,
-        supportingText = supportingText,
-        isError = isError,
-        visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLines = minLines,
-        interactionSource = interactionSource,
-        shape = shape,
-        colors = colors
-    )
-}
-
-@Composable
-internal fun RefInput(value: String, onValue: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, number: Boolean = false, error: Boolean = false, outlined: Boolean = true, centered: Boolean = true, labelText: String = placeholder) {
-    OutlinedTextField(
-        value = value, onValueChange = onValue, label = { Text(labelText) }, isError = error, placeholder = { Box(Modifier.fillMaxWidth(), contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart) {
-            Text(placeholder, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
-        } },
-        singleLine = true, modifier = modifier,
-        textStyle = androidx.compose.ui.text.TextStyle(color = RefText, fontSize = 16.sp, fontFamily = FontFamily.Monospace,
-            textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start),
-        keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Decimal),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = RefText, unfocusedTextColor = RefText,
-            focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = if (error) MaterialTheme.colorScheme.error else if (outlined) RefBlue else RefCyan, unfocusedBorderColor = if (error || outlined) if (error) MaterialTheme.colorScheme.error else RefBlue else Color.Transparent,
-            cursorColor = RefPink
-        ),
-        shape = RoundedCornerShape(9.dp)
-    )
-}
-
-@Composable
 internal fun RefButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
-    Button(
-        onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(40.dp),
-        shape = RoundedCornerShape(22.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = RefPink, disabledContainerColor = RefPink.copy(alpha = .35f))
-    ) {
-        Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(label)
     }
 }
 
 @Composable
 internal fun RefLabel(text: String, color: Color? = null) {
-    Text(text, color = color ?: MaterialTheme.colorScheme.secondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    Text(text)
 }
 
 internal fun refRows(value: String): List<Pair<String, String>> {
@@ -225,9 +124,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         )
     } else rawRows
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -240,7 +137,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
                     context.startActivity(android.content.Intent.createChooser(intent, "Share $title"))
                 }) { AppIcon("share", "Share $title") }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(title, color = RefCyan, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(title)
                 }
                 Spacer(Modifier.width(40.dp))
             }
@@ -249,12 +146,12 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
                 Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 6.dp)) {
                     val binaryRow = row.first in setOf("IP (binary)", "Subnet Mask (binary)", "Wildcard (binary)", "Summary (binary)")
                     if (binaryRow) {
-                        Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace,
+                        Text(row.second,
                             modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     } else {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                            Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace)
+                            Text(row.first, modifier = Modifier.weight(1f))
+                            Text(row.second)
                         }
                     }
                     val primaryBeforeBinary = row.first in setOf("IP Address", "Subnet Mask", "Wildcard Mask", "Summary Address") &&
@@ -285,11 +182,11 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
     val requiredSpace = requirements.sumOf { it.toLongOrNull() ?: 0L }
     val percent = if (networkSpace > 0) ((requiredSpace.toDouble() / networkSpace) * 100).roundToInt().coerceIn(0, 100) else 0
     val trackColor = MaterialTheme.colorScheme.surface
-    val progressBrush = Brush.sweepGradient(listOf(RefPink, RefBlue))
+    val progressBrush = Brush.sweepGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary))
     val markerColor = RefText
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("VLSM Summary:", color = RefBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(12.dp)) {
+        Text("VLSM Summary:")
+        Card() {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.requiredSize(116.dp)) {
@@ -311,10 +208,9 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
                         drawCircle(color = markerColor, radius = 5.dp.toPx(),
                             center = androidx.compose.ui.geometry.Offset(markerX, markerY))
                     }
-                    Text("$percent%", color = RefText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("$percent%")
                 }
-                Text("Approximate Space Usage", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    color = RefText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Approximate Space Usage", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
                 val rows = listOf(
                     "Major IP address" to "$address/$prefix",
@@ -326,8 +222,8 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
                 )
                 rows.forEachIndexed { index, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                        Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        Text(row.first, modifier = Modifier.weight(1f))
+                        Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                     if (index < rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -343,7 +239,7 @@ internal fun RefSubnetResults(output: String) {
     val needLines = output.lineSequence().filter { it.trim().startsWith("Need ") }.toList()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Calculated Subnet(s):", color = RefBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Calculated Subnet(s):")
             IconButton(onClick = {
                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, output)
@@ -390,19 +286,19 @@ internal fun RefSubnetResults(output: String) {
                 "Last IP" to lastIp.ifBlank { "—" },
                 "Broadcast" to broadcast.ifBlank { "—" }
             )
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(10.dp)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Net ${index + 1}", color = RefCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Net ${index + 1}")
                         TextButton(onClick = { expanded = !expanded }, modifier = Modifier.align(Alignment.CenterEnd)) {
-                            Text(if (expanded) "⌃" else "⌄", color = RefCyan, fontSize = 20.sp)
+                            Text(if (expanded) "⌃" else "⌄")
                         }
                     }
                     if (expanded) {
                         fields.forEachIndexed { rowIndex, row ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                                Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                Text(row.first, modifier = Modifier.weight(1f))
+                                Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                             }
                             if (rowIndex < fields.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
@@ -419,7 +315,7 @@ internal fun RefFlsmResults(output: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Calculated Subnet(s):", color = RefBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Calculated Subnet(s):")
             IconButton(onClick = {
                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "text/plain"
@@ -463,15 +359,15 @@ internal fun RefFlsmResults(output: String) {
                 "Last IP" to lastIp.ifBlank { "—" },
                 "Broadcast" to broadcast.ifBlank { "—" }
             )
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(10.dp)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Net ${index + 1}", color = RefCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Net ${index + 1}")
                     }
                     fields.forEachIndexed { rowIndex, row ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(row.first, color = RefBlue, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                            Text(row.second, color = RefMuted, fontSize = 17.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(row.first, modifier = Modifier.weight(1f))
+                            Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                         if (rowIndex < fields.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }

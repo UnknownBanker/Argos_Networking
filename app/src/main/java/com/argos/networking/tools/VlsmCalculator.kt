@@ -50,9 +50,9 @@ fun ReferenceVlsmScreen() {
             }
             RefLabel("Major IP Address:", RefBlue)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
-                Text("/", modifier = Modifier.width(12.dp), color = RefText, fontSize = 18.sp)
-                RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.width(cidrWidth), true, labelText = "CIDR")
+                OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
+                Text("/", modifier = Modifier.width(12.dp))
+                OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("1-32") }, clearable = false, removeTrailingIconSpace = true)
             }
             // Same column widths as the IP/CIDR row: Hosts ends where IP Address ends,
             // and the add button is centred below CIDR.
@@ -61,9 +61,9 @@ fun ReferenceVlsmScreen() {
                 Row(Modifier.weight(4f), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         RefLabel("Add Subnet", RefBlue)
-                        Text("Number of hosts required:", color = RefMuted, fontSize = 16.sp)
+                        Text("Number of hosts required:")
                     }
-                    RefInput(hostEntry, { hostEntry = it.filter(Char::isDigit); output = null }, "E.g. 10", Modifier.width(cidrWidth), true, labelText = "Hosts")
+                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Hosts") }, placeholder = { Text("E.g. 10") }, clearable = false, removeTrailingIconSpace = true)
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.width(cidrWidth).height(56.dp), contentAlignment = Alignment.Center) {
@@ -72,17 +72,17 @@ fun ReferenceVlsmScreen() {
                     }
                 }
             }
-            Card(colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(10.dp)) {
+            Card() {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("REQUIRED SUBNETS", color = RefCyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("REQUIRED SUBNETS")
                         IconButton(onClick = { requirements = requirements.sortedByDescending { it.toLongOrNull() ?: 0L }; output = null }) {
-                            AppIcon("filter_list", "Sort required subnets", Modifier.size(22.dp), RefOrange)
+                            AppIcon("filter_list", "Sort required subnets", Modifier.size(22.dp))
                         }
                     }
                     if (requirements.isEmpty()) {
                         Box(Modifier.fillMaxWidth().height(58.dp), contentAlignment = Alignment.Center) {
-                            Text("No subnets!", color = RefMuted, fontSize = 15.sp)
+                            Text("No subnets!")
                         }
                     } else {
                         FlowRow(
@@ -92,23 +92,16 @@ fun ReferenceVlsmScreen() {
                         ) {
                             requirements.forEachIndexed { index, hosts ->
                                 Row(
-                                    Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                                    Modifier.background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
                                         .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(Modifier.size(28.dp).background(RefBlue, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                                        Text("${index + 1}", color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                                        Text("${index + 1}")
                                     }
                                     Spacer(Modifier.width(8.dp))
-                                    Text("H: $hosts", color = RefText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.width(8.dp))
-                                    Box(
-                                        Modifier.size(24.dp).background(RefPink, androidx.compose.foundation.shape.CircleShape)
-                                            .clickable { requirements = requirements.filterIndexed { i, _ -> i != index }; output = null },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        AppIcon("close", "Remove subnet ${index + 1}", Modifier.size(14.dp), MaterialTheme.colorScheme.onPrimary)
-                                    }
+                                    Text("H: $hosts")
+
                                 }
                             }
                         }
@@ -119,8 +112,8 @@ fun ReferenceVlsmScreen() {
             RefButton("CALCULATE", { output = NetLogic.vlsm("$address/$prefix", requirements.joinToString(",")) })
             output?.let { result ->
                 if (result.startsWith("ERROR:")) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), shape = RoundedCornerShape(10.dp)) {
-                        Text(result.removePrefix("ERROR:").trim(), color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 14.sp,
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                        Text(result.removePrefix("ERROR:").trim(), color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.fillMaxWidth().padding(14.dp))
                     }
                 } else {

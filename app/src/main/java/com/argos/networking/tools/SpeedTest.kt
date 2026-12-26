@@ -181,7 +181,7 @@ private fun SpeedMetric(label: String, value: String, unit: String) {
     Column {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text(value, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.width(4.dp))
             Text(unit, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 5.dp))
         }

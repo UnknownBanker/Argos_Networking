@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ fun ConnectivityTab(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selected by remember { mutableStateOf<ConnectivitySection?>(null) }
+    BackHandler(enabled = selected != null) { selected = null }
     var lan by remember { mutableStateOf<LocalNet?>(null) }
     var mobileInfo by remember { mutableStateOf("Mobile network information has not been loaded.") }
     var tethers by remember { mutableStateOf(emptyList<TetherIface>()) }
@@ -197,8 +199,7 @@ fun ConnectivityTab(
                     group.forEach { (section, title, description) ->
                         Card(
                             onClick = { selected = section },
-                            modifier = Modifier.weight(1f).heightIn(min = 112.dp),
-                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            modifier = Modifier.weight(1f).heightIn(min = 112.dp)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                                 AppIcon(when (section) { ConnectivitySection.WIFI -> "wifi"; ConnectivitySection.MOBILE -> "signal_cellular_alt"; ConnectivitySection.BLUETOOTH -> "bluetooth"; ConnectivitySection.TETHERING -> "wifi_tethering" }, title)

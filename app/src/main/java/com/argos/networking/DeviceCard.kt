@@ -90,7 +90,6 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
                     "Manufacturer: $brandText\n" +
                     modelLine +
                     "Open ports: $ports",
-                fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.bodySmall
             )
             if (reviewPorts.isNotEmpty()) {

@@ -121,7 +121,7 @@ fun WifiChannelAnalyzerScreen() {
                 Column(Modifier.padding(10.dp)) {
                     Text(entry.ssid, style = MaterialTheme.typography.titleSmall)
                     Text("Channel ${entry.channel} · ${entry.band} · ${entry.frequency} MHz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                    Text("Signal: ${entry.rssi} dBm · BSSID: ${entry.bssid}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace)
+                    Text("Signal: ${entry.rssi} dBm · BSSID: ${entry.bssid}", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

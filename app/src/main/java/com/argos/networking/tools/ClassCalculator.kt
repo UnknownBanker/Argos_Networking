@@ -31,7 +31,7 @@ fun ReferenceClassScreen() {
     var output by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("IP Address", RefBlue)
-        RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.fillMaxWidth(), labelText = "IP Address")
+        OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
         output?.let { RefResult("IP DATA", it) }
         RefButton("CALCULATE", { output = NetLogic.classInfo(address) })
     }
