@@ -55,10 +55,20 @@ object NetworkScanManager {
 
     private fun key(net: LocalNet): String = "${net.ip}/${net.prefix}/${net.gateway}/${net.ifaceName}/${net.type}"
 
+    private fun clearLastScanSummary() {
+        ui.lastScanDurationMs = null
+        ui.lastScanAtMillis = null
+        ui.lastScanDeviceCount = null
+        ui.lastScanHostsChecked = null
+        ui.progressCurrent = 0
+        ui.progressTotal = 0
+    }
+
     private fun rejectUnsupportedNetwork(net: LocalNet): Boolean {
         if (ScannerLogic.supportsLanDiscovery(net.type)) return false
 
         completedNetworkKey = null
+        clearLastScanSummary()
         restartCoordinator?.cancel()
         restartCoordinator = null
         pendingRestart.clear()
@@ -75,6 +85,7 @@ object NetworkScanManager {
         if (requestedKey != null && requestedKey == activeNetworkKey) return
 
         completedNetworkKey = null
+        clearLastScanSummary()
         activeNetworkKey = null
         pendingRestart.clear()
         restartGeneration++
