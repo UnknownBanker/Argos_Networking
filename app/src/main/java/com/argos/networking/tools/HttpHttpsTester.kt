@@ -106,7 +106,7 @@ fun HttpHttpsTesterScreen() {
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        Button(
+        ArgosButton(
             onClick = {
                 val cleanUrl = address.trim()
                 val parsed = runCatching { URL(cleanUrl) }.getOrNull()
