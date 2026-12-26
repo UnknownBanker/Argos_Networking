@@ -166,43 +166,43 @@ fun WifiTab(
             Spacer(Modifier.height(8.dp))
             Result("LAN device discovery is available only on Wi-Fi or Ethernet. Mobile data is not scanned.")
         }
-        Card(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        Column(Modifier.fillMaxWidth()) {
+            Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Card(
+                    onClick = { if (!st.scanning) st.detailed = false },
+                    modifier = Modifier.weight(1f),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (!st.detailed) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    )
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = !st.detailed, onClick = { st.detailed = false },
-                            enabled = !st.scanning)
-                        Column(Modifier.weight(1f)) {
-                            Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
-                            Text("Common ports • Faster", style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = st.detailed, onClick = { st.detailed = true },
-                            enabled = !st.scanning)
-                        Column(Modifier.weight(1f)) {
-                            Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
-                            Text("More supported ports • Takes longer", style = MaterialTheme.typography.bodySmall)
-                        }
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
+                        Text("Common ports", style = MaterialTheme.typography.bodySmall)
+                        Text("Faster scanning", style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (st.scanning) {
-                    Text("Scan mode is locked while scanning.", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary)
+                Card(
+                    onClick = { if (!st.scanning) st.detailed = true },
+                    modifier = Modifier.weight(1f),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (st.detailed) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
+                        Text("More supported ports", style = MaterialTheme.typography.bodySmall)
+                        Text("Takes longer", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
+            }
+            if (st.scanning) {
+                Text("Scan mode is locked while scanning.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary)
             }
         }
         Spacer(Modifier.height(12.dp))
