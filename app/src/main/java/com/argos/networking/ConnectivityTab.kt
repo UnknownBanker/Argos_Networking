@@ -28,6 +28,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -203,6 +204,14 @@ fun ConnectivityTab(
             } finally {
                 tetherLoaded = true
                 tetherRefreshing = false
+            }
+        }
+    }
+
+    DisposableEffect(selected, context) {
+        onDispose {
+            if (selected == ConnectivitySection.MOBILE) {
+                MobileInfo.unregisterDisplayCallback(context)
             }
         }
     }
