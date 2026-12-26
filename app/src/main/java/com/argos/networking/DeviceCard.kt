@@ -68,6 +68,11 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
                 }
             )
             Text(
+                "Manufacturer: ${d.brand ?: "Unknown"} · MAC: ${d.mac ?: "Unavailable"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
                 "Open ports: ${if (d.openPorts.isEmpty()) "None found" else d.openPorts.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall
             )
