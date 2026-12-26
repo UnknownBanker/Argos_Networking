@@ -81,7 +81,7 @@ fun WifiQrGeneratorScreen() {
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("QR WiFi Generator", style = MaterialTheme.typography.titleLarge)
-        Text("Create a QR code that compatible devices can scan to join your Wi-Fi network.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Create a QR code that compatible devices can scan to join your Wi-Fi network.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
             value = ssid,
             onValueChange = { ssid = it; qrBitmap = null },
