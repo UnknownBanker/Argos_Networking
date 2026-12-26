@@ -270,7 +270,7 @@ fun WifiTab(
                             Text("Devices", style = MaterialTheme.typography.bodySmall)
                             Text(durationLabel, style = MaterialTheme.typography.titleMedium)
                             Text("Duration", style = MaterialTheme.typography.bodySmall)
-                            Text("${st.progressTotal}", style = MaterialTheme.typography.titleMedium)
+                            Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleMedium)
                             Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
                         }
                     }
