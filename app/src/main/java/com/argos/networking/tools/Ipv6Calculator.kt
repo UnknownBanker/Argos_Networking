@@ -27,8 +27,8 @@ fun Ipv6CalculatorScreen() {
     var input by remember { mutableStateOf("") }
     val result = remember(input) { Ipv6Logic.calculate(input) }
     Column(Modifier.fillMaxWidth()) {
-        Text("IPv6 Calculator", style = MaterialTheme.typography.headlineSmall)
-        Text("IPv6 address, prefix, network range and address capacity.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("IPv6 Calculator", style = MaterialTheme.typography.titleLarge)
+        Text("IPv6 address, prefix, network range and address capacity.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = input,
