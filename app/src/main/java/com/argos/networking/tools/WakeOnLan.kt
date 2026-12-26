@@ -54,7 +54,7 @@ fun WakeOnLanScreen() {
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(broadcast, { broadcast = it }, label = { Text("Broadcast address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        Button(enabled = !sending, onClick = {
+        ArgosButton(enabled = !sending, onClick = {
             sending = true
             result = "Sending magic packet..."
             scope.launch {
