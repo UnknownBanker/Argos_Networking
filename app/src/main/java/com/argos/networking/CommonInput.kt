@@ -48,7 +48,12 @@ internal fun OutlinedTextField(
     minLines: Int = 1,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     shape: androidx.compose.ui.graphics.Shape = androidx.compose.material3.MaterialTheme.shapes.medium,
-    colors: androidx.compose.material3.TextFieldColors = OutlinedTextFieldDefaults.colors()
+    colors: androidx.compose.material3.TextFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
+        focusedLabelColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        cursorColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    )
 ) {
     val fieldInteraction = interactionSource ?: remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val focused by fieldInteraction.collectIsFocusedAsState()
