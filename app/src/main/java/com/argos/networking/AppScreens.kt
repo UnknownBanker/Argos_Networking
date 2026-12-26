@@ -552,7 +552,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
     val openPorts = devices.sumOf { it.openPorts.size }
     Text("NETWORK OVERVIEW", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 AppIcon("globe_book", "Overview")
@@ -661,7 +661,7 @@ private fun ToolCategoryScreen(title: String, tools: List<List<String>>, onNavig
 private fun StatCard(label: String, value: String, caption: String, modifier: Modifier, accent: Color) {
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(14.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = accent)
+            Text(label, style = MaterialTheme.typography.labelSmall)
             Text(value, style = MaterialTheme.typography.headlineMedium)
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -670,13 +670,7 @@ private fun StatCard(label: String, value: String, caption: String, modifier: Mo
 
 @Composable
 fun QuickToolCard(title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val cardColor by animateColorAsState(
-        targetValue = if (pressed) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant,
-        label = "quickToolPressed"
-    )
-    Card(onClick = onClick, modifier = modifier.heightIn(min = 124.dp), interactionSource = interactionSource, colors = CardDefaults.cardColors(containerColor = cardColor)) {
+    Card(onClick = onClick, modifier = modifier.heightIn(min = 124.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             AppIcon(appIconForTool(title), title)
             Spacer(Modifier.height(6.dp))
