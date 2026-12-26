@@ -418,8 +418,7 @@ fun NetworkMapScreen(devices: List<Device>) {
     Spacer(Modifier.height(10.dp))
 
     Column(Modifier.fillMaxWidth()) {
-        Card(Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+        Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 NetworkMapNode("Internet", "Upstream network reference", "public",
                     colors.secondaryContainer) { selected = "internet" }
@@ -455,8 +454,7 @@ fun NetworkMapScreen(devices: List<Device>) {
                     val category = entry.first
                     val members = entry.second
                     val isCollapsed = category in collapsed
-                    Card(Modifier.width(220.dp),
-                        colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+                    Card(Modifier.width(220.dp)) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
                             Row(Modifier.fillMaxWidth().clickable {
                                 collapsed = if (isCollapsed) collapsed - category else collapsed + category
