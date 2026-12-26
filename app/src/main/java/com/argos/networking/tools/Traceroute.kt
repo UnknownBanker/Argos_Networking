@@ -29,7 +29,7 @@ fun TracerouteScreen() {
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
-        Text("Traceroute", style = MaterialTheme.typography.headlineSmall)
+        Text("Traceroute", style = MaterialTheme.typography.titleLarge)
         Text("Discover intermediate network hops toward a destination (best effort).", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
