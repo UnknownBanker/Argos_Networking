@@ -75,7 +75,7 @@ fun NetworkQualityMonitorScreen() {
         Text(status, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         Text("RECENT SAMPLES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        if (samples.isEmpty()) Text("No samples yet.", style = MaterialTheme.typography.bodySmall)
+        if (samples.isEmpty()) ToolEmptyState("No samples yet.", "Start monitoring to collect connection-quality data.")
         samples.forEachIndexed { index, sample ->
             Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
