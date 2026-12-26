@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 private val CATS = listOf(
@@ -277,8 +279,11 @@ fun NetworkMapScreen(devices: List<Device>) {
     val thisDeviceIcon = remember(context) { detectHostDeviceIcon(context) }
     var lan by remember(context) { mutableStateOf<LocalNet?>(null) }
     LaunchedEffect(context) {
-        lan = withContext(Dispatchers.IO) {
-            runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+        while (isActive) {
+            lan = withContext(Dispatchers.IO) {
+                runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+            }
+            delay(5000)
         }
     }
 
