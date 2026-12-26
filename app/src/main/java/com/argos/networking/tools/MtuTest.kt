@@ -32,6 +32,7 @@ fun MtuTestScreen() {
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text("MTU Test", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(4.dp))
         Text("Find the largest IPv4 ICMP payload that passes with fragmentation prohibited. Add 28 bytes for IPv4 and ICMP headers to estimate path MTU.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
