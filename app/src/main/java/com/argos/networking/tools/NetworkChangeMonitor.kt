@@ -164,7 +164,7 @@ fun NetworkChangeScreen() {
         Text("Keeps a local baseline of your network and records changes when you refresh this screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { refreshKey++ }, enabled = !loading, modifier = Modifier.weight(1f)) {
+            ArgosButton(onClick = { refreshKey++ }, enabled = !loading, modifier = Modifier.weight(1f)) {
                 Text(if (loading) "Checking…" else "Check Network")
             }
             OutlinedButton(onClick = {
