@@ -65,6 +65,7 @@ fun PingScreen() {
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Testing..." else "Start Ping") }
         Spacer(Modifier.height(12.dp))
-        DiagnosticResultCard("Ping results", result)
+        if (loading) ToolLoadingState("Testing host reachability...")
+        else DiagnosticResultCard("Ping results", result)
     }
 }
