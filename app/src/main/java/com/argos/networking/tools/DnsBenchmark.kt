@@ -67,7 +67,8 @@ fun DnsBenchmarkScreen() {
                 }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (running) "Testing..." else "Run DNS Benchmark") }
-        Text(status, style = MaterialTheme.typography.bodySmall)
+        if (running) ToolLoadingState("Benchmarking DNS resolvers...")
+        else Text(status, style = MaterialTheme.typography.bodySmall)
         results.forEach { item ->
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
