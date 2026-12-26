@@ -102,7 +102,7 @@ fun WifiSignalStrengthScreen() {
             QualityMetric("FREQUENCY", snapshot.frequencyMhz?.let { "$it MHz" } ?: "—", Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
-        Button(onClick = { refreshing = true; refreshSignal(); refreshing = false }, modifier = Modifier.fillMaxWidth(), enabled = !refreshing) {
+        ArgosButton(onClick = { refreshing = true; refreshSignal(); refreshing = false }, modifier = Modifier.fillMaxWidth(), enabled = !refreshing) {
             Text(if (refreshing) "Refreshing..." else "Refresh Signal")
         }
         Text("Signal interpretation is approximate and depends on the device and access point. Android may hide some connection details on certain versions. This screen reads the connected Wi-Fi signal; it does not scan nearby networks.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
