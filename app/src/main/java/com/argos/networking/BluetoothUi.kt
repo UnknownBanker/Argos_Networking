@@ -101,6 +101,10 @@ fun BluetoothTab(
             st.paired = withContext(Dispatchers.IO) {
                 BtScanner.paired(ctx)
             }
+        } else {
+            // Never retain paired-device details after permission is revoked
+            // or the Bluetooth radio becomes unavailable.
+            st.paired = emptyList()
         }
     }
 
