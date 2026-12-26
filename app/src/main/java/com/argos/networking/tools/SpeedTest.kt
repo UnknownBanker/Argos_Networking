@@ -89,7 +89,12 @@ fun SpeedTestScreen() {
     )
     Spacer(Modifier.height(14.dp))
 
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text("Internet Speed", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
