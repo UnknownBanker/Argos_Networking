@@ -15,7 +15,6 @@ import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -392,12 +391,18 @@ fun NetworkMapScreen(devices: List<Device>) {
     Text("Trusted: " + (trustCounts["Trusted"] ?: 0) + "  ·  Untrusted: " +
         (trustCounts["Untrusted"] ?: 0) + "  ·  Unknown: " + (trustCounts["Unknown"] ?: 0),
         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
-            FilterChip(selected = trustFilter == option,
-                onClick = { trustFilter = option; selected = null },
-                label = { Text(option) })
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("All", "Trusted", "Untrusted", "Unknown").chunked(2).forEach { options ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                options.forEach { option ->
+                    FilterChip(
+                        selected = trustFilter == option,
+                        onClick = { trustFilter = option; selected = null },
+                        modifier = Modifier.weight(1f),
+                        label = { Text(option) }
+                    )
+                }
+            }
         }
     }
 
