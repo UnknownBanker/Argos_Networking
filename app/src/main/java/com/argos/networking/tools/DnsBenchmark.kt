@@ -50,7 +50,7 @@ fun DnsBenchmarkScreen() {
         Text("Measure lookup response time for the system resolver, Cloudflare DoH and Google DoH.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Hostname to resolve") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Button(enabled = !running, onClick = {
+        ArgosButton(enabled = !running, onClick = {
             running = true
             status = "Benchmarking DNS resolvers..."
             scope.launch {
