@@ -490,29 +490,68 @@ fun WifiTab(
         Text("NETWORK TOOLS", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TextButton(modifier = Modifier.weight(1f), onClick = {
-                deviceQuery = ""
-                deviceFilter = "All"
-                trustFilter = "All"
-                deviceSort = "IP"
-                showAllDevices = true
-            }) { Text("Device Inventory") }
-            TextButton(modifier = Modifier.weight(1f), onClick = {
-                deviceFilter = "All"
-                trustFilter = "Unknown"
-                showAllDevices = true
-            }) { Text("Security") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(
+                onClick = {
+                    deviceQuery = ""
+                    deviceFilter = "All"
+                    trustFilter = "All"
+                    deviceSort = "IP"
+                    showAllDevices = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AppIcon("devices", "Device Inventory")
+                    Spacer(Modifier.width(8.dp))
+                    Text("Device Inventory", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Card(
+                onClick = {
+                    deviceFilter = "All"
+                    trustFilter = "Unknown"
+                    showAllDevices = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AppIcon("security", "Security")
+                    Spacer(Modifier.width(8.dp))
+                    Text("Security", style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TextButton(modifier = Modifier.weight(1f), onClick = {
-                deviceFilter = "Open ports"
-                trustFilter = "All"
-                showAllDevices = true
-            }) { Text("Port Analysis") }
-            TextButton(modifier = Modifier.weight(1f), onClick = {
-                showHistoryDialog = true
-            }) { Text("History") }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(
+                onClick = {
+                    deviceFilter = "Open ports"
+                    trustFilter = "All"
+                    showAllDevices = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AppIcon("lan", "Port Analysis")
+                    Spacer(Modifier.width(8.dp))
+                    Text("Port Analysis", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Card(
+                onClick = { showHistoryDialog = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AppIcon("history", "History")
+                    Spacer(Modifier.width(8.dp))
+                    Text("History", style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
         if (showHistoryDialog) {
             AlertDialog(
