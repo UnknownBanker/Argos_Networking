@@ -29,8 +29,8 @@ fun DnsLookupScreen() {
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
-        Text("DNS Lookup", style = MaterialTheme.typography.headlineSmall)
-        Text("Resolve hostnames to IPv4 / IPv6 addresses and inspect reverse names.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("DNS Lookup", style = MaterialTheme.typography.titleLarge)
+        Text("Resolve hostnames to IPv4 / IPv6 addresses and inspect reverse names.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Hostname or IP address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
