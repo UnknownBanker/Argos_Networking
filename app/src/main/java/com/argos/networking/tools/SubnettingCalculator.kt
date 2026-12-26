@@ -42,7 +42,7 @@ fun ReferenceSubnetScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
                 Text("/", color = RefText, fontSize = 18.sp)
-                OutlinedTextField(value = prefixInput, onValueChange = { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("24") }, clearable = false)
+                OutlinedTextField(value = prefixInput, onValueChange = { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("24") }, clearable = false, removeTrailingIconSpace = true)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
