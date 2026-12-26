@@ -300,7 +300,7 @@ fun NetworkMapScreen(devices: List<Device>) {
             Spacer(Modifier.height(10.dp))
             SkeletonDeviceList(4)
         } else {
-            Result("No scan results yet.\n\nOpen Network Discovery and run Network Scan first. Then come back here to see the map.")
+            ToolEmptyState("No scan results yet.", "Open Network Discovery and run Network Scan first. Then come back here to see the map.")
         }
         return
     }
