@@ -55,9 +55,9 @@ fun WifiChannelAnalyzerScreen() {
         Text("View nearby access points, bands, channels and signal levels from Android's Wi-Fi scan results.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         if (!permitted) {
-            Button(onClick = { permissionLauncher.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.NEARBY_WIFI_DEVICES) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)) }, modifier = Modifier.fillMaxWidth()) { Text("Grant Wi-Fi Scan Permissions") }
+            ArgosButton(onClick = { permissionLauncher.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.NEARBY_WIFI_DEVICES) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)) }, modifier = Modifier.fillMaxWidth()) { Text("Grant Wi-Fi Scan Permissions") }
         }
-        Button(enabled = !loading && permitted, onClick = {
+        ArgosButton(enabled = !loading && permitted, onClick = {
             loading = true
             status = "Scanning for nearby Wi-Fi networks..."
             scope.launch {
