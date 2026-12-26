@@ -72,12 +72,12 @@ fun ReferenceVlsmScreen() {
                     }
                 }
             }
-            Card(colors = CardDefaults.cardColors(containerColor = RefPanel)) {
+            Card() {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("REQUIRED SUBNETS")
                         IconButton(onClick = { requirements = requirements.sortedByDescending { it.toLongOrNull() ?: 0L }; output = null }) {
-                            AppIcon("filter_list", "Sort required subnets", Modifier.size(22.dp), RefOrange)
+                            AppIcon("filter_list", "Sort required subnets", Modifier.size(22.dp))
                         }
                     }
                     if (requirements.isEmpty()) {
@@ -96,8 +96,8 @@ fun ReferenceVlsmScreen() {
                                         .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(Modifier.size(28.dp).background(RefBlue, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                                        Text("${index + 1}", color = MaterialTheme.colorScheme.onPrimary)
+                                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                                        Text("${index + 1}")
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     Text("H: $hosts")
