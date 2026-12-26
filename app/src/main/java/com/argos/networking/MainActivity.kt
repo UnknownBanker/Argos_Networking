@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val prefs = getSharedPreferences("argos_settings", MODE_PRIVATE)
         setContent {
-            var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode", true)) }
+            var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode", false)) }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkMode
             }
