@@ -52,7 +52,7 @@ fun ReferenceVlsmScreen() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
                 Text("/", modifier = Modifier.width(12.dp))
-                OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("1-32") }, clearable = false, removeTrailingIconSpace = true)
+                OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("1-32") }, clearable = false, removeTrailingIconSpace = true)
             }
             // Same column widths as the IP/CIDR row: Hosts ends where IP Address ends,
             // and the add button is centred below CIDR.
@@ -63,7 +63,7 @@ fun ReferenceVlsmScreen() {
                         RefLabel("Add Subnet", RefBlue)
                         Text("Number of hosts required:")
                     }
-                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("E.g. 10") }, clearable = false, removeTrailingIconSpace = true)
+                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Hosts") }, placeholder = { Text("E.g. 10") }, clearable = false, removeTrailingIconSpace = true)
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.width(cidrWidth).height(56.dp), contentAlignment = Alignment.Center) {
