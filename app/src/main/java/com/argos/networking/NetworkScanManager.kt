@@ -22,6 +22,7 @@ class WifiUi {
     var lastScanDurationMs by mutableStateOf<Long?>(null)
     var lastScanAtMillis by mutableStateOf<Long?>(null)
     var lastScanDeviceCount by mutableStateOf<Int?>(null)
+    var lastScanHostsChecked by mutableStateOf<Int?>(null)
     var scanJob: kotlinx.coroutines.Job? = null
 }
 
@@ -147,6 +148,7 @@ object NetworkScanManager {
                 ui.lastScanDurationMs = duration
                 ui.lastScanAtMillis = System.currentTimeMillis()
                 ui.lastScanDeviceCount = result.size
+                ui.lastScanHostsChecked = ui.progressTotal
                 ui.progressCurrent = ui.progressTotal
                 onDevices(result)
                 ScanHistory.save(ctx.applicationContext, net, result, duration, ui.progressTotal, if (detailed) "Deep Scan" else "Quick Scan")
