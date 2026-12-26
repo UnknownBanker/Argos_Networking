@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.Bolt
@@ -173,6 +174,7 @@ private fun appIconVector(name: String): ImageVector = when (name) {
     "check_circle" -> Icons.Outlined.CheckCircle
     "error" -> Icons.Outlined.Error
     "arrow_back" -> Icons.Outlined.ArrowBack
+    "arrow_forward" -> Icons.Outlined.ArrowForward
     "menu" -> Icons.Outlined.Menu
     "home" -> Icons.Outlined.Home
     "dark_mode" -> Icons.Outlined.DarkMode
