@@ -760,6 +760,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
             rowItems.forEach { item ->
                 QuickToolCard(item[0], item[1], Modifier.weight(1f)) { onNavigate(item[2]) }
             }
+            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
     }
