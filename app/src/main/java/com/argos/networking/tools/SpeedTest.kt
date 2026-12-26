@@ -115,7 +115,7 @@ fun SpeedTestScreen() {
                 Spacer(Modifier.height(10.dp))
                 SkeletonMetricRow(2)
             } else if (result == null) {
-                Text("No speed test results yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ToolEmptyState("No speed test results yet.", "Run a speed test to view download, upload and latency results.")
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     SpeedMetric("DOWNLOAD", String.format(java.util.Locale.US, "%.2f", result!!.downloadMbps), "Mbps")
@@ -137,15 +137,9 @@ fun SpeedTestScreen() {
     }
 
     Spacer(Modifier.height(14.dp))
-    if (running) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        Spacer(Modifier.height(8.dp))
-    }
-    Text(status, style = MaterialTheme.typography.bodyMedium)
-    if (error != null) {
-        Spacer(Modifier.height(6.dp))
-        Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-    }
+    if (running) ToolLoadingState(status)
+    else Text(status, style = MaterialTheme.typography.bodyMedium)
+    error?.let { ToolErrorState("Speed test failed", it) }
     Spacer(Modifier.height(12.dp))
     Button(
         onClick = { startTest() },
