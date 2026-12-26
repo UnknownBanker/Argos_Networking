@@ -109,7 +109,7 @@ fun NetworkHealthScreen() {
         }
         Spacer(Modifier.height(10.dp))
         if (loading && result == null) {
-            Text("CHECKING NETWORK CONNECTION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            ToolLoadingState("Checking network connection...")
             Spacer(Modifier.height(8.dp))
             SkeletonMetricRow(3)
             Spacer(Modifier.height(10.dp))
@@ -117,7 +117,7 @@ fun NetworkHealthScreen() {
         }
         error?.let {
             Card(Modifier.fillMaxWidth()) {
-                Text(it, Modifier.padding(14.dp), color = MaterialTheme.colorScheme.error)
+                ToolErrorState("Network check failed", it)
             }
         }
         result?.let { check ->
