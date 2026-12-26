@@ -48,18 +48,14 @@ internal val RefMuted: Color @Composable get() = MaterialTheme.colorScheme.onSur
  */
 @Composable
 internal fun RefButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
-    Button(
-        onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(40.dp),
-        shape = RoundedCornerShape(22.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = RefPink, disabledContainerColor = RefPink.copy(alpha = .35f))
-    ) {
-        Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(label)
     }
 }
 
 @Composable
 internal fun RefLabel(text: String, color: Color? = null) {
-    Text(text, color = color ?: MaterialTheme.colorScheme.secondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    Text(text)
 }
 
 internal fun refRows(value: String): List<Pair<String, String>> {
