@@ -175,10 +175,11 @@ fun LanMessengerScreen() {
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text("LAN Messenger", style = MaterialTheme.typography.headlineSmall)
+        Text("LAN Messenger", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(
             "Discover Argos devices on the same local network and exchange encrypted group messages.",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
