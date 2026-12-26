@@ -196,13 +196,8 @@ fun HttpHttpsTesterScreen() {
             enabled = !loading,
             modifier = Modifier.fillMaxWidth()
         ) { Text(if (loading) "Sending request..." else "Send Request") }
-        if (loading) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CircularProgressIndicator()
-                Text("Waiting for server response...")
-            }
-        }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (loading) ToolLoadingState("Waiting for server response...")
+        error?.let { ToolErrorState("Request failed", it) }
         result?.let { response ->
             Text("RESPONSE", style = MaterialTheme.typography.labelLarge)
             Text("HTTP ${response.statusCode} ${response.statusMessage}", style = MaterialTheme.typography.titleMedium)
