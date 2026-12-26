@@ -43,6 +43,7 @@ object NetworkScanManager {
     private var activeNetworkKey: String? = null
     private val pendingRestart = LatestScanRequest<ScanRequest>()
     private var restartCoordinator: Job? = null
+    private var restartGeneration = 0L
 
     private data class ScanRequest(
         val context: Context,
@@ -75,6 +76,7 @@ object NetworkScanManager {
         completedNetworkKey = null
         activeNetworkKey = null
         pendingRestart.clear()
+        restartGeneration++
         restartCoordinator?.cancel()
         restartCoordinator = null
         ui.scanJob?.cancel()
@@ -104,6 +106,7 @@ object NetworkScanManager {
 
         if (restartCoordinator?.isActive == true) return
 
+        val generation = ++restartGeneration
         restartCoordinator = scope.launch {
             try {
                 ui.scanJob?.join()
@@ -112,7 +115,7 @@ object NetworkScanManager {
                     start(request.context, request.network, request.detailed, request.onDevices)
                 }
             } finally {
-                restartCoordinator = null
+                if (generation == restartGeneration) restartCoordinator = null
             }
         }
     }
