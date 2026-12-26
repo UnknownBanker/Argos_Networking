@@ -54,6 +54,6 @@ class AppNavigationCatalogTest {
         assertEquals("Route Summarization", routes["summary"])
         assertEquals("IPv6 Calculator", routes["ipv6"])
         assertEquals("Subnet Calculator", routes["subnet"])
-        assertEquals("IP Address Lookup", routes["ip_lookup"])
+        assertFalse("IP Address Lookup must remain a standalone bottom-navigation destination", routes.containsKey("ip_lookup"))
     }
 }
