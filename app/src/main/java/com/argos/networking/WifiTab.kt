@@ -357,7 +357,7 @@ fun WifiTab(
         }
 
         if (devices.isNotEmpty()) {
-            Text("DEVICE INVENTORY · ${devices.size} DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("SCAN RESULTS · ${devices.size} DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = deviceQuery,
