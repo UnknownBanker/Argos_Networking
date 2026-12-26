@@ -208,9 +208,10 @@ fun ConnectivityTab(
         }
     }
 
-    DisposableEffect(selected, context) {
+    val sectionForEffect = selected
+    DisposableEffect(sectionForEffect, context) {
         onDispose {
-            if (selected == ConnectivitySection.MOBILE) {
+            if (sectionForEffect == ConnectivitySection.MOBILE) {
                 MobileInfo.unregisterDisplayCallback(context)
             }
         }
