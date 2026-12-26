@@ -32,6 +32,12 @@ object ScanHistory {
     private const val KEY_RECORDS = "records"
     private const val MAX_RECORDS = 30
 
+    private fun readRecords(context: Context): JSONArray {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_RECORDS, "[]") ?: "[]"
+        return runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+    }
+
     fun save(
         context: Context,
         network: LocalNet,
@@ -41,7 +47,7 @@ object ScanHistory {
         scanMode: String? = null
     ) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val records = JSONArray(prefs.getString(KEY_RECORDS, "[]") ?: "[]")
+        val records = readRecords(context)
         val record = JSONObject().apply {
             put("timestamp", System.currentTimeMillis())
             put("network", "${NetLogic.fmt(network.ip)}/${network.prefix}")
@@ -68,15 +74,14 @@ object ScanHistory {
         val updated = JSONArray().apply {
             put(record)
             for (i in 0 until minOf(records.length(), MAX_RECORDS - 1)) {
-                put(records.getJSONObject(i))
+                records.optJSONObject(i)?.let { put(it) }
             }
         }
         prefs.edit { putString(KEY_RECORDS, updated.toString()) }
     }
 
     fun load(context: Context): List<ScanRecord> {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val records = JSONArray(prefs.getString(KEY_RECORDS, "[]") ?: "[]")
+        val records = readRecords(context)
         return buildList {
             for (i in 0 until records.length()) {
                 val item = records.optJSONObject(i) ?: continue
