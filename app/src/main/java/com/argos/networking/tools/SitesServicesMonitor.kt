@@ -59,7 +59,7 @@ fun SitesServicesMonitorScreen() {
     }
 
     Column(Modifier.fillMaxWidth()) {
-        Text("Sites & Services Monitor", style = MaterialTheme.typography.headlineSmall)
+        Text("Sites & Services Monitor", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(
             "Check website availability and TCP service connectivity from this device.",
