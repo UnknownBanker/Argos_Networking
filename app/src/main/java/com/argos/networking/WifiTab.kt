@@ -136,20 +136,31 @@ fun WifiTab(
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary)
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    RadioButton(selected = !st.detailed, onClick = { st.detailed = false },
-                        enabled = !st.scanning)
-                    Column(Modifier.weight(1f)) {
-                        Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("Common ports • Faster", style = MaterialTheme.typography.bodySmall)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = !st.detailed, onClick = { st.detailed = false },
+                            enabled = !st.scanning)
+                        Column(Modifier.weight(1f)) {
+                            Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
+                            Text("Common ports • Faster", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
-                }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    RadioButton(selected = st.detailed, onClick = { st.detailed = true },
-                        enabled = !st.scanning)
-                    Column(Modifier.weight(1f)) {
-                        Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("More supported ports • Takes longer", style = MaterialTheme.typography.bodySmall)
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = st.detailed, onClick = { st.detailed = true },
+                            enabled = !st.scanning)
+                        Column(Modifier.weight(1f)) {
+                            Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
+                            Text("More supported ports • Takes longer", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 if (st.scanning) {
