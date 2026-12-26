@@ -43,9 +43,9 @@ fun ReferenceBaseScreen() {
         } else when (base) { 2 -> binary = value; 8 -> octal = value; 10 -> decimal = value; 16 -> hex = value }
     }
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TabRow(selectedTabIndex = tab, containerColor = RefBg, contentColor = RefCyan) {
-            Tab(tab == 0, { tab = 0 }, icon = { Text("⇄", color = if (tab == 0) RefCyan else RefMuted) }, text = { Text("Base Converter") })
-            Tab(tab == 1, { tab = 1 }, icon = { Text("⇄", color = if (tab == 1) RefCyan else RefMuted) }, text = { Text("IP to Binary") })
+        TabRow(selectedTabIndex = tab) {
+            Tab(tab == 0, { tab = 0 }, icon = { Text("⇄") }, text = { Text("Base Converter") })
+            Tab(tab == 1, { tab = 1 }, icon = { Text("⇄") }, text = { Text("IP to Binary") })
         }
         if (tab == 0) {
             RefLabel("BASE CONVERTER", RefBlue)
@@ -71,7 +71,7 @@ fun ReferenceBaseScreen() {
             RefLabel("IP Address", RefBlue)
             OutlinedTextField(value = ip, onValueChange = { ip = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = ip.isBlank(), label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.20") })
             if (ip.isBlank()) Text("Required", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 16.dp))
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(14.dp), contentAlignment = Alignment.Center) {
                     Text(ipOutput)
                 }
