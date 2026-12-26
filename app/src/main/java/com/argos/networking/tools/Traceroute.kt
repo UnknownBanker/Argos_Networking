@@ -34,8 +34,8 @@ fun TracerouteScreen() {
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        Button(onClick = {
-            if (loading) return@Button
+        ArgosButton(onClick = {
+            if (loading) return@ArgosButton
             loading = true
             result = "Tracing route..."
             scope.launch {
