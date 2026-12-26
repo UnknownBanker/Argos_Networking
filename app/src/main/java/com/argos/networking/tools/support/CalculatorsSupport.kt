@@ -124,7 +124,10 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         )
     } else rawRows
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             val context = androidx.compose.ui.platform.LocalContext.current
