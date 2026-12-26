@@ -2,9 +2,6 @@
 name: Argos Code-Corrections
 
 on:
-  push:
-    branches:
-      - Code-Corrections
   workflow_dispatch:
 
 concurrency:
