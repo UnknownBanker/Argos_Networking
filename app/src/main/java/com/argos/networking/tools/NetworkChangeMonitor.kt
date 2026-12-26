@@ -176,6 +176,15 @@ fun NetworkChangeScreen() {
         Text(message, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         Text("CURRENT NETWORK", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        if (snapshot != null) {
+            ResultActions(
+                text = buildString {
+                    appendLine("Current Network: ${snapshot!!.title}")
+                    snapshot!!.details.forEach { (label, value) -> appendLine("$label: $value") }
+                },
+                subject = "Current Network Details"
+            )
+        }
         if (snapshot == null) {
             Card(
                 modifier = Modifier.fillMaxWidth()
@@ -199,6 +208,19 @@ fun NetworkChangeScreen() {
         }
         Spacer(Modifier.height(14.dp))
         Text("NETWORK CHANGE HISTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        if (events.isNotEmpty()) {
+            ResultActions(
+                text = buildString {
+                    events.forEach { event ->
+                        appendLine(event.title)
+                        appendLine(SimpleDateFormat("MMM d, yyyy · hh:mm a", java.util.Locale.US).format(Date(event.timestamp)))
+                        event.changes.forEach { change -> appendLine("- $change") }
+                        appendLine()
+                    }
+                },
+                subject = "Network Change History"
+            )
+        }
         if (events.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth()
