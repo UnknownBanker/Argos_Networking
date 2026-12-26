@@ -144,7 +144,10 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         }
     }
     Scaffold(bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp
+            ) {
                 val destinations = listOf(
                     Triple("Dashboard", "home", "home"),
                     Triple("IP", "public", "devices_home"),
