@@ -30,6 +30,7 @@ fun WifiTab(
     var trustFilter by remember { mutableStateOf("All") }
     var deviceSort by remember { mutableStateOf("IP") }
     var inventoryRefresh by remember { mutableIntStateOf(0) }
+    var showMoreNetworkInfo by remember { mutableStateOf(false) }
 
     Text(
         "Wi-Fi / Wired network",
@@ -121,7 +122,16 @@ fun WifiTab(
         Text("NETWORK INFORMATION", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
-        ConnectivityInfoTiles(networkTiles)
+        val primaryNetworkTiles = networkTiles.filter { it.first in setOf(
+            "Connection", "IP Address / CIDR", "Gateway", "Subnet Mask", "Network Size", "DNS Servers"
+        ) }
+        val additionalNetworkTiles = networkTiles.filterNot { it in primaryNetworkTiles }
+        ConnectivityInfoTiles(primaryNetworkTiles)
+        TextButton(onClick = { showMoreNetworkInfo = !showMoreNetworkInfo }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (showMoreNetworkInfo) "Less network information" else "More network information")
+            AppIcon(if (showMoreNetworkInfo) "expand_less" else "expand_more", "Toggle network information")
+        }
+        if (showMoreNetworkInfo) ConnectivityInfoTiles(additionalNetworkTiles)
 
         }
 
@@ -243,58 +253,8 @@ fun WifiTab(
         Spacer(Modifier.height(8.dp))
 
         if (devices.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text("DEVICE INVENTORY", style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary)
+            Text("DEVICE INVENTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
-            val trustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Trusted" }
-            val untrustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Untrusted" }
-            val unknownCount = devices.size - trustedCount - untrustedCount
-            val devicesWithPorts = devices.count { it.openPorts.isNotEmpty() }
-            val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
-            val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.Top
-            ) {
-                if (lastScanAtMillis != null && lastScanDurationMs != null) {
-                    Card(modifier = Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(6.dp))
-                            Text("Devices: ${st.lastScanDeviceCount ?: 0}",
-                                style = MaterialTheme.typography.titleSmall)
-                            Text("Duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
-                            Text("Completed: ${scanTime ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
-                            if (st.progressTotal > 0) {
-                                Text("Hosts checked: ${st.progressTotal}", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    }
-                }
-                Card(modifier = Modifier.weight(1f)) {
-                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                        Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(6.dp))
-                        Text("Trusted: $trustedCount  ·  Untrusted: $untrustedCount  ·  Unknown: $unknownCount",
-                            style = MaterialTheme.typography.bodyMedium)
-                        Text("Open ports: $devicesWithPorts of ${devices.size}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.tertiary)
-                        Text("Review indicators only — not confirmed vulnerabilities.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = deviceQuery,
                 onValueChange = { deviceQuery = it },
@@ -378,17 +338,44 @@ fun WifiTab(
             }
         }
 
-        if (devices.isEmpty() && lastScanAtMillis != null && lastScanDurationMs != null) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary)
-                    Text("Devices found: ${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleSmall)
-                    Text("Scan duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
-                    Text("Completed: ${scanTime ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
-                    if (st.progressTotal > 0) Text("Hosts checked: ${st.progressTotal}", style = MaterialTheme.typography.bodySmall)
+        val trustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Trusted" }
+        val untrustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Untrusted" }
+        val unknownCount = devices.size - trustedCount - untrustedCount
+        val devicesWithPorts = devices.count { it.openPorts.isNotEmpty() }
+        val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
+        val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
+        if ((lastScanAtMillis != null && lastScanDurationMs != null) || devices.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.Top) {
+                if (lastScanAtMillis != null && lastScanDurationMs != null) {
+                    Card(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(6.dp))
+                            Text("${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleLarge)
+                            Text("Devices", style = MaterialTheme.typography.bodySmall)
+                            Text(durationLabel, style = MaterialTheme.typography.titleMedium)
+                            Text("Duration", style = MaterialTheme.typography.bodySmall)
+                            Text("${st.progressTotal}", style = MaterialTheme.typography.titleMedium)
+                            Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                if (devices.isNotEmpty()) {
+                    Card(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Trusted: $trustedCount · Untrusted: $untrustedCount · Unknown: $unknownCount", style = MaterialTheme.typography.bodySmall)
+                            Spacer(Modifier.height(4.dp))
+                            Text("Open ports: $devicesWithPorts devices", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                            Text("Review indicators only — not confirmed vulnerabilities.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
+            Spacer(Modifier.height(8.dp))
         }
 
         if (devices.isNotEmpty()) {
