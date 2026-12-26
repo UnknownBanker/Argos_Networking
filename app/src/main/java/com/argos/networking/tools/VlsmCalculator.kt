@@ -92,7 +92,7 @@ fun ReferenceVlsmScreen() {
                         ) {
                             requirements.forEachIndexed { index, hosts ->
                                 Row(
-                                    Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                                    Modifier.background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
                                         .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
