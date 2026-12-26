@@ -38,7 +38,11 @@ fun WifiTab(
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Text("Network Scan", style = MaterialTheme.typography.titleMedium)
+        Column {
+            Text("ARGOS", style = MaterialTheme.typography.titleLarge)
+            Text("NETWORK SECURITY", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (lan != null) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer,
                 shape = MaterialTheme.shapes.small) {
@@ -155,14 +159,32 @@ fun WifiTab(
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("NETWORK STATUS", style = MaterialTheme.typography.labelMedium,
+                Text("YOUR NETWORK", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(8.dp))
+                Text(lan.ssid?.takeIf { it.isNotBlank() } ?: lan.type,
+                    style = MaterialTheme.typography.titleLarge)
+                Text("${NetLogic.fmt(lan.ip)}/${lan.prefix}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
         val primaryNetworkTiles = networkTiles.filter { it.first in setOf(
             "Connection", "IP Address / CIDR", "Gateway", "Subnet Mask", "Network Size", "DNS Servers"
         ) }
         val additionalNetworkTiles = networkTiles.filterNot { it in primaryNetworkTiles }
-        ConnectivityInfoTiles(primaryNetworkTiles)
+        Column(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Gateway", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lan.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("IP Addresses", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("$totalAddresses addresses", style = MaterialTheme.typography.bodySmall)
+            }
+        }
         TextButton(onClick = { showMoreNetworkInfo = !showMoreNetworkInfo }, modifier = Modifier.fillMaxWidth()) {
             Text(if (showMoreNetworkInfo) "Less network information" else "More Network Details")
             AppIcon(if (showMoreNetworkInfo) "expand_less" else "expand_more", "Toggle network information")
@@ -179,7 +201,7 @@ fun WifiTab(
             Result("LAN device discovery is available only on Wi-Fi or Ethernet. Mobile data is not scanned.")
         }
         Column(Modifier.fillMaxWidth()) {
-            Text("SCAN CONFIGURATION", style = MaterialTheme.typography.labelMedium,
+            Text("NETWORK DISCOVERY", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -348,6 +370,33 @@ fun WifiTab(
                     }
                 }
             }
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("SECURITY REVIEW", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
+                        Text(if (unknownCount > 0 || devicesNeedingReview > 0) "ATTENTION" else "CLEAR",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (unknownCount > 0 || devicesNeedingReview > 0)
+                                MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            Text("$unknownCount", style = MaterialTheme.typography.titleLarge)
+                            Text("Unknown devices", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Column {
+                            Text("$devicesWithPorts", style = MaterialTheme.typography.titleLarge)
+                            Text("Open port devices", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Text("Review indicators only — not confirmed vulnerabilities.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             if (devices.isNotEmpty()) {
                 Text("Review indicators only — not confirmed vulnerabilities.",
                     style = MaterialTheme.typography.labelSmall,
@@ -357,7 +406,9 @@ fun WifiTab(
         }
 
         if (devices.isNotEmpty()) {
-            Text("SCAN RESULTS · ${devices.size} DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("CONNECTED DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("${devices.size} devices discovered", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = deviceQuery,
