@@ -67,7 +67,7 @@ fun SitesServicesMonitorScreen() {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(14.dp))
-        Button(onClick = { runCheck() }, enabled = !checking, modifier = Modifier.fillMaxWidth()) {
+        ArgosButton(onClick = { runCheck() }, enabled = !checking, modifier = Modifier.fillMaxWidth()) {
             Text(if (checking) "Checking services..." else "Check All")
         }
         Spacer(Modifier.height(16.dp))
