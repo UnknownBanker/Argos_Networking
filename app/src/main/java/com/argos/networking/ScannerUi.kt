@@ -226,7 +226,11 @@ fun ScannerScreen(
                     val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
                         updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
                     lan = updated
-                    if (changed) onDevices(emptyList())
+                    if (changed) {
+                        onDevices(emptyList())
+                        NetworkScanManager.onNetworkChanged(updated)
+                        updated?.let { NetworkScanManager.ensureDeepScan(ctx, it, onDevices) }
+                    }
                     if (wifi.status.startsWith("Could not refresh network information.")) {
                         wifi.status = ""
                     }
