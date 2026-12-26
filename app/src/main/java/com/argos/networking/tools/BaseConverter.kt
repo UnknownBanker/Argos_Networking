@@ -35,12 +35,28 @@ fun ReferenceBaseScreen() {
     var ip by remember { mutableStateOf("") }
     var ipOutput by remember { mutableStateOf("IP to Binary Conversion Result") }
     fun convert(value: String, base: Int) {
-        if (value.isBlank()) { binary = ""; octal = ""; decimal = ""; hex = ""; return }
-        val rows = refRows(NetLogic.convert(value, base)).toMap()
-        if (rows.isNotEmpty()) {
-            binary = rows["Binary (2)"].orEmpty(); octal = rows["Octal (8)"].orEmpty()
-            decimal = rows["Decimal (10)"].orEmpty(); hex = rows["Hex (16)"].orEmpty()
-        } else when (base) { 2 -> binary = value; 8 -> octal = value; 10 -> decimal = value; 16 -> hex = value }
+        binary = ""
+        octal = ""
+        decimal = ""
+        hex = ""
+        if (value.isBlank()) return
+
+        val conversion = NetLogic.convert(value, base)
+        if (conversion.startsWith("Invalid")) {
+            when (base) {
+                2 -> binary = value
+                8 -> octal = value
+                10 -> decimal = value
+                16 -> hex = value
+            }
+            return
+        }
+
+        val rows = refRows(conversion).toMap()
+        binary = rows["Binary (2)"].orEmpty()
+        octal = rows["Octal (8)"].orEmpty()
+        decimal = rows["Decimal (10)"].orEmpty()
+        hex = rows["Hex (16)"].orEmpty()
     }
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TabRow(selectedTabIndex = tab) {
