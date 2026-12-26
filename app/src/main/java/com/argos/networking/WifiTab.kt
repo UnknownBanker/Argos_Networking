@@ -275,9 +275,13 @@ fun WifiTab(
         val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
         val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
         if ((lastScanAtMillis != null && lastScanDurationMs != null) || devices.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.Top
+            ) {
                 if (lastScanAtMillis != null && lastScanDurationMs != null) {
-                    Card(Modifier.fillMaxWidth()) {
+                    Card(Modifier.weight(1f)) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
                             Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(6.dp))
@@ -296,7 +300,7 @@ fun WifiTab(
                     }
                 }
                 if (devices.isNotEmpty()) {
-                    Card(Modifier.fillMaxWidth()) {
+                    Card(Modifier.weight(1f)) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
                             Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(6.dp))
@@ -338,20 +342,16 @@ fun WifiTab(
             Spacer(Modifier.height(6.dp))
             Text("TRUST STATUS", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("All", "Trusted", "Untrusted", "Unknown").chunked(2).forEach { options ->
-                    Row(Modifier.fillMaxWidth(),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                        options.forEach { option ->
-                            FilterChip(
-                                selected = trustFilter == option,
-                                onClick = { trustFilter = option },
-                                modifier = Modifier.weight(1f),
-                                label = { Text(option, maxLines = 1) }
-                            )
-                        }
-                        if (options.size == 1) Spacer(Modifier.weight(1f))
-                    }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+            ) {
+                listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
+                    FilterChip(
+                        selected = trustFilter == option,
+                        onClick = { trustFilter = option },
+                        label = { Text(option, maxLines = 1) }
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))
