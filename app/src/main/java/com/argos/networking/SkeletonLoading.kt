@@ -35,7 +35,7 @@ fun SkeletonBlock(modifier: Modifier = Modifier, height: androidx.compose.ui.uni
     Box(
         modifier
             .height(height)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.12f))
     )
 }
