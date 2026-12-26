@@ -70,6 +70,7 @@ fun SitesServicesMonitorScreen() {
         ArgosButton(onClick = { runCheck() }, enabled = !checking, modifier = Modifier.fillMaxWidth()) {
             Text(if (checking) "Checking services..." else "Check All")
         }
+        if (checking) ToolLoadingState("Checking monitored websites and TCP services...")
         Spacer(Modifier.height(16.dp))
         Text("Monitored targets", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
