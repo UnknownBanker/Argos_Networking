@@ -123,8 +123,10 @@ fun WifiSecurityCheckerScreen() {
     var refreshKey by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<WifiSecurityAssessment?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(refreshKey) {
+        loading = true
         error = null
         result = try {
             inspectConnectedWifi(context)
@@ -135,6 +137,7 @@ fun WifiSecurityCheckerScreen() {
             error = e.message ?: "Unable to inspect the current Wi-Fi connection."
             null
         }
+        loading = false
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -152,11 +155,15 @@ fun WifiSecurityCheckerScreen() {
             }
             OutlinedButton(onClick = { refreshKey++ }) { Text("Refresh") }
         }
+        if (loading) {
+            Spacer(Modifier.height(10.dp))
+            ToolLoadingState("Checking connected Wi-Fi security...")
+        }
         error?.let {
             Spacer(Modifier.height(10.dp))
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            ToolErrorState("Wi-Fi security check failed", it)
         }
-        result?.let { assessment ->
+        result?.takeIf { !loading }?.let { assessment ->
             Spacer(Modifier.height(12.dp))
             Card(
                 Modifier.fillMaxWidth(),
