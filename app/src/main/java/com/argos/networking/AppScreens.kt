@@ -210,24 +210,19 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         ) { navigate(it) }
                     } else if (screen == "more_home") {
                         Text("More", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(12.dp))
-                        listOf(
-                            "Settings" to "settings",
-                            "Privacy Policy" to "privacy_policy",
-                            "Feedback" to "feedback",
-                            "About Argos" to "about",
-                            "App Version" to "app_version"
-                        ).forEach { (entry, destination) ->
-                            Card(
-                                onClick = { navigate(destination) },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                            ) {
-                                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    Text(entry, style = MaterialTheme.typography.titleMedium)
-                                    Spacer(Modifier.size(18.dp))
-                                }
-                            }
-                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text("App preferences, support and information.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(16.dp))
+                        Text("PREFERENCES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(8.dp))
+                        MoreMenuCard("Settings", "Appearance and app preferences", "settings", "settings") { navigate("settings") }
+                        Spacer(Modifier.height(16.dp))
+                        Text("SUPPORT & INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(8.dp))
+                        MoreMenuCard("Privacy Policy", "Data, permissions and network activity", "privacy_tip", "privacy_policy") { navigate("privacy_policy") }
+                        MoreMenuCard("Feedback", "Share suggestions or report a problem", "feedback", "feedback") { navigate("feedback") }
+                        MoreMenuCard("About Argos", "Learn about the app and its features", "info", "about") { navigate("about") }
+                        MoreMenuCard("App Version", "View installed version information", "app_version", "app_version") { navigate("app_version") }
                     } else if (screen == "settings") {
                         SettingsScreen(darkMode, onDarkModeChange)
                     } else if (screen == "privacy_policy") {
@@ -361,19 +356,59 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 fun SettingsScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(4.dp))
+        Text("Customize how Argos looks on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(18.dp))
+        Text("APPEARANCE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
             Row(
                 Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
+                AppIcon(if (darkMode) "dark_mode" else "light_mode", "Appearance")
                 Column(Modifier.weight(1f)) {
                     Text(if (darkMode) "Dark Mode" else "Light Mode", style = MaterialTheme.typography.titleMedium)
                     Text("Choose the app appearance.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "Your appearance preference is applied across the app.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun MoreMenuCard(title: String, subtitle: String, icon: String, contentDescription: String, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 3.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            AppIcon(icon, contentDescription)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            AppIcon("arrow_forward", "Open $title")
         }
     }
 }
