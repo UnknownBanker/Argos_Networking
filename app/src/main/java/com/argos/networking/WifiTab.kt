@@ -162,7 +162,7 @@ fun WifiTab(
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("YOUR NETWORK", style = MaterialTheme.typography.labelMedium,
+                Text("CONNECTED NETWORK", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 Text(lan.ssid?.takeIf { it.isNotBlank() } ?: lan.type,
