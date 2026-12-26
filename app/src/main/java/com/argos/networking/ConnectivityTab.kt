@@ -128,9 +128,19 @@ fun ConnectivityTab(
         mobileRefreshing = true
         scope.launch {
             try {
-                mobileInfo = withContext(Dispatchers.IO) {
-                    runCatching { MobileInfo.describe(context) }.getOrDefault("Mobile network information unavailable.")
+                val infoResult = withContext(Dispatchers.IO) {
+                    try {
+                        Result.success(MobileInfo.describe(context))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure<String>(e)
+                    }
                 }
+                infoResult.onSuccess { mobileInfo = it }
+                    .onFailure {
+                        snackbarHostState.showSnackbar("Could not refresh mobile network information. Previous details were kept.")
+                    }
                 phoneGranted = MobileInfo.hasPhonePerm(context)
             } finally {
                 mobileLoaded = true
@@ -174,9 +184,19 @@ fun ConnectivityTab(
         tetherRefreshing = true
         scope.launch {
             try {
-                tethers = withContext(Dispatchers.IO) {
-                    runCatching { Tethering.detect(context) }.getOrDefault(emptyList())
+                val tetherResult = withContext(Dispatchers.IO) {
+                    try {
+                        Result.success(Tethering.detect(context))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure<List<TetherIface>>(e)
+                    }
                 }
+                tetherResult.onSuccess { tethers = it }
+                    .onFailure {
+                        snackbarHostState.showSnackbar("Could not refresh tethering information. Previous details were kept.")
+                    }
             } finally {
                 tetherLoaded = true
                 tetherRefreshing = false
