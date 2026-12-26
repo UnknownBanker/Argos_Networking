@@ -84,6 +84,21 @@ fun NetworkQualityMonitorScreen() {
                 }
             }
         }
+        if (samples.isNotEmpty()) {
+            ResultActions(
+                text = buildString {
+                    appendLine("Network Quality Monitor")
+                    appendLine("Average: ${average?.let { "$it ms" } ?: "Unavailable"}")
+                    appendLine("Best: ${best?.let { "$it ms" } ?: "Unavailable"}")
+                    appendLine("Worst: ${worst?.let { "$it ms" } ?: "Unavailable"}")
+                    appendLine("Success rate: $availability%")
+                    samples.forEachIndexed { index, sample ->
+                        appendLine("#${index + 1}: ${sample.latencyMs?.let { "$it ms" } ?: "No response"} · ${SimpleDateFormat("hh:mm:ss a", java.util.Locale.US).format(Date(sample.checkedAt))}")
+                    }
+                },
+                subject = "Network Quality Report"
+            )
+        }
         Text("This is an HTTPS response-time indicator, not a guaranteed end-to-end Wi-Fi quality score or ICMP ping. Monitoring stops when you leave this screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
