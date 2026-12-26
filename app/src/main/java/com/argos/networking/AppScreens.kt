@@ -689,12 +689,31 @@ private fun StatCard(label: String, value: String, caption: String, modifier: Mo
 
 @Composable
 fun QuickToolCard(title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier.heightIn(min = 124.dp)) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 132.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 3.dp)
+    ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            AppIcon(appIconForTool(title), title)
-            Spacer(Modifier.height(6.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                AppIcon(appIconForTool(title), title)
+                AppIcon("arrow_forward", "Open $title")
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 2
+            )
         }
     }
 }
