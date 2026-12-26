@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 
@@ -32,6 +33,8 @@ fun WifiTab(
     var inventoryRefresh by remember { mutableIntStateOf(0) }
     var showMoreNetworkInfo by remember { mutableStateOf(false) }
     var showScanHelp by remember { mutableStateOf(false) }
+    var showHistoryDialog by remember { mutableStateOf(false) }
+    var showAllDevices by remember { mutableStateOf(false) }
 
     Row(
         Modifier.fillMaxWidth(),
@@ -470,10 +473,60 @@ fun WifiTab(
                     )
                 }
             } else {
-                visibleDevices.forEach { device -> DeviceCard(device) { inventoryRefresh++ } }
+                (if (showAllDevices) visibleDevices else visibleDevices.take(3)).forEach { device ->
+                    DeviceCard(device) { inventoryRefresh++ }
+                }
+                if (visibleDevices.size > 3) {
+                    TextButton(onClick = { showAllDevices = !showAllDevices },
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text(if (showAllDevices) "Show Less" else "View All")
+                    }
+                }
             }
         }
 
+        Text("NETWORK TOOLS", style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TextButton(modifier = Modifier.weight(1f), onClick = {
+                deviceQuery = ""
+                deviceFilter = "All"
+                trustFilter = "All"
+                deviceSort = "IP"
+                showAllDevices = true
+            }) { Text("Device Inventory") }
+            TextButton(modifier = Modifier.weight(1f), onClick = {
+                deviceFilter = "All"
+                trustFilter = "Unknown"
+                showAllDevices = true
+            }) { Text("Security") }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TextButton(modifier = Modifier.weight(1f), onClick = {
+                deviceFilter = "Open ports"
+                trustFilter = "All"
+                showAllDevices = true
+            }) { Text("Port Analysis") }
+            TextButton(modifier = Modifier.weight(1f), onClick = {
+                showHistoryDialog = true
+            }) { Text("History") }
+        }
+        if (showHistoryDialog) {
+            AlertDialog(
+                onDismissRequest = { showHistoryDialog = false },
+                title = { Text("Scan History") },
+                text = {
+                    Text(if (lastScanAtMillis != null) {
+                        "Last scan: ${scanTime ?: "Available"}\\nDevices discovered: ${st.lastScanDeviceCount ?: devices.size}\\nDuration: $durationLabel\\nHosts checked: ${st.lastScanHostsChecked ?: 0}"
+                    } else "No completed scan is available yet.")
+                },
+                confirmButton = {
+                    TextButton(onClick = { showHistoryDialog = false }) { Text("Close") }
+                }
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         if (devices.isNotEmpty()) {
             val report = buildString {
                 appendLine("Argos Network Scan Report")
