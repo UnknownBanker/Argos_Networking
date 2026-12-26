@@ -674,44 +674,114 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
     val openPorts = devices.sumOf { it.openPorts.size }
     Text("NETWORK OVERVIEW", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                AppIcon("globe_book", "Overview")
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                AppIcon("globe_book", "Network overview")
                 Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("Argos", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-                    Text("Network discovery and diagnostics", style = MaterialTheme.typography.bodyMedium)
+                Column(Modifier.weight(1f)) {
+                    Text("Argos Networking", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "Network discovery and diagnostics",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isNetworkConnected) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Text(
+                        if (isNetworkConnected) "ONLINE" else "OFFLINE",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isNetworkConnected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onErrorContainer
+                    )
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 AppIcon(statusIcon, "Network status: $activeTransport")
                 Spacer(Modifier.width(8.dp))
-                Text(if (isNetworkConnected) "$activeTransport connected" else "No active network",
-                    color = if (isNetworkConnected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
+                Text(
+                    if (isNetworkConnected) "$activeTransport connected" else "No active network",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isNetworkConnected) MaterialTheme.colorScheme.secondary
+                    else MaterialTheme.colorScheme.error
+                )
             }
             if (activeLocalNet != null) {
-                Text("${NetLogic.fmt(activeLocalNet.ip)}/${activeLocalNet.prefix}", style = MaterialTheme.typography.titleMedium)
-                Text("Gateway  ${activeLocalNet.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
-                Text("Public IP  $publicIp", style = MaterialTheme.typography.bodySmall)
-                if (activeLocalNet.type.equals("Wi-Fi", ignoreCase = true)) {
-                    val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
-                    @Suppress("DEPRECATION")
-                    val info = runCatching { wifi?.connectionInfo }.getOrNull()
-                    val rssi = info?.rssi?.takeIf { it in -100..0 }
-                    val level = rssi?.let { android.net.wifi.WifiManager.calculateSignalLevel(it, 5) }
-                    Spacer(Modifier.height(10.dp))
-                    HorizontalDivider()
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        AppIcon("wifi", "Wi-Fi connection")
-                        Spacer(Modifier.width(8.dp))
-                        Text("WI-FI CONNECTION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text(
+                            "LOCAL NETWORK",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "${NetLogic.fmt(activeLocalNet.ip)}/${activeLocalNet.prefix}",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        NetworkOverviewInfoRow(
+                            "Gateway",
+                            activeLocalNet.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable"
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        NetworkOverviewInfoRow("Public IP", publicIp)
+                        if (activeLocalNet.type.equals("Wi-Fi", ignoreCase = true)) {
+                            val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+                            @Suppress("DEPRECATION")
+                            val info = runCatching { wifi?.connectionInfo }.getOrNull()
+                            val rssi = info?.rssi?.takeIf { it in -100..0 }
+                            val level = rssi?.let { android.net.wifi.WifiManager.calculateSignalLevel(it, 5) }
+                            Spacer(Modifier.height(12.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(Modifier.height(10.dp))
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                AppIcon("wifi", "Wi-Fi connection")
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "WI-FI CONNECTION",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            NetworkOverviewInfoRow(
+                                "Signal",
+                                rssi?.let { "$it dBm · ${level}/4" } ?: "Unavailable"
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            NetworkOverviewInfoRow(
+                                "Link speed",
+                                info?.linkSpeed?.takeIf { it > 0 }?.let { "$it Mbps" } ?: "Unavailable"
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            NetworkOverviewInfoRow(
+                                "Frequency",
+                                info?.frequency?.takeIf { it > 0 }?.let { "$it MHz" } ?: "Unavailable"
+                            )
+                        }
                     }
-                    Text("Signal  ${rssi?.let { "$it dBm · ${level}/4" } ?: "Unavailable"}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Link speed  ${info?.linkSpeed?.takeIf { it > 0 }?.let { "$it Mbps" } ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
-                    Text("Frequency  ${info?.frequency?.takeIf { it > 0 }?.let { "$it MHz" } ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -777,6 +847,19 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
             "Android API" to Build.VERSION.SDK_INT.toString()
         )
     )
+}
+
+@Composable
+private fun NetworkOverviewInfoRow(label: String, value: String) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
