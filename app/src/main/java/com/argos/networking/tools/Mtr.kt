@@ -30,6 +30,7 @@ fun MtrScreen() {
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text("MTR", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(4.dp))
         Text("Repeated route probes. Routers may rate-limit or block ICMP; missing replies do not always indicate forwarded traffic loss.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Destination hostname or IP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
