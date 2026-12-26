@@ -38,7 +38,11 @@ fun WifiTab(
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Text("Wi-Fi / Wired network", style = MaterialTheme.typography.titleMedium)
+        Text("Network Scan", style = MaterialTheme.typography.titleMedium)
+        if (lan != null) {
+            Text("Online", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
         if (showScannerControls) {
             IconButton(onClick = { showScanHelp = true }) {
                 AppIcon("info", "Network scan information")
@@ -145,19 +149,23 @@ fun WifiTab(
                 add("Signal Strength" to (lan.rssi?.let { "$it dBm" } ?: "Unavailable"))
             }
         }
-        Text("NETWORK INFORMATION", style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(8.dp))
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                Text("NETWORK STATUS", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(8.dp))
         val primaryNetworkTiles = networkTiles.filter { it.first in setOf(
             "Connection", "IP Address / CIDR", "Gateway", "Subnet Mask", "Network Size", "DNS Servers"
         ) }
         val additionalNetworkTiles = networkTiles.filterNot { it in primaryNetworkTiles }
         ConnectivityInfoTiles(primaryNetworkTiles)
         TextButton(onClick = { showMoreNetworkInfo = !showMoreNetworkInfo }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (showMoreNetworkInfo) "Less network information" else "More network information")
+            Text(if (showMoreNetworkInfo) "Less network information" else "More Network Details")
             AppIcon(if (showMoreNetworkInfo) "expand_less" else "expand_more", "Toggle network information")
         }
-        if (showMoreNetworkInfo) ConnectivityInfoTiles(additionalNetworkTiles)
+                if (showMoreNetworkInfo) ConnectivityInfoTiles(additionalNetworkTiles)
+            }
+        }
 
         }
 
@@ -167,7 +175,7 @@ fun WifiTab(
             Result("LAN device discovery is available only on Wi-Fi or Ethernet. Mobile data is not scanned.")
         }
         Column(Modifier.fillMaxWidth()) {
-            Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
+            Text("SCAN CONFIGURATION", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -181,8 +189,7 @@ fun WifiTab(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("Common ports", style = MaterialTheme.typography.bodySmall)
-                        Text("Faster scanning", style = MaterialTheme.typography.bodySmall)
+                        Text("Fast discovery", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Card(
@@ -195,8 +202,7 @@ fun WifiTab(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("More supported ports", style = MaterialTheme.typography.bodySmall)
-                        Text("Takes longer", style = MaterialTheme.typography.bodySmall)
+                        Text("Detailed discovery", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -216,7 +222,7 @@ fun WifiTab(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                if (st.scanning) "Scanning..." else "Scan Network"
+                if (st.scanning) "Scanning..." else "START NETWORK SCAN"
             )
         }
 
@@ -297,7 +303,7 @@ fun WifiTab(
                             }
                             Column(Modifier.weight(1f)) {
                                 Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleLarge)
-                                Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
+                                Text("Hosts", style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         scanTime?.let {
@@ -349,13 +355,20 @@ fun WifiTab(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("OPEN PORTS", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("$devicesWithPorts devices · ${devices.sumOf { it.openPorts.size }} ports",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.tertiary)
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Column {
+                            Text("OPEN PORTS", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("$devicesWithPorts devices · ${devices.sumOf { it.openPorts.size }} ports",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Text("${devices.sumOf { it.openPorts.size }} Found",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error)
+                    }
                 }
                 Text("Review indicators only — not confirmed vulnerabilities.",
                     style = MaterialTheme.typography.labelSmall,
@@ -365,14 +378,14 @@ fun WifiTab(
         }
 
         if (devices.isNotEmpty()) {
-            Text("DEVICE INVENTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("DEVICE INVENTORY · ${devices.size} DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = deviceQuery,
                 onValueChange = { deviceQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Search name, IP, MAC or brand") }
+                label = { Text("Search IP / Device Name") }
             )
             Spacer(Modifier.height(8.dp))
             Row(
@@ -484,7 +497,7 @@ fun WifiTab(
                     val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText("Argos scan report", report))
                     Toast.makeText(ctx, "Scan report copied", Toast.LENGTH_SHORT).show()
-                }) { AppIcon("content_copy", "Copy results") }
+                }) { Text("Copy Report") }
                 IconButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
@@ -492,7 +505,7 @@ fun WifiTab(
                         putExtra(Intent.EXTRA_TEXT, report)
                     }
                     ctx.startActivity(Intent.createChooser(intent, "Share scan report"))
-                }) { AppIcon("share", "Share results") }
+                }) { Text("Share Report") }
             }
         }
         }
