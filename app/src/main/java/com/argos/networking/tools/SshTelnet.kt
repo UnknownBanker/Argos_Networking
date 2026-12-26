@@ -46,9 +46,10 @@ fun SshTelnetScreen() {
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text("SSH / Telnet", style = MaterialTheme.typography.headlineSmall)
+        Text("SSH / Telnet", style = MaterialTheme.typography.titleLarge)
         Text(
             "Open an interactive remote terminal on systems you own or are authorized to access. SSH verifies the server against the supplied known_hosts entry.",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
