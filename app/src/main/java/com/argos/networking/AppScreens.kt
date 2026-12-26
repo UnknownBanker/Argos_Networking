@@ -174,6 +174,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
         }, topBar = {
+            if (screen != "network_scan") {
             TopAppBar(
                 navigationIcon = {
                     if (screen in setOf("settings", "privacy_policy", "feedback", "about", "app_version")) {
@@ -189,6 +190,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         AppIcon("search", "Search")
                     }
                 })
+            }
         }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).then(if (screen == "connectivity") Modifier else Modifier.pullRefresh(pullRefreshState))) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
