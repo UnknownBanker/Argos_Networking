@@ -73,7 +73,7 @@ internal fun InfoCard(title: String, content: @Composable ColumnScope.() -> Unit
 internal fun DetailLine(label: String, value: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

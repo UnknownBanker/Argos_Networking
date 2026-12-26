@@ -34,24 +34,24 @@ fun ReferenceFlsmScreen() {
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RefLabel("Major IP Address:", RefBlue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
-            Text("/", color = RefText, fontSize = 18.sp)
-            RefInput(prefix, { prefix = it.filter(Char::isDigit).take(2); output = null }, "1-32", Modifier.weight(1f), true, labelText = "CIDR")
+            OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
+            Text("/")
+            OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("1-32") }, clearable = false, removeTrailingIconSpace = true)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 RefLabel("Subnets", RefBlue)
                 Spacer(Modifier.weight(1f))
-                RefInput(count, { count = it.filter(Char::isDigit); output = null }, "E.g. 5", Modifier.weight(1f), true, labelText = "Subnets")
+                OutlinedTextField(value = count, onValueChange = { count = it.filter(Char::isDigit); output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Subnets") }, placeholder = { Text("E.g. 5") })
             }
-            Text("Number of subnets required:", color = RefMuted, fontSize = 14.sp)
+            Text("Number of subnets required:")
         }
         Spacer(Modifier.height(4.dp))
         RefButton("CALCULATE", { output = NetLogic.flsm("$address/$prefix", false, count) })
         output?.let { result ->
             if (!Regex("(?m)^#\\d+\\s").containsMatchIn(result)) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), shape = RoundedCornerShape(10.dp)) {
-                    Text(result, color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(14.dp))
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Text(result, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.fillMaxWidth().padding(14.dp))
                 }
             } else {
                 RefFlsmResults(result)

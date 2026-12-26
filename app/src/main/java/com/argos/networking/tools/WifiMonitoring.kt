@@ -88,9 +88,7 @@ fun WifiMonitoringScreen() {
         }
         Spacer(Modifier.height(8.dp))
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(

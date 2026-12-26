@@ -34,12 +34,12 @@ fun ReferenceSummaryScreen() {
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("Add IP Address", RefBlue)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RefInput(entry, { entry = it; output = null }, "E.g. 192.168.10.10", Modifier.weight(1f), labelText = "IP Address")
+            OutlinedTextField(value = entry, onValueChange = { entry = it; output = null }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.10") })
             IconButton(onClick = {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
                 if (pasted.isNotBlank()) { entry = pasted.trim(); output = null }
-            }) { AppIcon("content_paste", "Paste IP address") }
+            }) { AppIcon("content_paste") }
             IconButton(onClick = {
                 if (NetLogic.parseIp(entry.trim()) != null && entry.trim() !in networks) {
                     networks = networks + entry.trim()
@@ -48,18 +48,18 @@ fun ReferenceSummaryScreen() {
                 }
             }) { AppIcon("add", "Add IP Address") }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(10.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = RefPanel)) {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("IP ADDRESSES LIST", color = RefCyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("IP ADDRESSES LIST")
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Swipe to Remove", color = RefMuted, fontSize = 12.sp)
-                        Text("‹", color = RefPink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("Swipe to Remove")
+                        Text("‹")
                     }
                 }
                 if (networks.isEmpty()) {
                     Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
-                        Text("No IP Addresses!", color = RefMuted, fontSize = 15.sp)
+                        Text("No IP Addresses!")
                     }
                 } else {
                     networks.forEachIndexed { index, network ->
@@ -81,9 +81,9 @@ fun ReferenceSummaryScreen() {
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("IP ${index + 1}", color = RefBlue, fontSize = 13.sp)
-                                Text(network, color = RefText, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
-                                Text(NetLogic.parseIp(network)?.let { NetLogic.bin(it) }.orEmpty(), color = RefMuted, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                                Text("IP ${index + 1}")
+                                Text(network)
+                                Text(NetLogic.parseIp(network)?.let { NetLogic.bin(it) }.orEmpty())
                             }
                             IconButton(onClick = {
                                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
