@@ -52,7 +52,7 @@ object NetworkScanManager {
         val onDevices: (List<Device>) -> Unit
     )
 
-    private fun key(net: LocalNet): String = "${net.ip}/${net.prefix}/${net.gateway}/${net.ifaceName}"
+    private fun key(net: LocalNet): String = "${net.ip}/${net.prefix}/${net.gateway}/${net.ifaceName}/${net.type}"
 
     private fun rejectUnsupportedNetwork(net: LocalNet): Boolean {
         if (ScannerLogic.supportsLanDiscovery(net.type)) return false
