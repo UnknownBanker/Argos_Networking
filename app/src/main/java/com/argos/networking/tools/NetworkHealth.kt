@@ -178,6 +178,21 @@ fun NetworkHealthScreen() {
                     "Interface" to (network?.ifaceName?.ifBlank { "Unavailable" } ?: "Unavailable")
                 )
             )
+            ResultActions(
+                text = buildString {
+                    appendLine("Network Health: $summary")
+                    appendLine("Checks passed: $checksPassed of 3")
+                    appendLine("Internet: ${if (check.internetValidated) "Validated" else "Not validated"}")
+                    appendLine("Gateway: ${check.gatewayResponded?.toString() ?: "Unavailable"}")
+                    appendLine("DNS: ${if (check.dnsResolved) "Resolved" else "Failed or timed out"}")
+                    appendLine("Connection: ${network?.type ?: "Unavailable"}")
+                    appendLine("Local IP / CIDR: ${network?.let { "${NetLogic.fmt(it.ip)}/${it.prefix}" } ?: "Unavailable"}")
+                    appendLine("Gateway IP: ${network?.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable"}")
+                    appendLine("DNS servers: ${network?.dns?.joinToString().orEmpty().ifBlank { "Unavailable" }}")
+                    append("Interface: ${network?.ifaceName?.ifBlank { "Unavailable" } ?: "Unavailable"}")
+                },
+                subject = "Network Health Report"
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 "Last checked: ${SimpleDateFormat("MMM d, yyyy · hh:mm:ss a", java.util.Locale.US).format(Date(check.checkedAt))}",
