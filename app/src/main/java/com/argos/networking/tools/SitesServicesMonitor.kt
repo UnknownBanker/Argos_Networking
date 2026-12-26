@@ -63,6 +63,7 @@ fun SitesServicesMonitorScreen() {
         Spacer(Modifier.height(6.dp))
         Text(
             "Check website availability and TCP service connectivity from this device.",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(14.dp))
