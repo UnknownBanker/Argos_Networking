@@ -205,7 +205,7 @@ fun IpAddressLookupScreen() {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { runLookup(address) }, enabled = !loading) { Text("Lookup IP") }
+            ArgosButton(onClick = { runLookup(address) }, enabled = !loading) { Text("Lookup IP") }
             TextButton(onClick = {
                 address = ""
                 runLookup("", useCurrent = true)
