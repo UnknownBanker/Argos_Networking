@@ -69,7 +69,12 @@ fun DnsBenchmarkScreen() {
         }, modifier = Modifier.fillMaxWidth()) { Text(if (running) "Testing..." else "Run DNS Benchmark") }
         Text(status, style = MaterialTheme.typography.bodySmall)
         results.forEach { item ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
                 Column(Modifier.padding(12.dp)) {
                     Text(item.resolver, style = MaterialTheme.typography.titleSmall)
                     Text(item.averageMs?.let { "Average: $it ms" } ?: "No successful response", color = if (item.averageMs == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)
