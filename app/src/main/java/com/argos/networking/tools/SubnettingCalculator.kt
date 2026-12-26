@@ -49,15 +49,15 @@ fun ReferenceSubnetScreen() {
             Text("Subnet Mask: ")
             Text(values["Subnet Mask"] ?: "—")
         }
-        Card(colors = CardDefaults.cardColors(containerColor = RefPanel)) {
+        Card() {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.width(4.dp).height(68.dp).background(RefPink))
+                Box(Modifier.width(4.dp).height(68.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Network Bits: $p")
                     Spacer(Modifier.height(12.dp))
                     Text("Networks: ${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(1L shl p)}")
                 }
-                Box(Modifier.width(4.dp).height(68.dp).background(RefOrange))
+                Box(Modifier.width(4.dp).height(68.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Host Bits: ${32-p}")
                     Spacer(Modifier.height(12.dp))
@@ -67,8 +67,7 @@ fun ReferenceSubnetScreen() {
         }
         Column {
             Text("Prefix Length:")
-            Slider(value = prefix, onValueChange = { prefix = it; output = null }, valueRange = 0f..32f, steps = 31,
-                colors = SliderDefaults.colors(thumbColor = RefPink, activeTrackColor = RefPink, inactiveTrackColor = RefOrange))
+            Slider(value = prefix, onValueChange = { prefix = it; output = null }, valueRange = 0f..32f, steps = 31)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("0", "8", "16", "24", "32").forEach { Text(it) }
             }
