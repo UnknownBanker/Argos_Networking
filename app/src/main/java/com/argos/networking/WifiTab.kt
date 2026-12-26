@@ -392,11 +392,20 @@ fun WifiTab(
             }
         }
         Spacer(Modifier.height(12.dp))
-        if (devices.isNotEmpty()) {
-            Text("CONNECTED DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text("${devices.size} devices discovered", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
+        Text("CONNECTED DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text("${devices.size} devices discovered", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        if (devices.isEmpty()) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Text(
+                    "No devices discovered yet. Start a network scan to find connected devices.",
+                    modifier = Modifier.padding(14.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
             if (showAllDevices) {
                 OutlinedTextField(
                     value = deviceQuery,
