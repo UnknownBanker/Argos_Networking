@@ -221,6 +221,13 @@ Private Range: $privateRange
         return bits
     }
 
+    fun vlsmAllocatedAddressCount(requirements: List<String>): Long =
+        requirements.sumOf { token ->
+            val hosts = token.toLongOrNull()?.takeIf { it > 0 } ?: return@sumOf 0L
+            val bits = hostBitsFor(hosts)
+            if (bits <= 32) 1L shl bits else 0L
+        }
+
     private fun subnetBlock(index: Int, network: Long, cidr: Int): String {
         val size = 1L shl (32 - cidr)
         val broadcast = network + size - 1
