@@ -68,6 +68,16 @@ object NetworkScanManager {
         return true
     }
 
+    fun onNetworkUnavailable() {
+        completedNetworkKey = null
+        activeNetworkKey = null
+        pendingRestart.clear()
+        restartCoordinator?.cancel()
+        restartCoordinator = null
+        ui.scanJob?.cancel()
+        ui.status = "No active IPv4 network is available."
+    }
+
     fun ensureDeepScan(ctx: Context, net: LocalNet, onDevices: (List<Device>) -> Unit) {
         if (rejectUnsupportedNetwork(net)) return
         val requestedKey = key(net)
