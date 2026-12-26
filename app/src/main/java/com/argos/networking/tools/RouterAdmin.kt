@@ -68,7 +68,7 @@ fun RouterAdminScreen() {
             placeholder = { Text("https://192.168.1.1") },
             singleLine = true
         )
-        Button(
+        ArgosButton(
             onClick = {
                 val target = address.trim().let {
                     if (it.startsWith("http://", true) || it.startsWith("https://", true)) it
