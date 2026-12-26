@@ -31,8 +31,7 @@ internal object AppNavigationCatalog {
             "ipv6" to "IPv6 Calculator", "subnet" to "Subnet Calculator",
             "class" to "IP Class Detector", "base" to "Base Converter",
             "flsm" to "FLSM Calculator", "vlsm" to "VLSM Calculator",
-            "summary" to "Route Summarization", "ip_list" to "IP Address List",
-            "ip_lookup" to "IP Address Lookup"
+            "summary" to "Route Summarization", "ip_list" to "IP Address List"
         )
     )
 }
