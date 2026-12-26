@@ -4,12 +4,14 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
@@ -45,7 +47,7 @@ internal fun OutlinedTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
-    shape: androidx.compose.ui.graphics.Shape = androidx.compose.material3.MaterialTheme.shapes.small,
+    shape: androidx.compose.ui.graphics.Shape = androidx.compose.material3.MaterialTheme.shapes.medium,
     colors: androidx.compose.material3.TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
     val fieldInteraction = interactionSource ?: remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -56,7 +58,7 @@ internal fun OutlinedTextField(
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 56.dp),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
