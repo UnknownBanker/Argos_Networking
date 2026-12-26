@@ -55,7 +55,7 @@ internal fun RefButton(label: String, onClick: () -> Unit, enabled: Boolean = tr
 
 @Composable
 internal fun RefLabel(text: String, color: Color? = null) {
-    Text(text)
+    Text(text, style = MaterialTheme.typography.labelLarge, color = color ?: RefText)
 }
 
 internal fun refRows(value: String): List<Pair<String, String>> {
