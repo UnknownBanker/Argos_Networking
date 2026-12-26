@@ -262,6 +262,7 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
         OutlinedButton(onClick = { scope.launch { checkDevices() } }, enabled = !checking && watched.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
             Text(if (checking) "Checking devices…" else "Check Now")
         }
+        if (checking) ToolLoadingState("Checking watched devices...")
         if (lastCycle > 0L) Text("Last check: " + java.text.SimpleDateFormat("hh:mm:ss a", java.util.Locale.US).format(java.util.Date(lastCycle)), style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(12.dp))
         Text("Add devices from latest scan", style = MaterialTheme.typography.titleMedium)
@@ -286,7 +287,7 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
         Spacer(Modifier.height(12.dp))
         Text("Watchlist", style = MaterialTheme.typography.titleMedium)
         if (watched.isEmpty()) {
-            Text("No devices selected yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ToolEmptyState("No devices selected yet.", "Add devices from the latest network scan to start monitoring.")
         }
         watched.forEach { item ->
             Card(
