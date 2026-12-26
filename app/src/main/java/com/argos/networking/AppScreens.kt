@@ -1059,7 +1059,9 @@ fun ScanHistoryScreen() {
     fun csvCell(value: String): String {
         // Excel may ignore leading whitespace/control characters before formulas.
         val firstMeaningful = value.dropWhile { it.isWhitespace() || it.isISOControl() }.firstOrNull()
-        val safe = if (firstMeaningful in listOf('=', '+', '-', '@')) "'$value" else value
+        val isFormula = firstMeaningful == '=' || firstMeaningful == '+' ||
+            firstMeaningful == '-' || firstMeaningful == '@'
+        val safe = if (isFormula) "'$value" else value
         return "\"" + safe.replace("\"", "\"\"") + "\""
     }
 
