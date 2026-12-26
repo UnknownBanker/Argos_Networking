@@ -178,8 +178,8 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
     val ip = NetLogic.parseIp(address) ?: return
     val mask = NetLogic.maskOf(prefix)
     val network = ip and mask
-    val networkSpace = ((1L shl (32 - prefix)) - 4L).coerceAtLeast(0L)
-    val requiredSpace = requirements.sumOf { it.toLongOrNull() ?: 0L }
+    val networkSpace = 1L shl (32 - prefix)
+    val requiredSpace = NetLogic.vlsmAllocatedAddressCount(requirements)
     val percent = if (networkSpace > 0) ((requiredSpace.toDouble() / networkSpace) * 100).roundToInt().coerceIn(0, 100) else 0
     val trackColor = MaterialTheme.colorScheme.surface
     val progressBrush = Brush.sweepGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary))
