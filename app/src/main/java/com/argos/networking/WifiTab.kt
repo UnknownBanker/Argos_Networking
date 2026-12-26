@@ -370,6 +370,24 @@ fun WifiTab(
                     }
                 }
             }
+            if (devices.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().height(7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    if (trustedCount > 0) Surface(
+                        Modifier.weight(trustedCount.toFloat()).fillMaxHeight(),
+                        color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.small
+                    ) {}
+                    if (untrustedCount > 0) Surface(
+                        Modifier.weight(untrustedCount.toFloat()).fillMaxHeight(),
+                        color = MaterialTheme.colorScheme.error, shape = MaterialTheme.shapes.small
+                    ) {}
+                    if (unknownCount > 0) Surface(
+                        Modifier.weight(unknownCount.toFloat()).fillMaxHeight(),
+                        color = MaterialTheme.colorScheme.tertiary, shape = MaterialTheme.shapes.small
+                    ) {}
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -396,11 +414,6 @@ fun WifiTab(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }
-            if (devices.isNotEmpty()) {
-                Text("Review indicators only — not confirmed vulnerabilities.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
         }
