@@ -123,7 +123,7 @@ fun WifiChannelAnalyzerScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                Column(Modifier.padding(10.dp)) {
+                Column(Modifier.padding(12.dp)) {
                     Text(entry.ssid, style = MaterialTheme.typography.titleSmall)
                     Text("Channel ${entry.channel} · ${entry.band} · ${entry.frequency} MHz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                     Text("Signal: ${entry.rssi} dBm · BSSID: ${entry.bssid}", style = MaterialTheme.typography.labelSmall)
