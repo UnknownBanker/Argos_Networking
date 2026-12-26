@@ -1,11 +1,6 @@
 package com.argos.networking
 
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Intent
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -162,7 +156,6 @@ fun IpAddressLookupScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     fun runLookup(value: String, useCurrent: Boolean = false) {
         val input = value.trim()
@@ -237,21 +230,7 @@ fun IpAddressLookupScreen() {
                 appendLine("ASN: ${item.asn}")
                 append("Hostname: ${item.hostname}")
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IconButton(onClick = {
-                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    clipboard.setPrimaryClip(ClipData.newPlainText("IP information", shareText))
-                    Toast.makeText(context, "IP information copied", Toast.LENGTH_SHORT).show()
-                }) { AppIcon("content_copy", "Copy Details") }
-                IconButton(onClick = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "IP Address Details")
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share IP details"))
-                }) { AppIcon("share", "Share Details") }
-            }
+            ResultActions(text = shareText, subject = "IP Address Details")
             val fields = listOf(
                 "Country" to item.country,
                 "Region / State" to item.region,
