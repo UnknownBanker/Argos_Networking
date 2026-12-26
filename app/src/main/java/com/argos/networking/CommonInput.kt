@@ -35,6 +35,7 @@ internal fun OutlinedTextField(
     enabled: Boolean = true,
     readOnly: Boolean = false,
     clearable: Boolean = true,
+    removeTrailingIconSpace: Boolean = false,
     textStyle: TextStyle = TextStyle(
         color = RefText,
         fontSize = 16.sp,
@@ -92,7 +93,8 @@ internal fun OutlinedTextField(
         label = label,
         placeholder = placeholder,
         leadingIcon = leadingIcon,
-        trailingIcon = {
+        trailingIcon = if (removeTrailingIconSpace) null else {
+            {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingIcon?.invoke()
                 if (clearable && focused && enabled && !readOnly) {
@@ -105,6 +107,7 @@ internal fun OutlinedTextField(
                     }
                 }
             }
+        }
         },
         prefix = prefix,
         suffix = suffix,
