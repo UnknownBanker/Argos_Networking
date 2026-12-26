@@ -1103,7 +1103,7 @@ fun ScanHistoryScreen() {
     Text("Saved locally on this device. Latest 30 scans are kept.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(8.dp))
     if (records.isEmpty()) {
-        Result("No saved scans yet. Open Network Discovery and run Network Scan.")
+        ToolEmptyState("No saved scans yet.", "Open Network Discovery and run Network Scan.")
     } else {
         if (previous == null) {
             Text("Run another scan to compare network changes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
