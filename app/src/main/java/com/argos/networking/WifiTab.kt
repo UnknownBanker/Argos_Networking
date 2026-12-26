@@ -42,7 +42,7 @@ fun WifiTab(
         if (lan != null) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer,
                 shape = MaterialTheme.shapes.small) {
-                Text("Online", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                Text("Connected", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
@@ -193,7 +193,7 @@ fun WifiTab(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text("Quick Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("Fast discovery", style = MaterialTheme.typography.bodySmall)
+                        Text("Common ports · Faster scanning", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Card(
@@ -206,7 +206,7 @@ fun WifiTab(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text("Deep Scan", style = MaterialTheme.typography.titleSmall)
-                        Text("Detailed discovery", style = MaterialTheme.typography.bodySmall)
+                        Text("More supported ports · Takes longer", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -285,95 +285,70 @@ fun WifiTab(
         val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
         val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
         if ((lastScanAtMillis != null && lastScanDurationMs != null) || devices.isNotEmpty()) {
-            if (lastScanAtMillis != null && lastScanDurationMs != null) {
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary)
-                            Text("Completed", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleLarge)
-                                Text("Devices", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(durationLabel, style = MaterialTheme.typography.titleLarge)
-                                Text("Duration", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleLarge)
-                                Text("Hosts", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        scanTime?.let {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.Top
+            ) {
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                        Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(8.dp))
+                        if (lastScanAtMillis != null && lastScanDurationMs != null) {
+                            Text("${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleLarge)
+                            Text("Devices", style = MaterialTheme.typography.bodySmall)
                             Spacer(Modifier.height(6.dp))
-                            Text("Last scan: $it", style = MaterialTheme.typography.bodySmall,
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Duration", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(durationLabel, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Hosts checked", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            scanTime?.let {
+                                Spacer(Modifier.height(6.dp))
+                                Text(it, style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        } else {
+                            Text("—", style = MaterialTheme.typography.titleLarge)
+                            Text("No completed scan yet", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                }
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                        Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Trusted", style = MaterialTheme.typography.bodySmall)
+                            Text("$trustedCount", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Untrusted", style = MaterialTheme.typography.bodySmall)
+                            Text("$untrustedCount", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Unknown", style = MaterialTheme.typography.bodySmall)
+                            Text("$unknownCount", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Divider(Modifier.padding(vertical = 5.dp))
+                        Text("Open ports", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("$devicesWithPorts devices · ${devices.sumOf { it.openPorts.size }} ports",
+                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             if (devices.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("TOTAL DEVICES", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${devices.size}", style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("TRUSTED", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$trustedCount", style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("UNTRUSTED", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$untrustedCount", style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("UNKNOWN", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$unknownCount", style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Column {
-                            Text("OPEN PORTS", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$devicesWithPorts devices · ${devices.sumOf { it.openPorts.size }} ports",
-                                style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Text("${devices.sumOf { it.openPorts.size }} Found",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error)
-                    }
-                }
                 Text("Review indicators only — not confirmed vulnerabilities.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -389,7 +364,7 @@ fun WifiTab(
                 onValueChange = { deviceQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Search IP / Device Name") }
+                label = { Text("Search name, IP, MAC or brand") }
             )
             Spacer(Modifier.height(8.dp))
             Row(
