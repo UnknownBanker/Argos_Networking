@@ -206,54 +206,58 @@ private fun shareNetworkMapPdf(context: Context, devices: List<Device>, lan: Loc
         val folder = File(context.cacheDir, "shared_reports").apply { mkdirs() }
         val file = File(folder, "argos-network-map.pdf")
         val document = PdfDocument()
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK }
-        var pageNumber = 0
-        var page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, ++pageNumber).create())
-        var y = 48f
-        fun nextPage() {
-            document.finishPage(page)
-            page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, ++pageNumber).create())
-            y = 48f
-        }
-        fun line(value: String, heading: Boolean = false) {
-            if (y > 790f) nextPage()
-            paint.textSize = if (heading) 16f else 10.5f
-            paint.isFakeBoldText = heading
-            page.canvas.drawText(value.take(100), 40f, y, paint)
-            y += if (heading) 27f else 18f
-        }
-        line("Argos — Network Map", true)
-        line("Generated: " + java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault()).format(java.util.Date()))
-        line("")
-        line("NETWORK INFORMATION", true)
-        if (lan != null) {
-            val mask = NetLogic.maskOf(lan.prefix)
-            val network = lan.ip and mask
-            val broadcast = network or (mask.inv() and 0xFFFFFFFFL)
-            line("Connection: ${lan.type}")
-            line("Device IP / CIDR: ${NetLogic.fmt(lan.ip)}/${lan.prefix}")
-            line("Network: ${NetLogic.fmt(network)}")
-            line("Gateway: ${lan.gateway?.let { NetLogic.fmt(it) } ?: "Not detected"}")
-            line("Broadcast: ${NetLogic.fmt(broadcast)}")
-        } else line("Current network details unavailable.")
-        line("")
-        line("DEVICES", true)
-        line("Total detected: ${devices.size}")
-        devices.sortedBy { it.ip }.forEach { device ->
-            val name = if (device.isSelf) "This device" else (device.hostname ?: device.brand ?: device.type)
-            val role = when {
-                device.isSelf -> "This device"
-                device.isGateway -> "Gateway"
-                else -> device.type
+        try {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK }
+            var pageNumber = 0
+            var page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, ++pageNumber).create())
+            var y = 48f
+            fun nextPage() {
+                document.finishPage(page)
+                page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, ++pageNumber).create())
+                y = 48f
             }
-            line("$name — ${NetLogic.fmt(device.ip)} — $role")
-            line("  Brand: ${device.brand ?: "Unknown"} · Model: ${device.model ?: "Unknown"}")
-            line("  Wi-Fi Channel (current network): ${device.wifiChannel ?: "Unavailable"} · Frequency Band: ${device.frequencyBand ?: "Unavailable"}")
-            line("  Open ports: ${device.openPorts.joinToString(", ").ifBlank { "None detected" }}")
+            fun line(value: String, heading: Boolean = false) {
+                if (y > 790f) nextPage()
+                paint.textSize = if (heading) 16f else 10.5f
+                paint.isFakeBoldText = heading
+                page.canvas.drawText(value.take(100), 40f, y, paint)
+                y += if (heading) 27f else 18f
+            }
+            line("Argos — Network Map", true)
+            line("Generated: " + java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault()).format(java.util.Date()))
+            line("")
+            line("NETWORK INFORMATION", true)
+            if (lan != null) {
+                val mask = NetLogic.maskOf(lan.prefix)
+                val network = lan.ip and mask
+                val broadcast = network or (mask.inv() and 0xFFFFFFFFL)
+                line("Connection: ${lan.type}")
+                line("Device IP / CIDR: ${NetLogic.fmt(lan.ip)}/${lan.prefix}")
+                line("Network: ${NetLogic.fmt(network)}")
+                line("Gateway: ${lan.gateway?.let { NetLogic.fmt(it) } ?: "Not detected"}")
+                line("Broadcast: ${NetLogic.fmt(broadcast)}")
+            } else line("Current network details unavailable.")
+            line("")
+            line("DEVICES", true)
+            line("Total detected: ${devices.size}")
+            devices.sortedBy { it.ip }.forEach { device ->
+                val name = if (device.isSelf) "This device" else (device.hostname ?: device.brand ?: device.type)
+                val role = when {
+                    device.isSelf -> "This device"
+                    device.isGateway -> "Gateway"
+                    else -> device.type
+                }
+                line("$name — ${NetLogic.fmt(device.ip)} — $role")
+                line("  Brand: ${device.brand ?: "Unknown"} · Model: ${device.model ?: "Unknown"}")
+                line("  Wi-Fi Channel (current network): ${device.wifiChannel ?: "Unavailable"} · Frequency Band: ${device.frequencyBand ?: "Unavailable"}")
+                line("  Open ports: ${device.openPorts.joinToString(", ").ifBlank { "None detected" }}")
+            }
+            document.finishPage(page)
+            FileOutputStream(file).use { document.writeTo(it) }
+    
+        } finally {
+            document.close()
         }
-        document.finishPage(page)
-        FileOutputStream(file).use { document.writeTo(it) }
-        document.close()
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
