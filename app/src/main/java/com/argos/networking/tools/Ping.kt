@@ -29,8 +29,8 @@ fun PingScreen() {
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
-        Text("Ping / Reachability", style = MaterialTheme.typography.headlineSmall)
-        Text("Tests ICMP reachability where Android permits it, with a TCP fallback.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Ping / Reachability", style = MaterialTheme.typography.titleLarge)
+        Text("Tests ICMP reachability where Android permits it, with a TCP fallback.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Hostname or IP address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
