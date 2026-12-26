@@ -379,6 +379,12 @@ object BtScanner {
                 }
             }
 
+            if (!discoveryStarted && !leScannerStarted) {
+                throw IllegalStateException(
+                    "Bluetooth discovery could not be started. Check permissions and Bluetooth state, then retry."
+                )
+            }
+
             delay(SCAN_DURATION)
 
         } catch (e: CancellationException) {
