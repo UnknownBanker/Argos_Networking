@@ -63,7 +63,7 @@ fun ReferenceVlsmScreen() {
                         RefLabel("Add Subnet", RefBlue)
                         Text("Number of hosts required:", color = RefMuted, fontSize = 16.sp)
                     }
-                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("E.g. 10") }, clearable = false)
+                    OutlinedTextField(value = hostEntry, onValueChange = { hostEntry = it.filter(Char::isDigit); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = null, placeholder = { Text("E.g. 10") }, clearable = false, removeTrailingIconSpace = true)
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.width(cidrWidth).height(56.dp), contentAlignment = Alignment.Center) {
