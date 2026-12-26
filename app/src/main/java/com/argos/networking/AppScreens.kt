@@ -611,6 +611,22 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         }
     }
     Spacer(Modifier.height(16.dp))
+    Text("QUICK ACTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(8.dp))
+    listOf(
+        listOf("Network Scan", "Discover connected devices", "network_scan"),
+        listOf("Network Map", "View network topology", "map"),
+        listOf("Scan History", "Review previous scans", "history")
+    ).chunked(2).forEach { rowItems ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            rowItems.forEach { item ->
+                QuickToolCard(item[0], item[1], Modifier.weight(1f)) { onNavigate(item[2]) }
+            }
+            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+    Spacer(Modifier.height(8.dp))
     Text("TOOL CATEGORIES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     val categories = listOf(
