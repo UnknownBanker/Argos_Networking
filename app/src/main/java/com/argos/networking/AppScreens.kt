@@ -417,23 +417,32 @@ private fun MoreMenuCard(title: String, subtitle: String, icon: String, contentD
 fun PrivacyPolicyScreen() {
     Column(Modifier.fillMaxWidth()) {
         Text("Privacy Policy", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(10.dp))
-        Text("Local Data", style = MaterialTheme.typography.titleMedium)
-        Text("Scan history, device labels, monitoring records, theme preferences and recent speed-test results are stored in this app's private storage. Argos does not provide cloud synchronization for these records. Clearing app data or uninstalling the app can remove them.", style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Network Activity", style = MaterialTheme.typography.titleMedium)
-        Text("Network requests are made when you use related tools. The Home screen also checks the public IP address through ipify and can discover devices on connected Wi-Fi or Ethernet. Depending on the tool, requests may contact Cloudflare, Google DNS or the host you enter. These services and your network provider may receive normal connection metadata.", style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Sharing", style = MaterialTheme.typography.titleMedium)
-        Text("Reports and results are shared only when you choose a share or export action. Shared reports can contain IP addresses, hostnames, MAC addresses and other network details. Review them before sharing.", style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Permissions", style = MaterialTheme.typography.titleMedium)
-        Text("Android permissions are used for the corresponding network, Wi-Fi, Bluetooth and device information features. Location permission may be required by Android to expose Wi-Fi scan results; Argos does not use it as a location-tracking feature.", style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Responsible Use", style = MaterialTheme.typography.titleMedium)
-        Text("Use discovery and diagnostic tools only on networks and devices you own or are authorized to assess. Network checks are best-effort and do not prove that a device is secure or vulnerable.", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(4.dp))
+        Text("Understand how Argos handles local data, network requests and permissions.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
+        PolicySection("Local Data", "Scan history, device labels, monitoring records, theme preferences and recent speed-test results are stored in this app's private storage. Argos does not provide cloud synchronization for these records. Clearing app data or uninstalling the app can remove them.")
+        PolicySection("Network Activity", "Network requests are made when you use related tools. The Home screen also checks the public IP address through ipify and can discover devices on connected Wi-Fi or Ethernet. Depending on the tool, requests may contact Cloudflare, Google DNS or the host you enter. These services and your network provider may receive normal connection metadata.")
+        PolicySection("Sharing", "Reports and results are shared only when you choose a share or export action. Shared reports can contain IP addresses, hostnames, MAC addresses and other network details. Review them before sharing.")
+        PolicySection("Permissions", "Android permissions are used for the corresponding network, Wi-Fi, Bluetooth and device information features. Location permission may be required by Android to expose Wi-Fi scan results; Argos does not use it as a location-tracking feature.")
+        PolicySection("Responsible Use", "Use discovery and diagnostic tools only on networks and devices you own or are authorized to assess. Network checks are best-effort and do not prove that a device is secure or vulnerable.")
         Spacer(Modifier.height(8.dp))
         Text("For complete permission details and technical behavior, see the Privacy and Permissions document in the project repository.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun PolicySection(title: String, description: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(6.dp))
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -443,31 +452,45 @@ fun FeedbackScreen() {
     var message by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth()) {
         Text("Feedback", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(8.dp))
-        Text("Share a suggestion or report a problem.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = message,
-            onValueChange = { message = it },
+        Spacer(Modifier.height(4.dp))
+        Text("Your suggestions help improve Argos Networking.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            minLines = 5,
-            label = { Text("Your feedback") },
-            placeholder = { Text("Describe your suggestion or issue") }
-        )
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Argos Networking Feedback")
-                    putExtra(Intent.EXTRA_TEXT, message.trim())
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AppIcon("feedback", "Feedback")
+                    Text("Write your feedback", style = MaterialTheme.typography.titleMedium)
                 }
-                runCatching { context.startActivity(Intent.createChooser(intent, "Send feedback")) }
-                    .onFailure { Toast.makeText(context, "No app is available to send feedback.", Toast.LENGTH_SHORT).show() }
-            },
-            enabled = message.isNotBlank(),
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("SEND FEEDBACK") }
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = message,
+                    onValueChange = { message = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 5,
+                    label = { Text("Your feedback") },
+                    placeholder = { Text("Describe your suggestion or issue") }
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Argos Networking Feedback")
+                            putExtra(Intent.EXTRA_TEXT, message.trim())
+                        }
+                        runCatching { context.startActivity(Intent.createChooser(intent, "Send feedback")) }
+                            .onFailure { Toast.makeText(context, "No app is available to send feedback.", Toast.LENGTH_SHORT).show() }
+                    },
+                    enabled = message.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("SEND FEEDBACK") }
+            }
+        }
     }
 }
 
@@ -475,11 +498,29 @@ fun FeedbackScreen() {
 fun AboutArgosScreen() {
     Column(Modifier.fillMaxWidth()) {
         Text("About Argos", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(14.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                AppIcon("hub", "Argos Networking")
+                Spacer(Modifier.height(10.dp))
+                Text("Argos Networking", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(4.dp))
+                Text("Network tools in one place", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("WHAT YOU CAN DO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
-        Text("Argos Networking", style = MaterialTheme.typography.titleMedium)
-        Text("Network discovery, diagnostics, monitoring, security checks and IP/subnet utilities.", style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Argos helps you understand your connected network, inspect devices, troubleshoot connectivity and work with IP network calculations. Results are informational and may depend on Android permissions, device capabilities and network behavior.", style = MaterialTheme.typography.bodyMedium)
+        PolicySection("Discover & Map", "Find devices on your connected network and understand how they are organized.")
+        PolicySection("Diagnose & Monitor", "Troubleshoot connectivity and review network health, services and security information.")
+        PolicySection("IP & Subnet Utilities", "Work with IP addresses, subnet calculations and network ranges.")
+        Spacer(Modifier.height(8.dp))
+        Text("Results are informational and may depend on Android permissions, device capabilities and network behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
