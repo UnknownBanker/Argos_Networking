@@ -98,14 +98,11 @@ fun WifiChannelAnalyzerScreen() {
                 loading = false
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Scanning..." else "Refresh Wi-Fi Scan") }
-        Text(status, style = MaterialTheme.typography.bodySmall)
-        if (loading && entries.isEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            Text("SCANNING ACCESS POINTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(8.dp))
-            SkeletonMetricRow(3)
-            Spacer(Modifier.height(10.dp))
-            SkeletonDeviceList(4)
+        if (loading) ToolLoadingState("Scanning for nearby Wi-Fi networks...")
+        else if (entries.isEmpty() && status.startsWith("No scan results")) {
+            ToolEmptyState("No scan results available.", "Check Wi-Fi and Location settings, then retry.")
+        } else {
+            Text(status, style = MaterialTheme.typography.bodySmall)
         }
         val channelCounts = entries.groupingBy { it.channel }.eachCount().toList().sortedByDescending { it.second }
         if (channelCounts.isNotEmpty()) {
