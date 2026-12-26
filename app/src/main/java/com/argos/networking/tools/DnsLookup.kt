@@ -62,6 +62,7 @@ fun DnsLookupScreen() {
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Looking up..." else "Lookup DNS") }
         Spacer(Modifier.height(12.dp))
-        DiagnosticResultCard("DNS lookup results", result)
+        if (loading) ToolLoadingState("Resolving hostname...")
+        else DiagnosticResultCard("DNS lookup results", result)
     }
 }
