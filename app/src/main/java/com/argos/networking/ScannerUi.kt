@@ -213,15 +213,25 @@ fun ScannerScreen(
             try {
                 locationGranted = hasPreciseLocationPermission(ctx)
                 locationEnabled = isLocationServiceEnabled(ctx)
-                val updated = withContext(Dispatchers.IO) {
-                    runCatching { NetScanner.getLocalNet(ctx) }.getOrNull()
+                val networkResult = withContext(Dispatchers.IO) {
+                    try {
+                        Result.success(NetScanner.getLocalNet(ctx))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure<LocalNet?>(e)
+                    }
                 }
-                val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
-                    updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
-                lan = updated
-                if (changed) {
-                    onDevices(emptyList())
-                    wifi.status = ""
+                networkResult.onSuccess { updated ->
+                    val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
+                        updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
+                    lan = updated
+                    if (changed) {
+                        onDevices(emptyList())
+                        wifi.status = ""
+                    }
+                }.onFailure {
+                    wifi.status = "Could not refresh network information. Existing scan results were kept."
                 }
             } finally {
                 wifiLoaded = true
