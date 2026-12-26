@@ -81,7 +81,7 @@ fun WifiMonitoringScreen() {
     Column(Modifier.fillMaxWidth()) {
         Text("Wi-Fi Network Monitoring", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Text("Live connection details with automatic updates every 5 seconds.")
+        Text("Live connection details with automatic updates every 5 seconds.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             OutlinedButton(onClick = { refreshNetwork() }) { Text("Refresh Now") }
