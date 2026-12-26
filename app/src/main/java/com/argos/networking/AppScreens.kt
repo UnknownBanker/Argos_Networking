@@ -657,7 +657,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         else -> "wifi_off"
     }
     val isNetworkConnected = activeTransport != "Disconnected"
-    LaunchedEffect(activeLocalNet?.ip, activeLocalNet?.prefix, activeLocalNet?.gateway, activeLocalNet?.ifaceName) {
+    LaunchedEffect(activeLocalNet?.ip, activeLocalNet?.prefix, activeLocalNet?.gateway, activeLocalNet?.ifaceName, activeLocalNet?.type) {
         NetworkScanManager.onNetworkChanged(activeLocalNet)
         activeLocalNet?.let { NetworkScanManager.ensureDeepScan(context, it, onDevices) }
     }
