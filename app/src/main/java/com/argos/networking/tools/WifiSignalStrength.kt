@@ -78,7 +78,12 @@ fun WifiSignalStrengthScreen() {
         Text("Wi-Fi Signal Strength", style = MaterialTheme.typography.titleLarge)
         Text("Live signal level and current Wi-Fi link information. Values refresh automatically while this screen is open.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(14.dp))
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                 Text(quality.uppercase(java.util.Locale.US), style = MaterialTheme.typography.labelLarge, color = if (rssi == null || rssi < -70) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.height(8.dp))
