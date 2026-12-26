@@ -112,7 +112,8 @@ fun ConnectivityTab(
                 }
                 networkResult.onSuccess { updated ->
                     val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
-                        updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
+                        updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName ||
+                        updated?.type != lan?.type
                     lan = updated
                     if (changed) {
                         onDevices(emptyList())
