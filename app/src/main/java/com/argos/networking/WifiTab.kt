@@ -40,8 +40,12 @@ fun WifiTab(
     ) {
         Text("Network Scan", style = MaterialTheme.typography.titleMedium)
         if (lan != null) {
-            Text("Online", style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary)
+            Surface(color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.small) {
+                Text("Online", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
         }
         if (showScannerControls) {
             IconButton(onClick = { showScanHelp = true }) {
