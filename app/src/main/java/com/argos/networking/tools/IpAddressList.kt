@@ -57,10 +57,10 @@ fun ReferenceIpAddressListScreen() {
                 entry = ""
             }
         }, enabled = NetLogic.parseIp(entry.trim()) != null && entry.trim() !in addresses)
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(10.dp)) {
+        Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("IP ADDRESSES LIST", color = RefCyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("IP ADDRESSES LIST")
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { shareList() }, enabled = addresses.isNotEmpty()) {
                             AppIcon("share", "Share IP address list")
@@ -72,16 +72,15 @@ fun ReferenceIpAddressListScreen() {
                 }
                 if (addresses.isEmpty()) {
                     Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
-                        Text("No IP addresses added.", color = RefMuted, fontSize = 15.sp)
+                        Text("No IP addresses added.")
                     }
                 } else {
                     addresses.forEachIndexed { index, address ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("IP ${index + 1}", color = RefBlue, fontSize = 13.sp)
-                                Text(address, color = RefText, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
-                                Text(NetLogic.parseIp(address)?.let { NetLogic.bin(it) }.orEmpty(),
-                                    color = RefMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                                Text("IP ${index + 1}")
+                                Text(address)
+                                Text(NetLogic.parseIp(address)?.let { NetLogic.bin(it) }.orEmpty())
                             }
                             IconButton(onClick = {
                                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
