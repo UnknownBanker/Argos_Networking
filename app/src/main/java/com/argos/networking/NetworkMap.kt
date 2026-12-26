@@ -392,24 +392,6 @@ fun NetworkMapScreen(devices: List<Device>) {
         }
     }
 
-    Spacer(Modifier.height(8.dp))
-    OutlinedTextField(value = searchQuery,
-        onValueChange = { searchQuery = it; selected = null },
-        label = { Text("Search name, IP, hostname or device type") },
-        singleLine = true, modifier = Modifier.fillMaxWidth())
-    Spacer(Modifier.height(4.dp))
-    Text("Showing " + filteredDevices.size + " of " + regularDevices.size +
-        " devices · " + identifiedCount + " identified · " + categoryCount + " groups",
-        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-
-    Spacer(Modifier.height(10.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { collapsed = emptySet(); selected = null },
-            modifier = Modifier.weight(1f)) { Text("Expand all") }
-        OutlinedButton(onClick = { collapsed = CATS.toSet(); selected = null },
-            modifier = Modifier.weight(1f)) { Text("Collapse all") }
-    }
-
     Spacer(Modifier.height(18.dp))
     Text("NETWORK TOPOLOGY", style = MaterialTheme.typography.labelLarge, color = colors.primary)
     Text("Internet connection, gateway and discovered devices",
@@ -430,6 +412,7 @@ fun NetworkMapScreen(devices: List<Device>) {
             }
         }
 
+        NetworkMapConnector()
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -447,44 +430,67 @@ fun NetworkMapScreen(devices: List<Device>) {
                     modifier = Modifier.padding(14.dp))
             }
         } else {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                grouped.forEach { entry ->
-                    val category = entry.first
-                    val members = entry.second
-                    val isCollapsed = category in collapsed
-                    Card(Modifier.width(220.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Row(Modifier.fillMaxWidth().clickable {
-                                collapsed = if (isCollapsed) collapsed - category else collapsed + category
-                            }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                AppIcon(categoryIcon(category), null)
-                                Spacer(Modifier.size(8.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(category, style = MaterialTheme.typography.titleSmall)
-                                    Text(members.size.toString() + " device" +
-                                        if (members.size == 1) "" else "s",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.onSurfaceVariant)
-                                }
-                                AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
-                            }
-                            if (!isCollapsed) {
-                                Spacer(Modifier.height(10.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    members.forEach { device ->
-                                        NetworkDeviceMapRow(device, context,
-                                            selected == "d:" + device.ip) {
-                                            selected = "d:" + device.ip
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                grouped.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { entry ->
+                            val category = entry.first
+                            val members = entry.second
+                            val isCollapsed = category in collapsed
+                            Card(Modifier.weight(1f)) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                                    Row(Modifier.fillMaxWidth().clickable {
+                                        collapsed = if (isCollapsed) collapsed - category else collapsed + category
+                                    }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        AppIcon(categoryIcon(category), null)
+                                        Spacer(Modifier.size(8.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(category, style = MaterialTheme.typography.titleSmall)
+                                            Text(members.size.toString() + " device" +
+                                                if (members.size == 1) "" else "s",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.onSurfaceVariant)
+                                        }
+                                        AppIcon(if (isCollapsed) "expand_more" else "expand_less", null)
+                                    }
+                                    if (!isCollapsed) {
+                                        Spacer(Modifier.height(10.dp))
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            members.forEach { device ->
+                                                NetworkDeviceMapRow(device, context,
+                                                    selected == "d:" + device.ip) {
+                                                    selected = "d:" + device.ip
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
+    }
+
+    Spacer(Modifier.height(18.dp))
+    Text("DEVICE INVENTORY", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(value = searchQuery,
+        onValueChange = { searchQuery = it; selected = null },
+        label = { Text("Search name, IP, hostname or device type") },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(4.dp))
+    Text("Showing " + filteredDevices.size + " of " + regularDevices.size +
+        " devices · " + identifiedCount + " identified · " + categoryCount + " groups",
+        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { collapsed = emptySet(); selected = null },
+            modifier = Modifier.weight(1f)) { Text("Expand all") }
+        OutlinedButton(onClick = { collapsed = CATS.toSet(); selected = null },
+            modifier = Modifier.weight(1f)) { Text("Collapse all") }
     }
 
     Spacer(Modifier.height(8.dp))
