@@ -23,7 +23,7 @@ internal fun ArgosButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         content = content
     )
