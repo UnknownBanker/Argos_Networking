@@ -95,6 +95,7 @@ fun MtrScreen() {
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Measuring..." else "Start MTR") }
         Spacer(Modifier.height(12.dp))
-        DiagnosticResultCard("MTR results", result)
+        if (loading) ToolLoadingState("Running repeated route probes...")
+        else DiagnosticResultCard("MTR results", result)
     }
 }
