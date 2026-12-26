@@ -82,7 +82,11 @@ fun SpeedTestScreen() {
 
     Text("Network Speed Test", style = MaterialTheme.typography.titleLarge)
     Spacer(Modifier.height(8.dp))
-    Text("Measure your internet connection using Cloudflare's public speed-test service.")
+    Text(
+        "Measure your internet connection using Cloudflare's public speed-test service.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
     Spacer(Modifier.height(14.dp))
 
     Card(Modifier.fillMaxWidth()) {
