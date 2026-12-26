@@ -22,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -312,6 +313,8 @@ object BtScanner {
             }
         }
 
+        val leScanFailure = AtomicInteger(0)
+
         val leCallback = object : ScanCallback() {
 
             override fun onScanResult(
@@ -336,7 +339,8 @@ object BtScanner {
             }
 
             override fun onScanFailed(errorCode: Int) {
-                // Classic discovery can still continue.
+                // Classic discovery can still continue; report failure if it did not start.
+                leScanFailure.set(errorCode)
             }
         }
 
@@ -386,6 +390,11 @@ object BtScanner {
             }
 
             delay(SCAN_DURATION)
+            if (!discoveryStarted && leScanFailure.get() != 0) {
+                throw IllegalStateException(
+                    "Bluetooth LE scan failed (error ${leScanFailure.get()}) and Classic discovery was unavailable."
+                )
+            }
 
         } catch (e: CancellationException) {
             throw e
