@@ -659,7 +659,7 @@ private fun ToolCategoryScreen(title: String, tools: List<List<String>>, onNavig
 
 @Composable
 private fun StatCard(label: String, value: String, caption: String, modifier: Modifier, accent: Color) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(modifier) {
         Column(Modifier.padding(14.dp)) {
             Text(label, style = MaterialTheme.typography.labelSmall)
             Text(value, style = MaterialTheme.typography.headlineMedium)
