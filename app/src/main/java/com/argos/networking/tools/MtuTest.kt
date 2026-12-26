@@ -38,13 +38,13 @@ fun MtuTestScreen() {
         OutlinedTextField(minimum, { minimum = it.filter(Char::isDigit).take(4) }, label = { Text("Minimum payload (bytes)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(maximum, { maximum = it.filter(Char::isDigit).take(4) }, label = { Text("Maximum payload (bytes)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        Button(onClick = {
-            if (loading) return@Button
+        ArgosButton(onClick = {
+            if (loading) return@ArgosButton
             val lowInput = minimum.toIntOrNull()
             val highInput = maximum.toIntOrNull()
             if (host.isBlank() || lowInput == null || highInput == null || lowInput !in 0..1472 || highInput !in 1..1472 || lowInput >= highInput) {
                 result = "Enter a destination and valid payload range (0–1472 bytes, minimum below maximum)."
-                return@Button
+                return@ArgosButton
             }
             loading = true
             result = "Testing path MTU..."
