@@ -63,7 +63,13 @@ fun WakeOnLanScreen() {
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (sending) "Sending..." else "Send Wake Packet") }
         Spacer(Modifier.height(10.dp))
-        NewToolInfoCard("Result") { Text(result, style = MaterialTheme.typography.bodySmall) }
+        if (sending) {
+            ToolLoadingState("Sending Wake-on-LAN magic packet...")
+        } else if (result.startsWith("Could not send Wake-on-LAN packet:")) {
+            ToolErrorState("Wake-on-LAN send failed", result.substringAfter(":").trim())
+        } else {
+            NewToolInfoCard("Result") { Text(result, style = MaterialTheme.typography.bodySmall) }
+        }
         Text("The target must support Wake-on-LAN and have it enabled in firmware/operating-system settings. Routers may block broadcast packets; waking devices across subnets is not guaranteed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
