@@ -31,11 +31,37 @@ fun WifiTab(
     var deviceSort by remember { mutableStateOf("IP") }
     var inventoryRefresh by remember { mutableIntStateOf(0) }
     var showMoreNetworkInfo by remember { mutableStateOf(false) }
+    var showScanHelp by remember { mutableStateOf(false) }
 
-    Text(
-        "Wi-Fi / Wired network",
-        style = MaterialTheme.typography.titleMedium
-    )
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Text("Wi-Fi / Wired network", style = MaterialTheme.typography.titleMedium)
+        if (showScannerControls) {
+            IconButton(onClick = { showScanHelp = true }) {
+                AppIcon("info", "Network scan information")
+            }
+        }
+    }
+    if (showScanHelp) {
+        AlertDialog(
+            onDismissRequest = { showScanHelp = false },
+            title = { Text("About device discovery") },
+            text = {
+                Text(
+                    "Devices connected by Wi-Fi or by cable to your router/switch share the same local network and may appear here. " +
+                        "Android 10+ restricts apps from seeing other devices' MAC addresses, so a MAC address is shown only when the device reports it itself (for example, some Windows PCs). " +
+                        "Brand and model details are obtained through UPnP when the device makes them available. " +
+                        "Discovery results depend on device responses and network settings."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showScanHelp = false }) { Text("Got it") }
+            }
+        )
+    }
 
     if (!locationGranted) {
         Spacer(Modifier.height(8.dp))
@@ -242,16 +268,6 @@ fun WifiTab(
 
         Spacer(Modifier.height(8.dp))
 
-        Text(
-            "Devices connected by Wi-Fi or by cable to your router/switch all appear here, " +
-                "since they share the same network. Android 10+ hides the MAC addresses of other " +
-                "devices from apps, so MAC is shown only when the device reports it itself " +
-                "(for example Windows PCs). Brand and model come from UPnP when available.",
-            style = MaterialTheme.typography.bodySmall
-        )
-
-        Spacer(Modifier.height(8.dp))
-
         val trustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Trusted" }
         val untrustedCount = devices.count { DeviceInventoryStore.load(ctx, it).trust == "Untrusted" }
         val unknownCount = devices.size - trustedCount - untrustedCount
@@ -259,10 +275,9 @@ fun WifiTab(
         val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
         val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
         if ((lastScanAtMillis != null && lastScanDurationMs != null) || devices.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.Top) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (lastScanAtMillis != null && lastScanDurationMs != null) {
-                    Card(Modifier.then(if (devices.isNotEmpty()) Modifier.weight(1f) else Modifier.fillMaxWidth())) {
+                    Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
                             Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(6.dp))
@@ -281,7 +296,7 @@ fun WifiTab(
                     }
                 }
                 if (devices.isNotEmpty()) {
-                    Card(Modifier.then(if (lastScanAtMillis != null && lastScanDurationMs != null) Modifier.weight(1f) else Modifier.fillMaxWidth())) {
+                    Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
                             Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(6.dp))
@@ -320,28 +335,38 @@ fun WifiTab(
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                Text("Trust:", modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
-                    FilterChip(selected = trustFilter == option, onClick = { trustFilter = option }, label = { Text(option) })
+            Spacer(Modifier.height(6.dp))
+            Text("TRUST STATUS", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("All", "Trusted", "Untrusted", "Unknown").chunked(2).forEach { options ->
+                    Row(Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                        options.forEach { option ->
+                            FilterChip(
+                                selected = trustFilter == option,
+                                onClick = { trustFilter = option },
+                                modifier = Modifier.weight(1f),
+                                label = { Text(option, maxLines = 1) }
+                            )
+                        }
+                        if (options.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
-            ) {
-                Text("Sort:", modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FilterChip(selected = deviceSort == "IP", onClick = { deviceSort = "IP" },
-                    label = { Text("IP address") })
-                FilterChip(selected = deviceSort == "Name", onClick = { deviceSort = "Name" },
-                    label = { Text("Device name") })
-                FilterChip(selected = deviceSort == "Open ports", onClick = { deviceSort = "Open ports" },
-                    label = { Text("Open ports") })
+            Spacer(Modifier.height(6.dp))
+            Text("SORT BY", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                listOf("IP" to "IP address", "Name" to "Device name", "Open ports" to "Open ports").forEach { (key, label) ->
+                    FilterChip(
+                        selected = deviceSort == key,
+                        onClick = { deviceSort = key },
+                        modifier = Modifier.weight(1f),
+                        label = { Text(label, maxLines = 1) }
+                    )
+                }
             }
             val visibleDevices = remember(devices, deviceFilter, trustFilter, deviceQuery, deviceSort, inventoryRefresh) {
                 devices.filter { device ->
