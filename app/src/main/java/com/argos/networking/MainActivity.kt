@@ -6,9 +6,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.core.content.edit
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 
 class MainActivity : ComponentActivity() {
@@ -26,7 +23,7 @@ class MainActivity : ComponentActivity() {
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkMode
             }
-            MaterialTheme(colorScheme = if (darkMode) darkColorScheme() else lightColorScheme()) {
+            ArgosTheme(darkMode = darkMode) {
                 App(darkMode) { darkMode = it; prefs.edit { putBoolean("dark_mode", it) } }
             }
         }
