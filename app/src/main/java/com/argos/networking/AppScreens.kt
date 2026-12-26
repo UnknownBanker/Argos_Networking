@@ -672,8 +672,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         }
     }
     val openPorts = devices.sumOf { it.openPorts.size }
-    Text("NETWORK OVERVIEW", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(8.dp))
+    DashboardSectionHeader("NETWORK OVERVIEW", "Current connection and network details")
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
