@@ -115,7 +115,8 @@ private object NetworkChangeStore {
     }
 
     private fun loadEvents(prefs: android.content.SharedPreferences): List<NetworkChangeEvent> {
-        val array = JSONArray(prefs.getString(EVENTS, "[]") ?: "[]")
+        val raw = prefs.getString(EVENTS, "[]") ?: "[]"
+        val array = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
         return buildList {
             for (i in 0 until array.length()) {
                 val item = array.optJSONObject(i) ?: continue
@@ -147,15 +148,24 @@ fun NetworkChangeScreen() {
     var snapshot by remember { mutableStateOf<NetworkSnapshot?>(null) }
     var events by remember { mutableStateOf<List<NetworkChangeEvent>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Checking the current network…") }
 
     LaunchedEffect(refreshKey) {
         loading = true
-        val result = withContext(Dispatchers.IO) { NetworkChangeStore.sample(context) }
-        snapshot = result.first
-        events = result.second
-        message = if (result.first == null) "No active IPv4 network is available." else "Network details checked and baseline updated."
-        loading = false
+        error = null
+        try {
+            val result = withContext(Dispatchers.IO) { NetworkChangeStore.sample(context) }
+            snapshot = result.first
+            events = result.second
+            message = if (result.first == null) "No active IPv4 network is available." else "Network details checked and baseline updated."
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            error = e.message ?: "An unexpected error occurred."
+        } finally {
+            loading = false
+        }
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -173,7 +183,11 @@ fun NetworkChangeScreen() {
             }, modifier = Modifier.weight(1f)) { Text("Clear History") }
         }
         Spacer(Modifier.height(8.dp))
-        Text(message, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        when {
+            loading -> ToolLoadingState("Checking current network...")
+            error != null -> ToolErrorState("Network check failed", error)
+            else -> Text(message, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Spacer(Modifier.height(10.dp))
         Text("CURRENT NETWORK", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         if (snapshot != null) {
