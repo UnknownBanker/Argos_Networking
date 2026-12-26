@@ -100,13 +100,23 @@ fun ConnectivityTab(
         wifiRefreshing = true
         scope.launch {
             try {
-                val updated = withContext(Dispatchers.IO) {
-                    runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+                val networkResult = withContext(Dispatchers.IO) {
+                    try {
+                        Result.success(NetScanner.getLocalNet(context))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure<LocalNet?>(e)
+                    }
                 }
-                val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
-                    updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
-                lan = updated
-                if (changed) onDevices(emptyList())
+                networkResult.onSuccess { updated ->
+                    val changed = updated?.ip != lan?.ip || updated?.prefix != lan?.prefix ||
+                        updated?.gateway != lan?.gateway || updated?.ifaceName != lan?.ifaceName
+                    lan = updated
+                    if (changed) onDevices(emptyList())
+                }.onFailure {
+                    snackbarHostState.showSnackbar("Could not refresh Wi-Fi network information. Existing scan results were kept.")
+                }
             } finally {
                 wifiLoaded = true
                 wifiRefreshing = false
