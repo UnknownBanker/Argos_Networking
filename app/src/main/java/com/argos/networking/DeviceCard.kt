@@ -46,44 +46,59 @@ internal fun reviewablePorts(device: Device): List<Pair<Int, String>> =
     }
 
 @Composable
-fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}) {
+fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}, compact: Boolean = false) {
     val ctx = LocalContext.current
     val profileKey = remember(d.mac, d.ip) { DeviceInventoryStore.key(d) }
     var profile by remember(profileKey) { mutableStateOf(DeviceInventoryStore.load(ctx, d)) }
     var detailsOpen by remember { mutableStateOf(false) }
     Card(onClick = { detailsOpen = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(
-                profile.customName.ifBlank { d.hostname ?: d.type } + " · " + d.type,
-                style = MaterialTheme.typography.titleSmall
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                "${profile.trust} · ${NetLogic.fmt(d.ip)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = when (profile.trust) {
-                    "Trusted" -> MaterialTheme.colorScheme.primary
-                    "Untrusted" -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+        Column(Modifier.padding(horizontal = if (compact) 12.dp else 10.dp, vertical = if (compact) 10.dp else 8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        profile.customName.ifBlank { d.hostname ?: d.type },
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        NetLogic.fmt(d.ip) + if (compact) "" else " · " + d.type,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            )
-            Text(
-                "Manufacturer: ${d.brand ?: "Unknown"} · MAC: ${d.mac ?: "Unavailable"}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "Open ports: ${if (d.openPorts.isEmpty()) "None found" else d.openPorts.joinToString(", ")}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            val reviewPorts = reviewablePorts(d)
-            if (reviewPorts.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
                 Text(
-                    "SECURITY REVIEW: " + reviewPorts.joinToString { "${it.first} (${it.second})" },
+                    profile.trust.uppercase(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = when (profile.trust) {
+                        "Trusted" -> Color(0xFF16A34A)
+                        "Untrusted" -> MaterialTheme.colorScheme.error
+                        else -> Color(0xFF64748B)
+                    }
                 )
+            }
+            if (!compact) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Manufacturer: ${d.brand ?: "Unknown"} · MAC: ${d.mac ?: "Unavailable"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "Open ports: ${if (d.openPorts.isEmpty()) "None found" else d.openPorts.joinToString(", ")}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                val reviewPorts = reviewablePorts(d)
+                if (reviewPorts.isNotEmpty()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        "SECURITY REVIEW: " + reviewPorts.joinToString { "${it.first} (${it.second})" },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
             }
         }
     }
