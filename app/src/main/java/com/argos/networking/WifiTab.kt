@@ -131,10 +131,7 @@ fun WifiTab(
             Result("LAN device discovery is available only on Wi-Fi or Ethernet. Mobile data is not scanned.")
         }
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("SCAN MODE", style = MaterialTheme.typography.labelMedium,
@@ -216,10 +213,7 @@ fun WifiTab(
             ).format(java.util.Date(lastScanAtMillis))
             Spacer(Modifier.height(8.dp))
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                )
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
@@ -268,10 +262,7 @@ fun WifiTab(
             val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
             val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,

@@ -178,17 +178,13 @@ fun NetworkChangeScreen() {
         Text("CURRENT NETWORK", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         if (snapshot == null) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Connect to Wi-Fi, Ethernet, or mobile data to view network details.", Modifier.padding(14.dp))
             }
         } else {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Text(snapshot!!.title, style = MaterialTheme.typography.titleMedium)
@@ -205,18 +201,14 @@ fun NetworkChangeScreen() {
         Text("NETWORK CHANGE HISTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         if (events.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("No network changes recorded yet. The first check saves a baseline; later checks record differences.", Modifier.padding(14.dp), style = MaterialTheme.typography.bodySmall)
             }
         } else {
             events.forEach { event ->
                 Card(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 ) {
                     Column(Modifier.padding(12.dp)) {
                         Text(event.title, style = MaterialTheme.typography.titleSmall)

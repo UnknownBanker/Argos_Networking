@@ -37,40 +37,39 @@ fun ReferenceSubnetScreen() {
     val values = refRows(info).toMap()
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column {
-            Text("IP Address:", color = RefBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("IP Address:")
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RefInput(address, { address = it; output = null }, "E.g. 192.168.1.1", Modifier.weight(4f), labelText = "IP Address")
-                Text("/", color = RefText, fontSize = 18.sp)
-                RefInput(prefixInput, { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, "24", Modifier.weight(1f), true, labelText = "Prefix")
+                OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.1") })
+                Text("/")
+                OutlinedTextField(value = prefixInput, onValueChange = { text -> prefixInput = text.filter(Char::isDigit).take(2); prefixInput.toFloatOrNull()?.let { n -> prefix = n.coerceIn(0f, 32f) }; output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("Prefix") }, placeholder = { Text("24") }, clearable = false, removeTrailingIconSpace = true)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Subnet Mask: ", color = RefBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(values["Subnet Mask"] ?: "—", color = RefText, fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+            Text("Subnet Mask: ")
+            Text(values["Subnet Mask"] ?: "—")
         }
-        Card(colors = CardDefaults.cardColors(containerColor = RefPanel), shape = RoundedCornerShape(8.dp)) {
+        Card() {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.width(4.dp).height(68.dp).background(RefPink))
+                Box(Modifier.width(4.dp).height(68.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Network Bits: $p", color = RefCyan, fontSize = 15.sp)
+                    Text("Network Bits: $p")
                     Spacer(Modifier.height(12.dp))
-                    Text("Networks: ${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(1L shl p)}", color = RefCyan, fontSize = 15.sp)
+                    Text("Networks: ${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(1L shl p)}")
                 }
-                Box(Modifier.width(4.dp).height(68.dp).background(RefOrange))
+                Box(Modifier.width(4.dp).height(68.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Host Bits: ${32-p}", color = RefCyan, fontSize = 15.sp)
+                    Text("Host Bits: ${32-p}")
                     Spacer(Modifier.height(12.dp))
-                    Text("Hosts: ${values["Usable Hosts"] ?: "—"}", color = RefCyan, fontSize = 15.sp)
+                    Text("Hosts: ${values["Usable Hosts"] ?: "—"}")
                 }
             }
         }
         Column {
-            Text("Prefix Length:", color = RefBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Slider(value = prefix, onValueChange = { prefix = it; output = null }, valueRange = 0f..32f, steps = 31,
-                colors = SliderDefaults.colors(thumbColor = RefPink, activeTrackColor = RefPink, inactiveTrackColor = RefOrange))
+            Text("Prefix Length:")
+            Slider(value = prefix, onValueChange = { prefix = it; output = null }, valueRange = 0f..32f, steps = 31)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("0", "8", "16", "24", "32").forEach { Text(it, color = RefMuted, fontSize = 12.sp) }
+                listOf("0", "8", "16", "24", "32").forEach { Text(it) }
             }
         }
         Spacer(Modifier.height(18.dp))

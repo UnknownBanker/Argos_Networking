@@ -21,9 +21,7 @@ internal fun connectivityIndicatorColor(
 @Composable
 internal fun InfoTableCard(items: List<Pair<String, String>>) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             items.forEachIndexed { index, (label, value) ->

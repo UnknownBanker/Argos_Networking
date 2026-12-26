@@ -61,7 +61,6 @@ fun BtCard(d: BtDevice) {
                     "Paired: ${if (d.paired) "Yes" else "No"}\n" +
                     "Connected: ${if (d.connected) "Yes" else "No"}" +
                     signal,
-                fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.bodySmall
             )
         }

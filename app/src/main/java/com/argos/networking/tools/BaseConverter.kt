@@ -43,37 +43,37 @@ fun ReferenceBaseScreen() {
         } else when (base) { 2 -> binary = value; 8 -> octal = value; 10 -> decimal = value; 16 -> hex = value }
     }
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TabRow(selectedTabIndex = tab, containerColor = RefBg, contentColor = RefCyan) {
-            Tab(tab == 0, { tab = 0 }, icon = { Text("⇄", color = if (tab == 0) RefCyan else RefMuted, fontSize = 24.sp) }, text = { Text("Base Converter", fontSize = 13.sp) })
-            Tab(tab == 1, { tab = 1 }, icon = { Text("⇄", color = if (tab == 1) RefCyan else RefMuted, fontSize = 24.sp) }, text = { Text("IP to Binary", fontSize = 13.sp) })
+        TabRow(selectedTabIndex = tab) {
+            Tab(tab == 0, { tab = 0 }, icon = { Text("⇄") }, text = { Text("Base Converter") })
+            Tab(tab == 1, { tab = 1 }, icon = { Text("⇄") }, text = { Text("IP to Binary") })
         }
         if (tab == 0) {
             RefLabel("BASE CONVERTER", RefBlue)
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Binary (Base 2)", color = RefBlue, fontSize = 13.sp)
-                RefInput(binary, { convert(it, 2) }, "E.g. 11001", Modifier.fillMaxWidth(), outlined = true, labelText = "Binary")
-                Text("${binary.length}/50", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+                Text("Binary (Base 2)")
+                OutlinedTextField(value = binary, onValueChange = { convert(it, 2) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Binary") }, placeholder = { Text("E.g. 11001") })
+                Text("${binary.length}/50", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                RefInput(octal, { convert(it, 8) }, "Octal (Base 8)", Modifier.fillMaxWidth(), centered = false)
-                Text("${octal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+                OutlinedTextField(value = octal, onValueChange = { convert(it, 8) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Octal (Base 8)") })
+                Text("${octal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                RefInput(decimal, { convert(it, 10) }, "Decimal (Base 10)", Modifier.fillMaxWidth(), number = true, centered = false)
-                Text("${decimal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+                OutlinedTextField(value = decimal, onValueChange = { convert(it, 10) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Decimal (Base 10)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                Text("${decimal.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                RefInput(hex, { convert(it, 16) }, "Hexadecimal (Base 16)", Modifier.fillMaxWidth(), centered = false)
-                Text("${hex.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = RefBlue, fontSize = 12.sp)
+                OutlinedTextField(value = hex, onValueChange = { convert(it, 16) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Hexadecimal (Base 16)") })
+                Text("${hex.length}/15", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
         } else {
             RefLabel("IP TO BINARY CONVERSION", RefBlue)
             RefLabel("IP Address", RefBlue)
-            RefInput(ip, { ip = it }, "E.g. 192.168.10.20", Modifier.fillMaxWidth(), error = ip.isBlank(), labelText = "IP Address")
-            if (ip.isBlank()) Text("Required", color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp))
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(10.dp)) {
+            OutlinedTextField(value = ip, onValueChange = { ip = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = ip.isBlank(), label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.20") })
+            if (ip.isBlank()) Text("Required", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 16.dp))
+            Card(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(14.dp), contentAlignment = Alignment.Center) {
-                    Text(ipOutput, color = RefMuted, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                    Text(ipOutput)
                 }
             }
             RefButton("CONVERT", {
