@@ -51,7 +51,7 @@ fun SslTlsCheckerScreen() {
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Hostname") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(port, { port = it }, label = { Text("Port") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-        Button(enabled = !loading, onClick = {
+        ArgosButton(enabled = !loading, onClick = {
             loading = true
             result = "Checking certificate..."
             scope.launch {
