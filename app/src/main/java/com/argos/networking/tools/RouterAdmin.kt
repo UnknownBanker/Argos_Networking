@@ -30,14 +30,18 @@ import kotlinx.coroutines.withContext
 fun RouterAdminScreen() {
     val context = LocalContext.current
     var gateway by remember { mutableStateOf<String?>(null) }
+    var address by remember { mutableStateOf("") }
     LaunchedEffect(context) {
-        gateway = withContext(Dispatchers.IO) {
+        val detectedGateway = withContext(Dispatchers.IO) {
             runCatching {
                 NetScanner.getLocalNet(context)?.gateway?.let { NetLogic.fmt(it) }
             }.getOrNull()
         }
+        gateway = detectedGateway
+        if (address.isBlank() && detectedGateway != null) {
+            address = "https://$detectedGateway"
+        }
     }
-    var address by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Detects the default gateway and opens its administration page in your browser.") }
 
     Column(
