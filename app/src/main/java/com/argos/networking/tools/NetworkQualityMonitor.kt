@@ -70,7 +70,7 @@ fun NetworkQualityMonitorScreen() {
         Spacer(Modifier.height(8.dp))
         QualityMetric("SUCCESS RATE", if (samples.isEmpty()) "—" else "$availability%", Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        Button(onClick = { running = !running }, modifier = Modifier.fillMaxWidth()) { Text(if (running) "Stop Monitoring" else "Start Monitoring") }
+        ArgosButton(onClick = { running = !running }, modifier = Modifier.fillMaxWidth()) { Text(if (running) "Stop Monitoring" else "Start Monitoring") }
         OutlinedButton(onClick = { samples = emptyList(); status = "Samples cleared." }, modifier = Modifier.fillMaxWidth()) { Text("Clear Samples") }
         Text(status, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
