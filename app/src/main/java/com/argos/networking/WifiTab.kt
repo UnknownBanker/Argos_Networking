@@ -362,10 +362,19 @@ fun WifiTab(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("SECURITY REVIEW", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary)
-            Text(if (unknownCount > 0 || devicesWithPorts > 0) "ATTENTION" else "CLEAR",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (unknownCount > 0 || devicesWithPorts > 0) Color(0xFFF97316)
-                    else Color(0xFF16A34A))
+            Surface(
+                color = if (unknownCount > 0 || devicesWithPorts > 0) Color(0xFFFFF1E8)
+                    else Color(0xFFEAF8EF),
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    if (unknownCount > 0 || devicesWithPorts > 0) "ATTENTION" else "CLEAR",
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (unknownCount > 0 || devicesWithPorts > 0) Color(0xFFC2410C)
+                        else Color(0xFF15803D)
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -476,7 +485,7 @@ fun WifiTab(
                 }
             } else {
                 (if (showAllDevices) visibleDevices else visibleDevices.take(3)).forEach { device ->
-                    DeviceCard(device) { inventoryRefresh++ }
+                    DeviceCard(device, onProfileChanged = { inventoryRefresh++ }, compact = !showAllDevices)
                 }
                 if (visibleDevices.size > 3) {
                     TextButton(onClick = { showAllDevices = !showAllDevices },
