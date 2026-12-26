@@ -413,7 +413,7 @@ fun ScannerScreen(
                 wifi,
                 locationGranted,
                 locationEnabled,
-                showNetworkInformation = false,
+                showNetworkInformation = true,
                 showScannerControls = true,
                 onAllowLocalNetwork = {
                     if (Build.VERSION.SDK_INT >= 37 && !localNetworkGranted) {
