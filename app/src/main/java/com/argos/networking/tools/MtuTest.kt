@@ -89,6 +89,7 @@ fun MtuTestScreen() {
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Testing..." else "Find Path MTU") }
         Spacer(Modifier.height(12.dp))
-        DiagnosticResultCard("MTU test results", result)
+        if (loading) ToolLoadingState("Testing path MTU...")
+        else DiagnosticResultCard("MTU test results", result)
     }
 }
