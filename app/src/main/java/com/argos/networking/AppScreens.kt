@@ -296,7 +296,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             hubTools
                         ) { navigate(it) }
                     } else if (screen != "home") {
-                        Card(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier), colors = CardDefaults.cardColors(containerColor = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 20.dp)) {
+                        Card(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier), colors = CardDefaults.cardColors(containerColor = if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface)) 0.dp else 20.dp)) {
                             Column((if (screen == "connectivity") Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 16.dp)) {
                                 when (screen) {
                         "home" -> HomeScreen(devices, { devices = it }) { navigate(it) }
@@ -570,9 +570,9 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
                     color = if (isNetworkConnected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
             }
             if (activeLocalNet != null) {
-                Text("${NetLogic.fmt(activeLocalNet.ip)}/${activeLocalNet.prefix}", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+                Text("${NetLogic.fmt(activeLocalNet.ip)}/${activeLocalNet.prefix}", style = MaterialTheme.typography.titleMedium)
                 Text("Gateway  ${activeLocalNet.gateway?.let { NetLogic.fmt(it) } ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
-                Text("Public IP  $publicIp", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                Text("Public IP  $publicIp", style = MaterialTheme.typography.bodySmall)
                 if (activeLocalNet.type.equals("Wi-Fi", ignoreCase = true)) {
                     val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
                     @Suppress("DEPRECATION")
@@ -726,7 +726,7 @@ fun ShareableResult(title: String, content: String) {
 @Composable
 fun Result(text: String) {
     Spacer(Modifier.height(12.dp))
-    Text(text, fontFamily = FontFamily.Monospace)
+    Text(text)
 }
 
 @Composable
