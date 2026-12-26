@@ -15,6 +15,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -27,17 +30,28 @@ fun WifiMonitoringScreen() {
     }
     var lastRefreshed by remember { mutableStateOf("--") }
     var refreshing by remember { mutableStateOf(false) }
+    var refreshJob by remember { mutableStateOf<Job?>(null) }
 
     fun refreshNetwork() {
-        scope.launch {
+        refreshJob?.cancel()
+        val job = scope.launch {
             refreshing = true
-            val updated = withContext(Dispatchers.IO) {
-                runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+            try {
+                val updated = withContext(Dispatchers.IO) {
+                    runCatching { NetScanner.getLocalNet(context) }.getOrNull()
+                }
+                if (currentCoroutineContext().isActive) {
+                    network = updated
+                    lastRefreshed = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
+                }
+            } finally {
+                if (refreshJob === currentCoroutineContext()[Job]) {
+                    refreshing = false
+                    refreshJob = null
+                }
             }
-            network = updated
-            lastRefreshed = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
-            refreshing = false
         }
+        refreshJob = job
     }
 
     DisposableEffect(context) {
@@ -66,6 +80,7 @@ fun WifiMonitoringScreen() {
         onDispose {
             handler.removeCallbacks(periodic)
             handler.removeCallbacks(refresh)
+            refreshJob?.cancel()
             if (callbackRegistered && cm != null) runCatching { cm.unregisterNetworkCallback(callback) }
         }
     }
