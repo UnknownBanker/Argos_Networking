@@ -46,7 +46,7 @@ fun WifiTab(
         if (lan != null) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer,
                 shape = MaterialTheme.shapes.small) {
-                Text("Connected", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                Text("ONLINE", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
