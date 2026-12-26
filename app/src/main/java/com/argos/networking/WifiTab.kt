@@ -275,43 +275,91 @@ fun WifiTab(
         val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
         val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
         if ((lastScanAtMillis != null && lastScanDurationMs != null) || devices.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.Top
-            ) {
-                if (lastScanAtMillis != null && lastScanDurationMs != null) {
-                    Card(Modifier.weight(1f)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(6.dp))
-                            Text("${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleLarge)
-                            Text("Devices", style = MaterialTheme.typography.bodySmall)
-                            Text(durationLabel, style = MaterialTheme.typography.titleMedium)
-                            Text("Duration", style = MaterialTheme.typography.bodySmall)
-                            scanTime?.let {
-                                Spacer(Modifier.height(4.dp))
-                                Text("Last scan: $it", style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (lastScanAtMillis != null && lastScanDurationMs != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary)
+                            Text("Completed", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleLarge)
+                                Text("Devices", style = MaterialTheme.typography.bodySmall)
                             }
-                            Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleMedium)
-                            Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
+                            Column(Modifier.weight(1f)) {
+                                Text(durationLabel, style = MaterialTheme.typography.titleLarge)
+                                Text("Duration", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleLarge)
+                                Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        scanTime?.let {
+                            Spacer(Modifier.height(6.dp))
+                            Text("Last scan: $it", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
-                if (devices.isNotEmpty()) {
+            }
+            if (devices.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Card(Modifier.weight(1f)) {
                         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                            Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(6.dp))
-                            Text("Trusted: $trustedCount · Untrusted: $untrustedCount · Unknown: $unknownCount", style = MaterialTheme.typography.bodySmall)
-                            Spacer(Modifier.height(4.dp))
-                            Text("Open ports: $devicesWithPorts devices", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
-                            Text("Review indicators only — not confirmed vulnerabilities.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("TOTAL DEVICES", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${devices.size}", style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                    Card(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("TRUSTED", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("$trustedCount", style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Card(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("UNTRUSTED", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("$untrustedCount", style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    Card(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("UNKNOWN", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("$unknownCount", style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("OPEN PORTS", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("$devicesWithPorts devices · ${devices.sumOf { it.openPorts.size }} ports",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.tertiary)
+                }
+                Text("Review indicators only — not confirmed vulnerabilities.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
         }
