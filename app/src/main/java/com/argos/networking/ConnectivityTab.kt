@@ -199,8 +199,7 @@ fun ConnectivityTab(
                     group.forEach { (section, title, description) ->
                         Card(
                             onClick = { selected = section },
-                            modifier = Modifier.weight(1f).heightIn(min = 112.dp),
-                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            modifier = Modifier.weight(1f).heightIn(min = 112.dp)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                                 AppIcon(when (section) { ConnectivitySection.WIFI -> "wifi"; ConnectivitySection.MOBILE -> "signal_cellular_alt"; ConnectivitySection.BLUETOOTH -> "bluetooth"; ConnectivitySection.TETHERING -> "wifi_tethering" }, title)
