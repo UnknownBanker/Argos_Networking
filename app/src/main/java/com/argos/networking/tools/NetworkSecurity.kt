@@ -37,12 +37,7 @@ fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             SkeletonDeviceList(3)
         } else {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("No scan data available", style = MaterialTheme.typography.titleMedium)
-                    Text("Run a Network Scan first. Insights use detected devices and common TCP ports.")
-                }
-            }
+            ToolEmptyState("No scan data available.", "Run a Network Scan first. Insights use detected devices and common TCP ports.")
         }
         return
     }
