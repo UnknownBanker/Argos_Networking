@@ -34,8 +34,8 @@ fun PingScreen() {
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(host, { host = it }, label = { Text("Hostname or IP address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        Button(onClick = {
-            if (loading) return@Button
+        ArgosButton(onClick = {
+            if (loading) return@ArgosButton
             loading = true
             result = "Testing..."
             scope.launch {
