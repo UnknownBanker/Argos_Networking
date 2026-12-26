@@ -212,36 +212,17 @@ fun WifiTab(
 
         val lastScanAtMillis = st.lastScanAtMillis
         val lastScanDurationMs = st.lastScanDurationMs
-        if (lastScanAtMillis != null && lastScanDurationMs != null) {
-            val durationSeconds = lastScanDurationMs / 1000.0
-            val durationLabel = if (durationSeconds < 1.0) {
-                "${lastScanDurationMs} ms"
-            } else {
-                String.format(java.util.Locale.US, "%.1f sec", durationSeconds)
-            }
-            val scanTime = java.text.SimpleDateFormat(
-                "dd MMM yyyy, hh:mm a", java.util.Locale.US
-            ).format(java.util.Date(lastScanAtMillis))
-            Spacer(Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Devices found: ${st.lastScanDeviceCount ?: 0}",
-                        style = MaterialTheme.typography.titleSmall)
-                    Text("Scan duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
-                    Text("Completed: $scanTime", style = MaterialTheme.typography.bodySmall)
-                    if (st.progressTotal > 0) {
-                        Text("Hosts checked: ${st.progressTotal}",
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+        val durationSeconds = (lastScanDurationMs ?: 0L) / 1000.0
+        val durationLabel = if ((lastScanDurationMs ?: 0L) < 1000L) {
+            "${lastScanDurationMs ?: 0} ms"
+        } else {
+            String.format(java.util.Locale.US, "%.1f sec", durationSeconds)
         }
-
+        val scanTime = lastScanAtMillis?.let {
+            java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.US)
+                .format(java.util.Date(it))
+        }
+        
         if (st.scanning) {
             TextButton(onClick = {
                 st.status = "Cancelling scan..."
@@ -272,25 +253,45 @@ fun WifiTab(
             val devicesWithPorts = devices.count { it.openPorts.isNotEmpty() }
             val devicesNeedingReview = devices.count { reviewablePorts(it).isNotEmpty() }
             val reviewPortTotal = devices.sumOf { reviewablePorts(it).size }
-            Card(
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.Top
             ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(6.dp))
-                    Text("Trusted: $trustedCount  ·  Untrusted: $untrustedCount  ·  Unknown: $unknownCount",
-                        style = MaterialTheme.typography.bodyMedium)
-                    Text("Devices with detected open ports: $devicesWithPorts of ${devices.size}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary)
-                    Text("Review indicators only — not confirmed vulnerabilities.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (lastScanAtMillis != null && lastScanDurationMs != null) {
+                    Card(modifier = Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Devices: ${st.lastScanDeviceCount ?: 0}",
+                                style = MaterialTheme.typography.titleSmall)
+                            Text("Duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
+                            Text("Completed: ${scanTime ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
+                            if (st.progressTotal > 0) {
+                                Text("Hosts checked: ${st.progressTotal}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                Card(modifier = Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                        Text("INVENTORY INSIGHTS", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(6.dp))
+                        Text("Trusted: $trustedCount  ·  Untrusted: $untrustedCount  ·  Unknown: $unknownCount",
+                            style = MaterialTheme.typography.bodyMedium)
+                        Text("Open ports: $devicesWithPorts of ${devices.size}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(4.dp))
+                        Text("Services to review: $reviewPortTotal across $devicesNeedingReview devices",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary)
+                        Text("Review indicators only — not confirmed vulnerabilities.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -374,6 +375,19 @@ fun WifiTab(
                 }
             } else {
                 visibleDevices.forEach { device -> DeviceCard(device) { inventoryRefresh++ } }
+            }
+        }
+
+        if (devices.isEmpty() && lastScanAtMillis != null && lastScanDurationMs != null) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("LAST SCAN SUMMARY", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text("Devices found: ${st.lastScanDeviceCount ?: 0}", style = MaterialTheme.typography.titleSmall)
+                    Text("Scan duration: $durationLabel", style = MaterialTheme.typography.bodySmall)
+                    Text("Completed: ${scanTime ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
+                    if (st.progressTotal > 0) Text("Hosts checked: ${st.progressTotal}", style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
 
