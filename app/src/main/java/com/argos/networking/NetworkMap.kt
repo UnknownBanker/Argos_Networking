@@ -346,8 +346,7 @@ fun NetworkMapScreen(devices: List<Device>) {
             Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", thisDeviceIcon)
         )
         stats.forEach { item ->
-            Card(Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+            Card(Modifier.weight(1f)) {
                 Column(Modifier.padding(12.dp)) {
                     AppIcon(item.third, null)
                     Spacer(Modifier.height(8.dp))
