@@ -124,8 +124,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         )
     } else rawRows
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -187,7 +186,7 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
     val markerColor = RefText
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("VLSM Summary:")
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card() {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.requiredSize(116.dp)) {
@@ -360,7 +359,7 @@ internal fun RefFlsmResults(output: String) {
                 "Last IP" to lastIp.ifBlank { "—" },
                 "Broadcast" to broadcast.ifBlank { "—" }
             )
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text("Net ${index + 1}")
