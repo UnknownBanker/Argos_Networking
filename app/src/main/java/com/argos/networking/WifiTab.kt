@@ -270,6 +270,11 @@ fun WifiTab(
                             Text("Devices", style = MaterialTheme.typography.bodySmall)
                             Text(durationLabel, style = MaterialTheme.typography.titleMedium)
                             Text("Duration", style = MaterialTheme.typography.bodySmall)
+                            scanTime?.let {
+                                Spacer(Modifier.height(4.dp))
+                                Text("Last scan: $it", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             Text("${st.lastScanHostsChecked ?: 0}", style = MaterialTheme.typography.titleMedium)
                             Text("Hosts checked", style = MaterialTheme.typography.bodySmall)
                         }
