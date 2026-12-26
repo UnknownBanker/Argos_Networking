@@ -60,6 +60,17 @@ fun SslTlsCheckerScreen() {
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Checking..." else "Check TLS Certificate") }
         Spacer(Modifier.height(10.dp))
-        ShareableResult("SSL / TLS Checker", result)
+        if (loading) {
+            ToolLoadingState("Checking TLS certificate and hostname...")
+        } else if (
+            result.startsWith("TLS check failed") ||
+            result.startsWith("Could not create HTTPS connection") ||
+            result.startsWith("The server did not present")
+        ) {
+            ToolErrorState("TLS certificate check failed", result)
+            ShareableResult("SSL / TLS Checker", result)
+        } else {
+            ShareableResult("SSL / TLS Checker", result)
+        }
     }
 }
