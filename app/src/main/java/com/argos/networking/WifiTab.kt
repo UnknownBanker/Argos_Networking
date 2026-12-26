@@ -388,55 +388,57 @@ fun WifiTab(
             Text("${devices.size} devices discovered", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = deviceQuery,
-                onValueChange = { deviceQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("Search name, IP, MAC or brand") }
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
-            ) {
-                listOf("All", "Gateway", "Open ports").forEach { option ->
-                    FilterChip(
-                        selected = deviceFilter == option,
-                        onClick = { deviceFilter = option },
-                        label = { Text(option) }
-                    )
+            if (showAllDevices) {
+                OutlinedTextField(
+                    value = deviceQuery,
+                    onValueChange = { deviceQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Search name, IP, MAC or brand") }
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("All", "Gateway", "Open ports").forEach { option ->
+                        FilterChip(
+                            selected = deviceFilter == option,
+                            onClick = { deviceFilter = option },
+                            label = { Text(option) }
+                        )
+                    }
                 }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text("TRUST STATUS", style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
-            ) {
-                listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
-                    FilterChip(
-                        selected = trustFilter == option,
-                        onClick = { trustFilter = option },
-                        label = { Text(option, maxLines = 1) }
-                    )
+                Spacer(Modifier.height(6.dp))
+                Text("TRUST STATUS", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+                ) {
+                    listOf("All", "Trusted", "Untrusted", "Unknown").forEach { option ->
+                        FilterChip(
+                            selected = trustFilter == option,
+                            onClick = { trustFilter = option },
+                            label = { Text(option, maxLines = 1) }
+                        )
+                    }
                 }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text("SORT BY", style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                listOf("IP" to "IP address", "Name" to "Device name", "Open ports" to "Open ports").forEach { (key, label) ->
-                    FilterChip(
-                        selected = deviceSort == key,
-                        onClick = { deviceSort = key },
-                        modifier = Modifier.weight(1f),
-                        label = { Text(label, maxLines = 1) }
-                    )
+                Spacer(Modifier.height(6.dp))
+                Text("SORT BY", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                    listOf("IP" to "IP address", "Name" to "Device name", "Open ports" to "Open ports").forEach { (key, label) ->
+                        FilterChip(
+                            selected = deviceSort == key,
+                            onClick = { deviceSort = key },
+                            modifier = Modifier.weight(1f),
+                            label = { Text(label, maxLines = 1) }
+                        )
+                    }
                 }
-            }
+                }
             val visibleDevices = remember(devices, deviceFilter, trustFilter, deviceQuery, deviceSort, inventoryRefresh) {
                 devices.filter { device ->
                     val profile = DeviceInventoryStore.load(ctx, device)
@@ -518,7 +520,7 @@ fun WifiTab(
                 title = { Text("Scan History") },
                 text = {
                     Text(if (lastScanAtMillis != null) {
-                        "Last scan: ${scanTime ?: "Available"}\\nDevices discovered: ${st.lastScanDeviceCount ?: devices.size}\\nDuration: $durationLabel\\nHosts checked: ${st.lastScanHostsChecked ?: 0}"
+                        "Last scan: ${scanTime ?: "Available"}\nDevices discovered: ${st.lastScanDeviceCount ?: devices.size}\nDuration: $durationLabel\nHosts checked: ${st.lastScanHostsChecked ?: 0}"
                     } else "No completed scan is available yet.")
                 },
                 confirmButton = {
