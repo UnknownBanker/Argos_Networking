@@ -315,7 +315,7 @@ fun WifiTab(
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("Last Scan · " + (scanTime ?: "Not scanned yet"),
+                Text("Last Scan · " + (if (lastScanAtMillis != null && android.text.format.DateUtils.isToday(lastScanAtMillis)) "Today" else scanTime ?: "Not scanned yet"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("${devices.size} Devices discovered", style = MaterialTheme.typography.titleMedium)
