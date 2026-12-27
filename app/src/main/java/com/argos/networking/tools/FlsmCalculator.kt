@@ -21,7 +21,7 @@ fun ReferenceFlsmScreen() {
     val prefixValue = prefix.toIntOrNull()
     val validPrefix = prefixValue != null && prefixValue in 0..30
     val validCount = count.toLongOrNull()?.let { it > 0 } == true
-    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("MAJOR IP ADDRESS", RefBlue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = address, ipAddressField = true, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IPv4 Address") }, placeholder = { Text("192.168.1.1") }, isError = address.isNotBlank() && !validAddress)
