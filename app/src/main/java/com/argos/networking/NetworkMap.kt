@@ -524,10 +524,10 @@ fun NetworkMapScreen(devices: List<Device>) {
         }
         "router" -> {
             if (gateway == null) Result("Router / gateway was not detected during the scan.")
-            else DeviceCard(gateway) { profileRefresh++ }
+            else DeviceCard(gateway, onProfileChanged = { profileRefresh++ })
         }
         else -> devices.firstOrNull { "d:" + it.ip == selected }?.let {
-            DeviceCard(it) { profileRefresh++ }
+            DeviceCard(it, onProfileChanged = { profileRefresh++ })
         }
     }
 }
