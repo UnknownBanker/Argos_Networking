@@ -124,6 +124,17 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         )
     } else rawRows
     val context = androidx.compose.ui.platform.LocalContext.current
+    val notation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
+    fun displayNumber(label: String, value: String): String {
+        val numericLabels = setOf("Block Size", "Network Bits", "Host Bits", "Required Hosts", "Available Space",
+            "Usable Hosts", "Total Hosts", "Total Addresses", "Addresses", "Possible Networks", "Network Space",
+            "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices")
+        if (label !in numericLabels || !value.matches(Regex("\\d+"))) return value
+        val number = value.toLongOrNull() ?: return value
+        val locale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
+        return java.text.NumberFormat.getIntegerInstance(locale).format(number)
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -151,7 +162,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(row.first, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(row.second, style = MaterialTheme.typography.bodyMedium)
+                            Text(displayNumber(row.first, row.second), style = MaterialTheme.typography.bodyMedium)
                         }
                         IconButton(
                             onClick = {
