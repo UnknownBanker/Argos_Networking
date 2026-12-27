@@ -160,7 +160,7 @@ fun WifiTab(
                 add("Signal Strength" to (lan.rssi?.let { "$it dBm" } ?: "Unavailable"))
             }
         }
-        Card(Modifier.fillMaxWidth()) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("CONNECTED NETWORK", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary)
@@ -213,7 +213,7 @@ fun WifiTab(
                     modifier = Modifier.weight(1f),
                     colors = CardDefaults.cardColors(
                         containerColor = if (!st.detailed) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant
+                        else MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -517,7 +517,8 @@ fun WifiTab(
                     deviceSort = "IP"
                     showAllDevices = true
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
