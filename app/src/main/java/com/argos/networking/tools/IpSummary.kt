@@ -31,7 +31,7 @@ fun ReferenceSummaryScreen() {
     var entry by remember { mutableStateOf("") }
     var networks by remember { mutableStateOf(listOf<String>()) }
     var output by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("Add IP Address", RefBlue)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = entry, ipAddressField = true, onValueChange = { entry = it; output = null }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.10") })
