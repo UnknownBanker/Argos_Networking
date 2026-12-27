@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.util.Locale
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun ReferenceSubnetScreen() {
@@ -23,6 +24,8 @@ fun ReferenceSubnetScreen() {
     val effectiveAddress = address.trim().ifBlank { "192.168.1.1" }
     val preview = if (validAddress && validPrefix) NetLogic.subnetInfo("$effectiveAddress/$prefix") else ""
     val values = refRows(preview).toMap()
+    val context = LocalContext.current
+    val numberLocale = if (context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE).getString("number_notation", "international") == "indian") Locale("en", "IN") else Locale.US
     val inputError = when {
         address.isNotBlank() && !validAddress -> "Enter a valid IPv4 address."
         prefixInput.isBlank() -> "Enter a prefix from 0 to 32."
@@ -82,15 +85,15 @@ fun ReferenceSubnetScreen() {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Network Bits")
-                        Text("$prefix")
+                        Text(NumberFormat.getIntegerInstance(numberLocale).format(prefix))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Host Bits")
-                        Text("${32 - prefix}")
+                        Text(NumberFormat.getIntegerInstance(numberLocale).format(32 - prefix))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Possible Networks")
-                        Text(NumberFormat.getIntegerInstance(Locale.US).format(1L shl prefix))
+                        Text(NumberFormat.getIntegerInstance(numberLocale).format(1L shl prefix))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Usable Hosts")
