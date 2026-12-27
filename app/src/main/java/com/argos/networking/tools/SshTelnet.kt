@@ -180,7 +180,7 @@ fun SshTelnetScreen() {
         }
         Spacer(Modifier.height(12.dp))
         Text("Terminal output", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Text(
                 output,
                 modifier = Modifier.fillMaxWidth().padding(12.dp),
