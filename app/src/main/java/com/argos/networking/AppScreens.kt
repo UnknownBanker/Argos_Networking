@@ -45,7 +45,7 @@ import kotlinx.coroutines.cancel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
-fun App(themeMode: String, numberNotation: String, onThemeModeChange: (String) -> Unit, onNumberNotationChange: (String) -> Unit) {
+fun App(themeMode: String, numberNotation: String, customIpKeypad: Boolean, onThemeModeChange: (String) -> Unit, onNumberNotationChange: (String) -> Unit, onCustomIpKeypadChange: (Boolean) -> Unit) {
     var screen by remember { mutableStateOf("home") }
     var backStack by remember { mutableStateOf(listOf("home")) }
     fun navigate(to: String) {
@@ -226,7 +226,7 @@ fun App(themeMode: String, numberNotation: String, onThemeModeChange: (String) -
                         MoreMenuCard("About Argos", "Learn about the app and its features", "info", "about") { navigate("about") }
                         MoreMenuCard("App Version", "View installed version information", "app_version", "app_version") { navigate("app_version") }
                     } else if (screen == "settings") {
-                        SettingsScreen(themeMode, onThemeModeChange, numberNotation, onNumberNotationChange)
+                        SettingsScreen(themeMode, onThemeModeChange, numberNotation, onNumberNotationChange, customIpKeypad, onCustomIpKeypadChange)
                     } else if (screen == "privacy_policy") {
                         PrivacyPolicyScreen()
                     } else if (screen == "feedback") {
@@ -355,7 +355,7 @@ fun App(themeMode: String, numberNotation: String, onThemeModeChange: (String) -
     }
 
 @Composable
-fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit, numberNotation: String, onNumberNotationChange: (String) -> Unit) {
+fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit, numberNotation: String, onNumberNotationChange: (String) -> Unit, customIpKeypad: Boolean, onCustomIpKeypadChange: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(4.dp))
@@ -418,6 +418,26 @@ fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit, numbe
                         label = { Text("Indian · 12,34,567") }
                     )
                 }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("INPUT PREFERENCES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Custom IP Keypad", style = MaterialTheme.typography.titleMedium)
+                    Text("Show an on-screen IPv4 keypad in supported IP address fields.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = customIpKeypad, onCheckedChange = onCustomIpKeypadChange)
             }
         }
     }
