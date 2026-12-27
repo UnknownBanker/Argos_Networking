@@ -150,7 +150,7 @@ private fun appIconVector(name: String): ImageVector = when (name) {
     "alt_route", "route" -> Icons.Outlined.Route
     "language" -> Icons.Outlined.Language
     "lock" -> Icons.Outlined.Lock
-    "security", "health_and_safety" -> Icons.Outlined.Security
+    "security", "health_and_safety", "privacy_tip" -> Icons.Outlined.Security
     "wifi" -> Icons.Outlined.Wifi
     "history" -> Icons.Outlined.History
     "speed" -> Icons.Outlined.Speed
@@ -169,7 +169,7 @@ private fun appIconVector(name: String): ImageVector = when (name) {
     "share" -> Icons.Outlined.Share
     "delete" -> Icons.Outlined.Delete
     "download" -> Icons.Outlined.Download
-    "info" -> Icons.Outlined.Info
+    "info", "feedback", "app_version" -> Icons.Outlined.Info
     "warning" -> Icons.Outlined.Warning
     "check_circle" -> Icons.Outlined.CheckCircle
     "error" -> Icons.Outlined.Error
