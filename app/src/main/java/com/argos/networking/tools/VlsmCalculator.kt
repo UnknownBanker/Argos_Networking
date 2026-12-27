@@ -68,7 +68,7 @@ fun ReferenceVlsmScreen() {
                                 AppIcon("sort", "Sort by hosts")
                             }
                             IconButton(onClick = { requirements = emptyList(); output = null }) {
-                                AppIcon("delete_sweep", "Clear requirements")
+                                AppIcon("delete", "Clear requirements")
                             }
                         }
                     }
@@ -98,12 +98,12 @@ fun ReferenceVlsmScreen() {
                     },
                     enabled = valid,
                     modifier = Modifier.weight(1f)
-                ) { AppIcon("save", "Save VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Save Plan") }
+                ) { AppIcon("download", "Save VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Save Plan") }
                 OutlinedButton(
                     onClick = { showSavedPlans = true },
                     enabled = savedPlans.isNotEmpty(),
                     modifier = Modifier.weight(1f)
-                ) { AppIcon("folder_open", "Load saved VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Saved Plans (\${savedPlans.size})") }
+                ) { AppIcon("history", "Load saved VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Saved Plans (\${savedPlans.size})") }
             }
             RefLabel("GROWTH ALLOWANCE", RefBlue)
             Text("Reserve additional capacity for future host growth.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
