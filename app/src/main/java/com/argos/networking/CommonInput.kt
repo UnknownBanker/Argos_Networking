@@ -128,8 +128,9 @@ internal fun OutlinedTextField(
                                     "⌫" -> value.dropLast(1)
                                     "." -> if (value.count { it == '.' } < 3 && !value.endsWith(".")) value + "." else value
                                     else -> {
-                                        val octets = value.split(".")
-                                        if (octets.lastOrNull()?.length ?: 0 >= 3 || value.length >= 15) value
+                                        val currentOctet = value.substringAfterLast(".")
+                                        val candidate = (currentOctet + key).toIntOrNull()
+                                        if (currentOctet.length >= 3 || candidate == null || candidate > 255 || value.length >= 15) value
                                         else value + key
                                     }
                                 }
@@ -142,7 +143,7 @@ internal fun OutlinedTextField(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { onValueChange(""); focusManager.clearFocus(force = true) }) { Text("Clear") }
-                TextButton(onClick = { focusManager.clearFocus(force = true) }) { Text("Done") }
+                TextButton(onClick = { focusManager.clearFocus(force = true); keyboardController?.hide() }) { Text("Done") }
             }
         }
     }
