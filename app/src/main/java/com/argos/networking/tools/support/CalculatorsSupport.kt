@@ -196,6 +196,10 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
     val trackColor = MaterialTheme.colorScheme.surface
     val progressBrush = Brush.sweepGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary))
     val markerColor = RefText
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val notation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
+    val numberLocale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("VLSM Summary:")
         Card() {
@@ -228,9 +232,9 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
                     "Major IP address" to "$address/$prefix",
                     "Major Network" to "${NetLogic.fmt(network)}/$prefix",
                     "Subnet Mask" to NetLogic.fmt(mask),
-                    "Major Network Space" to java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(networkSpace),
+                    "Major Network Space" to java.text.NumberFormat.getIntegerInstance(numberLocale).format(networkSpace),
                     "Subnets Required" to requirements.size.toString(),
-                    "Total Space Required" to java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(requiredSpace)
+                    "Total Space Required" to java.text.NumberFormat.getIntegerInstance(numberLocale).format(requiredSpace)
                 )
                 rows.forEachIndexed { index, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
