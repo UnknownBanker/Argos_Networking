@@ -371,7 +371,7 @@ fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit) {
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AppIcon(when (themeMode) { "dark" -> "dark_mode"; "light" -> "light_mode"; else -> "settings_brightness" }, "Appearance")
+                    AppIcon(when (themeMode) { "dark" -> "dark_mode"; "light" -> "light_mode"; else -> "light_mode" }, "Appearance")
                     Column(Modifier.weight(1f)) {
                         Text(when (themeMode) { "dark" -> "Dark Mode"; "light" -> "Light Mode"; else -> "System Default" }, style = MaterialTheme.typography.titleMedium)
                         Text("Choose how Argos follows your display preference.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
