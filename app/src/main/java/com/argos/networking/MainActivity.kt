@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
                 WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkMode
             }
             ArgosTheme(darkMode = darkMode) {
-                App(darkMode, themeMode) { mode -> themeMode = mode; prefs.edit { putString("theme_mode", mode); putBoolean("dark_mode", mode == "dark") } }
+                App(themeMode) { mode -> themeMode = mode; prefs.edit { putString("theme_mode", mode); putBoolean("dark_mode", mode == "dark") } }
             }
         }
     }
