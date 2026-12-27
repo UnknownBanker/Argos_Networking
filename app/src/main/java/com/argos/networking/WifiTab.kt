@@ -485,7 +485,7 @@ fun WifiTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (visibleDevices.isEmpty()) {
-                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Text(
                         "No matching devices. Try another search or filter.",
                         modifier = Modifier.padding(14.dp),
@@ -552,7 +552,8 @@ fun WifiTab(
                     trustFilter = "All"
                     showAllDevices = true
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
