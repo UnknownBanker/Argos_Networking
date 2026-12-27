@@ -41,7 +41,7 @@ class BtUi {
 
 @Composable
 fun BtCard(d: BtDevice) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(12.dp)) {
 
             Text(
