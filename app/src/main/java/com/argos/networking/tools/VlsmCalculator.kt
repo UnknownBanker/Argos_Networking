@@ -38,7 +38,7 @@ fun ReferenceVlsmScreen() {
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cidrWidth = (maxWidth - 28.dp) / 5f
-        Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val addSubnet = {
                 if (hostEntry.toLongOrNull()?.let { it > 0 } == true) {
                     requirements = requirements + hostEntry
