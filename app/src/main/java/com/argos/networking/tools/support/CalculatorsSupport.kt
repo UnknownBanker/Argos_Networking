@@ -123,6 +123,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
             "Broadcast" to NetLogic.fmt(broadcast)
         )
     } else rawRows
+    val context = androidx.compose.ui.platform.LocalContext.current
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -130,7 +131,6 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            val context = androidx.compose.ui.platform.LocalContext.current
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {
                     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
@@ -139,28 +139,32 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
                     }
                     context.startActivity(android.content.Intent.createChooser(intent, "Share $title"))
                 }) { AppIcon("share", "Share $title") }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(title)
-                }
-                Spacer(Modifier.width(40.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(title) }
+                IconButton(onClick = {
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText(title, value))
+                }) { AppIcon("content_copy", "Copy all results") }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
             rows.forEachIndexed { index, row ->
                 Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 6.dp)) {
-                    val binaryRow = row.first in setOf("IP (binary)", "Subnet Mask (binary)", "Wildcard (binary)", "Summary (binary)")
-                    if (binaryRow) {
-                        Text(row.second,
-                            modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                    } else {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(row.first, modifier = Modifier.weight(1f))
-                            Text(row.second)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(row.first, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(row.second, style = MaterialTheme.typography.bodyMedium)
                         }
+                        IconButton(
+                            onClick = {
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText(row.first, row.second))
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) { AppIcon("content_copy", "Copy ${row.first}") }
                     }
                     val primaryBeforeBinary = row.first in setOf("IP Address", "Subnet Mask", "Wildcard Mask", "Summary Address") &&
                         rows.getOrNull(index + 1)?.first in setOf("IP (binary)", "Subnet Mask (binary)", "Wildcard (binary)")
                     if (!compact && index < rows.lastIndex && !primaryBeforeBinary) {
-                        Spacer(Modifier.height(7.dp))
+                        Spacer(Modifier.height(5.dp))
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
@@ -168,12 +172,6 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
         }
     }
 }
-
-
-
-
-
-
 
 @Composable
 internal fun RefVlsmSummary(address: String, prefixText: String, requirements: List<String>) {
