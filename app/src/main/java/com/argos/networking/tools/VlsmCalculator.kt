@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +21,10 @@ fun ReferenceVlsmScreen() {
     var requirements by remember { mutableStateOf(listOf<String>()) }
     var growthPercent by remember { mutableIntStateOf(0) }
     var output by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val savedPrefs = remember { context.getSharedPreferences("argos_vlsm_plans", android.content.Context.MODE_PRIVATE) }
+    var savedPlans by remember { mutableStateOf(savedPrefs.getStringSet("plans", emptySet()).orEmpty().toList().sorted()) }
+    var showSavedPlans by remember { mutableStateOf(false) }
     val validNetwork = NetLogic.parseIp(address.trim()) != null &&
         prefix.toIntOrNull()?.let { it in 0..30 } == true
     val validRequirements = requirements.isNotEmpty() &&
@@ -83,6 +88,23 @@ fun ReferenceVlsmScreen() {
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        val nextNumber = savedPlans.size + 1
+                        val plan = listOf("Plan $nextNumber", address.trim(), prefix, growthPercent.toString(), requirements.joinToString(",")).joinToString("|")
+                        savedPlans = (savedPlans + plan).distinct().sorted()
+                        savedPrefs.edit().putStringSet("plans", savedPlans.toSet()).apply()
+                    },
+                    enabled = valid,
+                    modifier = Modifier.weight(1f)
+                ) { AppIcon("save", "Save VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Save Plan") }
+                OutlinedButton(
+                    onClick = { showSavedPlans = true },
+                    enabled = savedPlans.isNotEmpty(),
+                    modifier = Modifier.weight(1f)
+                ) { AppIcon("folder_open", "Load saved VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Saved Plans (\${savedPlans.size})") }
+            }
             RefLabel("GROWTH ALLOWANCE", RefBlue)
             Text("Reserve additional capacity for future host growth.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -106,6 +128,44 @@ fun ReferenceVlsmScreen() {
                 { output = NetLogic.vlsm("$address/$prefix", effectiveRequirements.joinToString(",")) },
                 enabled = valid
             )
+            if (showSavedPlans) {
+                AlertDialog(
+                    onDismissRequest = { showSavedPlans = false },
+                    title = { Text("Saved VLSM Plans") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            savedPlans.forEach { saved ->
+                                val fields = saved.split("|")
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(
+                                        onClick = {
+                                            if (fields.size == 5) {
+                                                address = fields[1]
+                                                prefix = fields[2]
+                                                growthPercent = fields[3].toIntOrNull() ?: 0
+                                                requirements = fields[4].split(",").filter { it.isNotBlank() }
+                                                output = null
+                                            }
+                                            showSavedPlans = false
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+                                            Text(fields.firstOrNull().orEmpty())
+                                            Text(fields.getOrNull(1)?.let { "$it/\${fields.getOrNull(2).orEmpty()}" }.orEmpty(), style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                    IconButton(onClick = {
+                                        savedPlans = savedPlans.filterNot { it == saved }
+                                        savedPrefs.edit().putStringSet("plans", savedPlans.toSet()).apply()
+                                    }) { AppIcon("delete", "Delete saved plan") }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showSavedPlans = false }) { Text("Close") } }
+                )
+            }
             output?.let { result ->
                 if (result.startsWith("ERROR:") || result.startsWith("Invalid") || result.startsWith("Enter ") || result.startsWith("Each ")) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
