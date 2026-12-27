@@ -43,7 +43,7 @@ fun WifiTab(
     ) {
         Column {
             Text("ARGOS", style = MaterialTheme.typography.titleLarge)
-            Text("NETWORK SECURITY", style = MaterialTheme.typography.labelSmall,
+            Text("NETWORK SCAN", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (lan != null) {
