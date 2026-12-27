@@ -77,7 +77,7 @@ fun NetworkQualityMonitorScreen() {
         Text("RECENT SAMPLES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         if (samples.isEmpty()) ToolEmptyState("No samples yet.", "Start monitoring to collect connection-quality data.")
         samples.forEachIndexed { index, sample ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("#${index + 1} · " + SimpleDateFormat("hh:mm:ss a", java.util.Locale.US).format(Date(sample.checkedAt)), style = MaterialTheme.typography.bodySmall)
                     Text(sample.latencyMs?.let { "$it ms" } ?: "No response", color = if (sample.latencyMs == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)
