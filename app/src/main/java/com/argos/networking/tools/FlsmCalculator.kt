@@ -24,7 +24,7 @@ fun ReferenceFlsmScreen() {
     Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("MAJOR IP ADDRESS", RefBlue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IPv4 Address") }, placeholder = { Text("192.168.1.1") }, isError = address.isNotBlank() && !validAddress)
+            OutlinedTextField(value = address, ipAddressField = true, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IPv4 Address") }, placeholder = { Text("192.168.1.1") }, isError = address.isNotBlank() && !validAddress)
             Text("/")
             OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("0-30") }, isError = !validPrefix)
         }
