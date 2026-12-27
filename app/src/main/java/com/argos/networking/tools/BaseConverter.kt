@@ -66,7 +66,7 @@ fun ReferenceBaseScreen() {
         decimal = rows["Decimal (10)"].orEmpty()
         hex = rows["Hex (16)"].orEmpty()
     }
-    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TabRow(selectedTabIndex = tab) {
             Tab(tab == 0, { tab = 0 }, icon = { Text("⇄") }, text = { Text("Base Converter") })
             Tab(tab == 1, { tab = 1 }, icon = { Text("⇄") }, text = { Text("IP to Binary") })
