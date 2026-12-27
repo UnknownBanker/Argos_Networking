@@ -16,6 +16,7 @@ fun ReferenceClassScreen() {
         RefLabel("IP ADDRESS", RefBlue)
         OutlinedTextField(
             value = address,
+            ipAddressField = true,
             onValueChange = { address = it; output = null },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
