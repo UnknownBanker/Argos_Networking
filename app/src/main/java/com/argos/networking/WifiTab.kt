@@ -55,8 +55,8 @@ fun WifiTab(
             }
         }
         if (showScannerControls) {
-            IconButton(onClick = { showScanHelp = true }) {
-                AppIcon("info", "Network scan information")
+            IconButton(onClick = { showAllDevices = true }) {
+                AppIcon("search", "Search connected devices")
             }
         }
     }
@@ -162,8 +162,20 @@ fun WifiTab(
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("CONNECTED NETWORK", style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text("CONNECTED NETWORK", style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    IconButton(
+                        onClick = { showScanHelp = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        AppIcon("info", "Network scan information")
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(lan.ssid?.takeIf { it.isNotBlank() } ?: lan.type,
                     style = MaterialTheme.typography.titleLarge)
