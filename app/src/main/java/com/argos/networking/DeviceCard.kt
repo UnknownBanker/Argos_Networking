@@ -52,7 +52,7 @@ fun DeviceCard(d: Device, onProfileChanged: () -> Unit = {}, compact: Boolean = 
     val profileKey = remember(d.mac, d.ip) { DeviceInventoryStore.key(d) }
     var profile by remember(profileKey) { mutableStateOf(DeviceInventoryStore.load(ctx, d)) }
     var detailsOpen by remember { mutableStateOf(false) }
-    Card(onClick = { detailsOpen = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Card(onClick = { detailsOpen = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(horizontal = if (compact) 12.dp else 10.dp, vertical = if (compact) 10.dp else 8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
