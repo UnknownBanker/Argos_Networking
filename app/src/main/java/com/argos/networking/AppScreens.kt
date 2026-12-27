@@ -399,7 +399,7 @@ private fun MoreMenuCard(title: String, subtitle: String, icon: String, contentD
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 3.dp)
     ) {
         Row(
@@ -741,12 +741,7 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
             }
             if (activeLocalNet != null) {
                 Spacer(Modifier.height(12.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Text(
                             "LOCAL NETWORK",
                             style = MaterialTheme.typography.labelSmall,
@@ -798,7 +793,6 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
                                 info?.frequency?.takeIf { it > 0 }?.let { "$it MHz" } ?: "Unavailable"
                             )
                         }
-                    }
                 }
             }
         }
