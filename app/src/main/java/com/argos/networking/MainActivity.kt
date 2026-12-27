@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.core.content.edit
 import androidx.compose.runtime.*
+import androidx.compose.foundation.isSystemInDarkTheme
 
 class MainActivity : ComponentActivity() {
     override fun onDestroy() {
@@ -19,12 +20,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val prefs = getSharedPreferences("argos_settings", MODE_PRIVATE)
         setContent {
-            var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode", false)) }
+            var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", if (prefs.getBoolean("dark_mode", false)) "dark" else "light") ?: "system") }
+            val systemDarkMode = isSystemInDarkTheme()
+            val darkMode = when (themeMode) { "dark" -> true; "light" -> false; else -> systemDarkMode }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkMode
             }
             ArgosTheme(darkMode = darkMode) {
-                App(darkMode) { darkMode = it; prefs.edit { putBoolean("dark_mode", it) } }
+                App(darkMode, themeMode) { mode -> themeMode = mode; prefs.edit { putString("theme_mode", mode); putBoolean("dark_mode", mode == "dark") } }
             }
         }
     }
