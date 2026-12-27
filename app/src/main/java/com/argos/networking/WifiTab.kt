@@ -226,7 +226,7 @@ fun WifiTab(
                     modifier = Modifier.weight(1f),
                     colors = CardDefaults.cardColors(
                         containerColor = if (st.detailed) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant
+                        else MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -397,7 +397,7 @@ fun WifiTab(
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         if (devices.isEmpty()) {
-            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Text(
                     "No devices discovered yet. Start a network scan to find connected devices.",
                     modifier = Modifier.padding(14.dp),
@@ -533,7 +533,8 @@ fun WifiTab(
                     trustFilter = "Unknown"
                     showAllDevices = true
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
