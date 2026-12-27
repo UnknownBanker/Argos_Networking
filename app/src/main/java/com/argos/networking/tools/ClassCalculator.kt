@@ -12,7 +12,7 @@ fun ReferenceClassScreen() {
     var address by remember { mutableStateOf("") }
     var output by remember { mutableStateOf<String?>(null) }
     val validAddress = NetLogic.parseIp(address.trim()) != null
-    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("IP ADDRESS", RefBlue)
         OutlinedTextField(
             value = address,
