@@ -45,7 +45,7 @@ import kotlinx.coroutines.cancel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
-fun App(themeMode: String, onThemeModeChange: (String) -> Unit) {
+fun App(themeMode: String, numberNotation: String, onThemeModeChange: (String) -> Unit, onNumberNotationChange: (String) -> Unit) {
     var screen by remember { mutableStateOf("home") }
     var backStack by remember { mutableStateOf(listOf("home")) }
     fun navigate(to: String) {
@@ -226,7 +226,7 @@ fun App(themeMode: String, onThemeModeChange: (String) -> Unit) {
                         MoreMenuCard("About Argos", "Learn about the app and its features", "info", "about") { navigate("about") }
                         MoreMenuCard("App Version", "View installed version information", "app_version", "app_version") { navigate("app_version") }
                     } else if (screen == "settings") {
-                        SettingsScreen(themeMode, onThemeModeChange)
+                        SettingsScreen(themeMode, onThemeModeChange, numberNotation, onNumberNotationChange)
                     } else if (screen == "privacy_policy") {
                         PrivacyPolicyScreen()
                     } else if (screen == "feedback") {
@@ -355,7 +355,7 @@ fun App(themeMode: String, onThemeModeChange: (String) -> Unit) {
     }
 
 @Composable
-fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit) {
+fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit, numberNotation: String, onNumberNotationChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(4.dp))
@@ -395,6 +395,31 @@ fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(Modifier.height(20.dp))
+        Text("NUMBER NOTATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Choose how large numeric values are grouped.")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = numberNotation == "international",
+                        onClick = { onNumberNotationChange("international") },
+                        label = { Text("International · 1,234,567") }
+                    )
+                    FilterChip(
+                        selected = numberNotation == "indian",
+                        onClick = { onNumberNotationChange("indian") },
+                        label = { Text("Indian · 12,34,567") }
+                    )
+                }
+            }
+        }
     }
 }
 
