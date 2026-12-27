@@ -35,6 +35,7 @@ fun ReferenceSubnetScreen() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = address,
+                ipAddressField = true,
                 onValueChange = { address = it; output = null },
                 modifier = Modifier.weight(4f),
                 singleLine = true,
