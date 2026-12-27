@@ -45,7 +45,7 @@ import kotlinx.coroutines.cancel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
-fun App(darkMode: Boolean, themeMode: String, onThemeModeChange: (String) -> Unit) {
+fun App(themeMode: String, onThemeModeChange: (String) -> Unit) {
     var screen by remember { mutableStateOf("home") }
     var backStack by remember { mutableStateOf(listOf("home")) }
     fun navigate(to: String) {
