@@ -49,7 +49,7 @@ fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit) {
     val reviewCount = findingsByDevice.values.sumOf { list -> list.count { it.level == "Review" } }
     val affectedCount = findingsByDevice.count { it.value.isNotEmpty() }
 
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant)) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = colors.surface)) {
         Column(Modifier.padding(14.dp)) {
             Text("Latest scan overview", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(10.dp))
