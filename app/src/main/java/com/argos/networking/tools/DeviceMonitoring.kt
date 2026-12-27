@@ -245,7 +245,7 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
         Spacer(Modifier.height(4.dp))
         Text("Track selected devices on the current local network. Checks run while this screen is open.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column { Text("WATCHED", style = MaterialTheme.typography.labelSmall); Text(watched.size.toString(), style = MaterialTheme.typography.headlineSmall) }
                 Column { Text("ONLINE", style = MaterialTheme.typography.labelSmall); Text(onlineCount.toString(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary) }
@@ -293,7 +293,7 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (item.status == "Offline") MaterialTheme.colorScheme.error.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = if (item.status == "Offline") MaterialTheme.colorScheme.error.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface
                 )
             ) {
                 Column(Modifier.padding(12.dp)) {
@@ -326,13 +326,13 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
         val recentChanges = events.count { it.kind == "device_added" || it.kind == "device_missing" }
         val latencySamples = events.count { it.kind == "latency" }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(10.dp)) {
                     Text("DEVICE CHANGES", style = MaterialTheme.typography.labelSmall)
                     Text(recentChanges.toString(), style = MaterialTheme.typography.headlineSmall)
                 }
             }
-            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(10.dp)) {
                     Text("LATENCY SAMPLES", style = MaterialTheme.typography.labelSmall)
                     Text(latencySamples.toString(), style = MaterialTheme.typography.headlineSmall)
