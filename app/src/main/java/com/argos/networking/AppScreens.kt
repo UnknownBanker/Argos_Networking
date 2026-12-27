@@ -948,7 +948,7 @@ fun QuickToolCard(title: String, subtitle: String, modifier: Modifier, onClick: 
         onClick = onClick,
         modifier = modifier.heightIn(min = 132.dp),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
