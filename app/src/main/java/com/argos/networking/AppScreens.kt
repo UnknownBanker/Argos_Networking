@@ -45,7 +45,7 @@ import kotlinx.coroutines.cancel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
-fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
+fun App(darkMode: Boolean, themeMode: String, onThemeModeChange: (String) -> Unit) {
     var screen by remember { mutableStateOf("home") }
     var backStack by remember { mutableStateOf(listOf("home")) }
     fun navigate(to: String) {
@@ -226,7 +226,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         MoreMenuCard("About Argos", "Learn about the app and its features", "info", "about") { navigate("about") }
                         MoreMenuCard("App Version", "View installed version information", "app_version", "app_version") { navigate("app_version") }
                     } else if (screen == "settings") {
-                        SettingsScreen(darkMode, onDarkModeChange)
+                        SettingsScreen(themeMode, onThemeModeChange)
                     } else if (screen == "privacy_policy") {
                         PrivacyPolicyScreen()
                     } else if (screen == "feedback") {
@@ -355,7 +355,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     }
 
 @Composable
-fun SettingsScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
+fun SettingsScreen(themeMode: String, onThemeModeChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(4.dp))
@@ -369,22 +369,29 @@ fun SettingsScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                AppIcon(if (darkMode) "dark_mode" else "light_mode", "Appearance")
-                Column(Modifier.weight(1f)) {
-                    Text(if (darkMode) "Dark Mode" else "Light Mode", style = MaterialTheme.typography.titleMedium)
-                    Text("Choose the app appearance.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AppIcon(when (themeMode) { "dark" -> "dark_mode"; "light" -> "light_mode"; else -> "settings_brightness" }, "Appearance")
+                    Column(Modifier.weight(1f)) {
+                        Text(when (themeMode) { "dark" -> "Dark Mode"; "light" -> "Light Mode"; else -> "System Default" }, style = MaterialTheme.typography.titleMedium)
+                        Text("Choose how Argos follows your display preference.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-                Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEach { (mode, label) ->
+                        FilterChip(
+                            selected = themeMode == mode,
+                            onClick = { onThemeModeChange(mode) },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Your appearance preference is applied across the app.",
+            "System mode automatically follows your device appearance. Light and Dark remain fixed until changed.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
