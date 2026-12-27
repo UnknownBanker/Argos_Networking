@@ -48,7 +48,7 @@ fun ReferenceVlsmScreen() {
             }
             RefLabel("MAJOR IP ADDRESS", RefBlue)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = address, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IPv4 Address") }, placeholder = { Text("192.168.1.1") })
+                OutlinedTextField(value = address, ipAddressField = true, onValueChange = { address = it; output = null }, modifier = Modifier.weight(4f), singleLine = true, label = { Text("IPv4 Address") }, placeholder = { Text("192.168.1.1") })
                 Text("/")
                 OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit).take(2); output = null }, modifier = Modifier.width(cidrWidth), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("CIDR") }, placeholder = { Text("0-30") }, isError = prefix.isNotBlank() && prefix.toIntOrNull()?.let { it !in 0..30 } != false)
             }
