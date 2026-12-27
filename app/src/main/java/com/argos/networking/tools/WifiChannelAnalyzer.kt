@@ -117,7 +117,7 @@ fun WifiChannelAnalyzerScreen() {
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(Modifier.padding(12.dp)) {
