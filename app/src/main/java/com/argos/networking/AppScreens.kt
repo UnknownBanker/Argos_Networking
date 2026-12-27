@@ -173,24 +173,6 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     )
                 }
             }
-        }, topBar = {
-            if (screen != "network_scan") {
-            TopAppBar(
-                navigationIcon = {
-                    if (screen in setOf("settings", "privacy_policy", "feedback", "about", "app_version")) {
-                        IconButton(onClick = { goBack() }) {
-                            AppIcon("arrow_back", "Back")
-                        }
-                    }
-                },
-                title = { val label = when (screen) { "home" -> "Dashboard"; "devices_home" -> "IP Address Lookup"; "tools_home" -> "Tools"; "more_home" -> "More"; "network_scan" -> "Network Scan"; "tethering" -> "Tethering"; "connectivity" -> "Connectivity"; "hub_discovery" -> "Network Discovery"; "hub_diagnostics" -> "Network Diagnostics"; "hub_monitoring" -> "Monitoring & Security"; "hub_network_tools" -> "Network Utilities"; "hub_ip" -> "IP & Subnet Tools"; "subnet" -> "Subnetting Calculator"; "map" -> "Network Map"; "history" -> "Scan History"; else -> items.firstOrNull { it.first == screen }?.second ?: "Argos" }; Text(label, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface),
-                actions = {
-                    IconButton(onClick = {}) {
-                        AppIcon("search", "Search")
-                    }
-                })
-            }
         }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).then(if (screen == "connectivity") Modifier else Modifier.pullRefresh(pullRefreshState))) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -198,6 +180,22 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     if (screen in screensWithIndependentVerticalScroll) Modifier
                     else Modifier.verticalScroll(rememberScrollState())
                 )) {
+                    if (screen != "network_scan") {
+                        Row(
+                            Modifier.fillMaxWidth().height(40.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            if (screen in setOf("settings", "privacy_policy", "feedback", "about", "app_version")) {
+                                IconButton(onClick = { goBack() }, modifier = Modifier.size(32.dp)) {
+                                    AppIcon("arrow_back", "Back")
+                                }
+                            } else {
+                                Spacer(Modifier.size(32.dp))
+                            }
+                            Spacer(Modifier.weight(1f))
+                            AppIcon("search", "Search")
+                        }
+                    }
                     key(screenResetKey) {
                     if (screen == "devices_home") {
                         IpAddressLookupScreen()
