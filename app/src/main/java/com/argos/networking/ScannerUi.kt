@@ -372,7 +372,7 @@ fun ScannerScreen(
                         colors = androidx.compose.material3.CardDefaults.cardColors(
                             containerColor = if (tab == sectionIndex + 1)
                                 MaterialTheme.colorScheme.secondaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant
+                            else MaterialTheme.colorScheme.surface
                         )
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
