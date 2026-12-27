@@ -413,7 +413,7 @@ fun NetworkMapScreen(devices: List<Device>) {
     Spacer(Modifier.height(10.dp))
 
     Column(Modifier.fillMaxWidth()) {
-        Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 NetworkMapNode("Internet", "Upstream network reference", "public",
                     colors.secondaryContainer) { selected = "internet" }
