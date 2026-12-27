@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val prefs = getSharedPreferences("argos_settings", MODE_PRIVATE)
         setContent {
-            var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", if (prefs.getBoolean("dark_mode", false)) "dark" else "light") ?: "system") }
+            var themeMode by remember { mutableStateOf(prefs.getString("theme_mode", if (prefs.contains("dark_mode")) { if (prefs.getBoolean("dark_mode", false)) "dark" else "light" } else "system") ?: "system") }
             val systemDarkMode = isSystemInDarkTheme()
             val darkMode = when (themeMode) { "dark" -> true; "light" -> false; else -> systemDarkMode }
             SideEffect {
