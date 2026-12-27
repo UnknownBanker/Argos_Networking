@@ -298,7 +298,7 @@ fun App(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             hubTools
                         ) { navigate(it) }
                     } else if (screen != "home") {
-                        Card(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier)) {
+                        Column(Modifier.fillMaxWidth().then(if (screen == "connectivity") Modifier.weight(1f) else Modifier)) {
                             Column((if (screen == "connectivity") Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(if (screen in setOf("subnet", "class", "base", "flsm", "vlsm", "summary", "ip_list")) 0.dp else 16.dp)) {
                                 when (screen) {
                         "home" -> HomeScreen(devices, { devices = it }) { navigate(it) }
