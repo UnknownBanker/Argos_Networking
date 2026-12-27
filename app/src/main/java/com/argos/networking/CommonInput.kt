@@ -2,16 +2,23 @@ package com.argos.networking
 
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
@@ -30,6 +37,7 @@ internal fun OutlinedTextField(
     enabled: Boolean = true,
     readOnly: Boolean = false,
     clearable: Boolean = true,
+    ipAddressField: Boolean = false,
     removeTrailingIconSpace: Boolean = false,
     textStyle: TextStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
     label: (@Composable () -> Unit)? = null,
@@ -59,13 +67,15 @@ internal fun OutlinedTextField(
     val focused by fieldInteraction.collectIsFocusedAsState()
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val context = LocalContext.current
+    val customKeypadEnabled = ipAddressField && context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE).getBoolean("custom_ip_keypad", false)
 
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.heightIn(min = 56.dp),
         enabled = enabled,
-        readOnly = readOnly,
+        readOnly = readOnly || customKeypadEnabled,
         textStyle = textStyle,
         label = label,
         placeholder = placeholder?.let { content ->
@@ -106,4 +116,34 @@ internal fun OutlinedTextField(
         shape = shape,
         colors = colors
     )
+    if (customKeypadEnabled && focused && enabled) {
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫")
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            keys.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    row.forEach { key ->
+                        TextButton(
+                            onClick = {
+                                val next = when (key) {
+                                    "⌫" -> value.dropLast(1)
+                                    "." -> if (value.count { it == '.' } < 3 && !value.endsWith(".")) value + "." else value
+                                    else -> {
+                                        val octets = value.split(".")
+                                        if (octets.lastOrNull()?.length ?: 0 >= 3 || value.length >= 15) value
+                                        else value + key
+                                    }
+                                }
+                                onValueChange(next)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(key) }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { onValueChange(""); focusManager.clearFocus(force = true) }) { Text("Clear") }
+                TextButton(onClick = { focusManager.clearFocus(force = true) }) { Text("Done") }
+            }
+        }
+    }
 }
