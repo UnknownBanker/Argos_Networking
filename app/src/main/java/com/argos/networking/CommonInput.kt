@@ -126,7 +126,7 @@ internal fun OutlinedTextField(
                             onClick = {
                                 val next = when (key) {
                                     "⌫" -> value.dropLast(1)
-                                    "." -> if (value.count { it == '.' } < 3 && !value.endsWith(".")) value + "." else value
+                                    "." -> if (value.isNotBlank() && value.count { it == '.' } < 3 && !value.endsWith(".")) value + "." else value
                                     else -> {
                                         val currentOctet = value.substringAfterLast(".")
                                         val candidate = (currentOctet + key).toIntOrNull()
