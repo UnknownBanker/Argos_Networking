@@ -169,7 +169,7 @@ fun WifiSecurityCheckerScreen() {
                 Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
                     containerColor = if (assessment.isRisky) MaterialTheme.colorScheme.errorContainer
-                    else MaterialTheme.colorScheme.surfaceVariant
+                    else MaterialTheme.colorScheme.surface
                 )
             ) {
                 Column(Modifier.padding(14.dp)) {
