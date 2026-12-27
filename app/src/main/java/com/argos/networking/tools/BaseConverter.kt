@@ -93,7 +93,7 @@ fun ReferenceBaseScreen() {
         } else {
             RefLabel("IP TO BINARY CONVERSION", RefBlue)
             RefLabel("IP Address", RefBlue)
-            OutlinedTextField(value = ip, onValueChange = { ip = it.take(15) }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = ip.isBlank(), label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.20") })
+            OutlinedTextField(value = ip, ipAddressField = true, onValueChange = { ip = it.take(15) }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = ip.isBlank(), label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.10.20") })
             if (ip.isBlank()) Text("Required", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 16.dp))
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
