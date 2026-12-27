@@ -55,9 +55,7 @@ fun WifiTab(
             }
         }
         if (showScannerControls) {
-            IconButton(onClick = { showAllDevices = true }) {
-                AppIcon("search", "Search connected devices")
-            }
+            AppIcon("search", "Search")
         }
     }
     if (showScanHelp) {
