@@ -40,7 +40,7 @@ fun ReferenceIpAddressListScreen() {
             context.startActivity(android.content.Intent.createChooser(intent, "Share IP Address List"))
         }
     }
-    Column(Modifier.fillMaxWidth().background(RefBg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RefLabel("Add IP Address", RefBlue)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = entry, ipAddressField = true, onValueChange = { entry = it }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("IP Address") }, placeholder = { Text("E.g. 192.168.1.10") })
