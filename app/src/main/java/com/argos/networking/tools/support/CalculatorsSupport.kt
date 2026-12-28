@@ -81,6 +81,16 @@ internal fun refRows(value: String): List<Pair<String, String>> {
     return rows
 }
 
+internal fun formatRefNumber(label: String, value: String, notation: String): String {
+    val numericLabels = setOf("Block Size", "Network Bits", "Host Bits", "Required Hosts", "Available Space",
+        "Usable Hosts", "Total Hosts", "Total Addresses", "Addresses", "Possible Networks", "Network Space",
+        "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices")
+    if (label !in numericLabels || !value.matches(Regex("\\d+"))) return value
+    val number = value.toLongOrNull() ?: return value
+    val locale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
+    return java.text.NumberFormat.getIntegerInstance(locale).format(number)
+}
+
 @Composable
 internal fun RefResult(title: String, value: String, compact: Boolean = false) {
     val rawRows = refRows(value)
@@ -126,15 +136,6 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val notation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
         .getString("number_notation", "international") ?: "international"
-    fun displayNumber(label: String, value: String): String {
-        val numericLabels = setOf("Block Size", "Network Bits", "Host Bits", "Required Hosts", "Available Space",
-            "Usable Hosts", "Total Hosts", "Total Addresses", "Addresses", "Possible Networks", "Network Space",
-            "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices")
-        if (label !in numericLabels || !value.matches(Regex("\\d+"))) return value
-        val number = value.toLongOrNull() ?: return value
-        val locale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
-        return java.text.NumberFormat.getIntegerInstance(locale).format(number)
-    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -162,7 +163,7 @@ internal fun RefResult(title: String, value: String, compact: Boolean = false) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(row.first, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(displayNumber(row.first, row.second), style = MaterialTheme.typography.bodyMedium)
+                            Text(formatRefNumber(row.first, row.second, notation), style = MaterialTheme.typography.bodyMedium)
                         }
                         IconButton(
                             onClick = {
@@ -239,7 +240,7 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
                 rows.forEachIndexed { index, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(row.first, modifier = Modifier.weight(1f))
-                        Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        Text(formatRefNumber(row.first, row.second, notation), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                     if (index < rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -252,6 +253,8 @@ internal fun RefVlsmSummary(address: String, prefixText: String, requirements: L
 internal fun RefSubnetResults(output: String) {
     val sections = output.split(Regex("(?m)(?=^#\\d+\\s)")).filter { it.trimStart().startsWith("#") }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val notation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     val needLines = output.lineSequence().filter { it.trim().startsWith("Need ") }.toList()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -329,6 +332,8 @@ internal fun RefSubnetResults(output: String) {
 internal fun RefFlsmResults(output: String) {
     val sections = output.split(Regex("(?m)(?=^#\\d+\\s)")).filter { it.trimStart().startsWith("#") }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val notation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Calculated Subnet(s):")
