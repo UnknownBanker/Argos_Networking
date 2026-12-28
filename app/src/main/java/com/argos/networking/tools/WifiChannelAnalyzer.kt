@@ -1,4 +1,6 @@
 package com.argos.networking
+
+import com.argos.networking.tools.support.formatRefNumber
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -41,6 +43,8 @@ import java.security.cert.X509Certificate
 @Composable
 fun WifiChannelAnalyzerScreen() {
     val context = LocalContext.current
+    val numberNotation = context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     var permitted by remember { mutableStateOf(hasWifiScanPermission(context)) }
     var entries by remember { mutableStateOf(emptyList<WifiChannelEntry>()) }
     var status by remember { mutableStateOf("Wi-Fi scan results require Location permission and Location services on many Android versions.") }
@@ -92,8 +96,8 @@ fun WifiChannelAnalyzerScreen() {
                 entries = result
                 status = when {
                     result.isEmpty() -> "No scan results available. Check Wi-Fi and Location settings, then retry."
-                    scanStarted -> "Found ${result.size} nearby access points."
-                    else -> "Showing ${result.size} cached access points. Android throttled the new scan request."
+                    scanStarted -> "Found ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} nearby access points."
+                    else -> "Showing ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} cached access points. Android throttled the new scan request."
                 }
                 loading = false
             }
@@ -109,7 +113,7 @@ fun WifiChannelAnalyzerScreen() {
             Text("BUSIEST CHANNELS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 channelCounts.take(4).forEach { (channel, count) ->
-                    QualityMetric("CH $channel", "$count APs", Modifier.weight(1f))
+                    QualityMetric("CH $channel", "${formatRefNumber("Access Points", count.toString(), numberNotation)} APs", Modifier.weight(1f))
                 }
             }
         }
