@@ -104,7 +104,7 @@ fun ReferenceVlsmScreen() {
                     onClick = { showSavedPlans = true },
                     enabled = savedPlans.isNotEmpty(),
                     modifier = Modifier.weight(1f)
-                ) { AppIcon("history", "Load saved VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Saved Plans (${savedPlans.size})") }
+                ) { AppIcon("history", "Load saved VLSM plan"); Spacer(Modifier.width(6.dp)); Text("Saved Plans (${formatRefNumber("Saved Plans", savedPlans.size.toString(), numberNotation)})") }
             }
             RefLabel("GROWTH ALLOWANCE", RefBlue)
             Text("Reserve additional capacity for future host growth.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
