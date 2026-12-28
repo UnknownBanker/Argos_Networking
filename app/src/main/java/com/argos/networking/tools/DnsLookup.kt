@@ -1,4 +1,8 @@
 package com.argos.networking
+
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import com.argos.networking.tools.support.formatRefNumber
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +28,9 @@ import java.util.Locale
 
 @Composable
 fun DnsLookupScreen() {
+    val context = LocalContext.current
+    val numberNotation = context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     var host by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("Enter a hostname or IP address and tap Lookup.") }
     var loading by remember { mutableStateOf(false) }
@@ -47,7 +54,7 @@ fun DnsLookupScreen() {
                         val addresses = InetAddress.getAllByName(query)
                         buildString {
                             appendLine("Host: $query")
-                            appendLine("Addresses found: ${addresses.size}")
+                            appendLine("Addresses found: ${formatRefNumber("DNS Addresses", addresses.size.toString(), numberNotation)}")
                             addresses.forEachIndexed { index, address ->
                                 appendLine("${index + 1}. ${address.hostAddress.substringBefore("%")}")
                                 val reverse = runCatching { address.canonicalHostName }.getOrNull()
