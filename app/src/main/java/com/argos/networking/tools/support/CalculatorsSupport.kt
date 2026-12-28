@@ -317,7 +317,7 @@ internal fun RefSubnetResults(output: String) {
                         fields.forEachIndexed { rowIndex, row ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(row.first, modifier = Modifier.weight(1f))
-                                Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                Text(formatRefNumber(row.first, row.second, notation), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                             }
                             if (rowIndex < fields.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
@@ -388,7 +388,7 @@ internal fun RefFlsmResults(output: String) {
                     fields.forEachIndexed { rowIndex, row ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(row.first, modifier = Modifier.weight(1f))
-                            Text(row.second, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(formatRefNumber(row.first, row.second, notation), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                         if (rowIndex < fields.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
