@@ -77,6 +77,7 @@ fun BluetoothTab(
     view: String = "radio",
     onPermissionChanged: () -> Unit
 ) {
+    val numberNotation = remember(ctx) { ctx.getSharedPreferences("argos_settings", Context.MODE_PRIVATE).getString("number_notation", "international") ?: "international" }
     var granted by remember {
         mutableStateOf(BtScanner.hasPermissions(ctx))
     }
@@ -170,7 +171,7 @@ fun BluetoothTab(
 
             when (view) {
                 "saved" -> {
-                    Text("Paired devices (${st.paired.size})", style = MaterialTheme.typography.titleSmall)
+                    Text("Paired devices (${formatRefNumber("Devices", st.paired.size.toString(), numberNotation)})", style = MaterialTheme.typography.titleSmall)
                     if (st.paired.isEmpty()) Result("No paired Bluetooth devices.")
                     st.paired.forEach { BtCard(it) }
                 }
@@ -188,7 +189,7 @@ fun BluetoothTab(
                                 try {
                                     val found = BtScanner.scan(ctx) { list -> st.nearby = list }
                                     st.nearby = found
-                                    st.status = "Done. Found ${found.size} devices."
+                                    st.status = "Done. Found ${formatRefNumber("Devices", found.size.toString(), numberNotation)} devices."
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
