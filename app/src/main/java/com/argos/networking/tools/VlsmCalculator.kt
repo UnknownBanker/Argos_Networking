@@ -21,6 +21,8 @@ fun ReferenceVlsmScreen() {
     var growthPercent by remember { mutableIntStateOf(0) }
     var output by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val numberNotation = context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     val savedPrefs = remember { context.getSharedPreferences("argos_vlsm_plans", android.content.Context.MODE_PRIVATE) }
     var savedPlans by remember { mutableStateOf(savedPrefs.getStringSet("plans", emptySet()).orEmpty().toList().sorted()) }
     var showSavedPlans by remember { mutableStateOf(false) }
@@ -79,7 +81,7 @@ fun ReferenceVlsmScreen() {
                                 InputChip(
                                     selected = false,
                                     onClick = { requirements = requirements.filterIndexed { i, _ -> i != index }; output = null },
-                                    label = { Text("${index + 1}. $hosts hosts") },
+                                    label = { Text("${index + 1}. ${formatRefNumber("Required Hosts", hosts, numberNotation)} hosts") },
                                     trailingIcon = { AppIcon("close", "Remove subnet ${index + 1}", Modifier.size(16.dp)) }
                                 )
                             }
@@ -117,7 +119,7 @@ fun ReferenceVlsmScreen() {
             }
             if (requirements.isNotEmpty() && growthPercent > 0) {
                 Text(
-                    "Adjusted host demand: ${effectiveRequirements.joinToString(" · ")}",
+                    "Adjusted host demand: ${effectiveRequirements.joinToString(" · ") { formatRefNumber("Required Hosts", it, numberNotation) }}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
