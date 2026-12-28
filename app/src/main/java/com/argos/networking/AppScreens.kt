@@ -1069,6 +1069,10 @@ fun Result(text: String) {
 @Composable
 fun ScanHistoryScreen() {
     val context = LocalContext.current
+    val numberNotation = remember(context) {
+        context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+            .getString("number_notation", "international") ?: "international"
+    }
     var records by remember { mutableStateOf(ScanHistory.load(context)) }
     val latest = records.getOrNull(0)
     val previous = records.getOrNull(1)
@@ -1085,9 +1089,9 @@ fun ScanHistoryScreen() {
             appendLine()
             appendLine("Scan ${index + 1}: ${record.network}")
             appendLine(java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.US).format(java.util.Date(record.timestamp)))
-            appendLine("Devices: ${record.devices.size}")
+            appendLine("Devices: ${formatRefNumber("Devices", record.devices.size.toString(), numberNotation)}")
             record.durationMs?.let { appendLine("Duration: ${formatScanDuration(it)}") }
-            record.hostsChecked?.let { appendLine("Hosts checked: $it") }
+            record.hostsChecked?.let { appendLine("Hosts checked: ${formatRefNumber("Hosts Checked", it.toString(), numberNotation)}") }
             record.scanMode?.let { appendLine("Scan mode: $it") }
             record.devices.forEach { device ->
                 appendLine("- ${NetLogic.fmt(device.ip)} | ${device.hostname ?: device.type} | MAC: ${device.mac ?: "Unavailable"} | Ports: ${device.openPorts.ifEmpty { listOf() }.joinToString().ifBlank { "None detected" }}")
@@ -1096,9 +1100,9 @@ fun ScanHistoryScreen() {
         if (comparisonAvailable) {
             appendLine()
             appendLine("Changes since previous scan:")
-            appendLine("New: ${added.size}")
+            appendLine("New: ${formatRefNumber("Devices", added.size.toString(), numberNotation)}")
             added.forEach { appendLine("+ ${NetLogic.fmt(it.ip)} | ${it.hostname ?: it.type}") }
-            appendLine("Missing: ${missing.size}")
+            appendLine("Missing: ${formatRefNumber("Devices", missing.size.toString(), numberNotation)}")
             missing.forEach { appendLine("- ${NetLogic.fmt(it.ip)} | ${it.hostname ?: it.type}") }
         }
     }
@@ -1204,19 +1208,19 @@ fun ScanHistoryScreen() {
                 Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Column(Modifier.padding(12.dp)) {
                         Text("NEW", style = MaterialTheme.typography.labelSmall)
-                        Text(added.size.toString(), style = MaterialTheme.typography.headlineMedium)
+                        Text(formatRefNumber("Devices", added.size.toString(), numberNotation), style = MaterialTheme.typography.headlineMedium)
                     }
                 }
                 Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                     Column(Modifier.padding(12.dp)) {
                         Text("MISSING", style = MaterialTheme.typography.labelSmall)
-                        Text(missing.size.toString(), style = MaterialTheme.typography.headlineMedium)
+                        Text(formatRefNumber("Devices", missing.size.toString(), numberNotation), style = MaterialTheme.typography.headlineMedium)
                     }
                 }
                 Card(Modifier.weight(1f)) {
                     Column(Modifier.padding(12.dp)) {
                         Text("CURRENT", style = MaterialTheme.typography.labelSmall)
-                        Text(latest!!.devices.size.toString(), style = MaterialTheme.typography.headlineMedium)
+                        Text(formatRefNumber("Devices", latest!!.devices.size.toString(), numberNotation), style = MaterialTheme.typography.headlineMedium)
                     }
                 }
             }
@@ -1250,9 +1254,9 @@ fun ScanHistoryScreen() {
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(record.network, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Devices found: ${record.devices.size}", style = MaterialTheme.typography.bodySmall)
+                            Text("Devices found: ${formatRefNumber("Devices", record.devices.size.toString(), numberNotation)}", style = MaterialTheme.typography.bodySmall)
                             record.durationMs?.let { Text("Duration: ${formatScanDuration(it)}", style = MaterialTheme.typography.bodySmall) }
-                            record.hostsChecked?.let { Text("Hosts checked: $it", style = MaterialTheme.typography.bodySmall) }
+                            record.hostsChecked?.let { Text("Hosts checked: ${formatRefNumber("Hosts Checked", it.toString(), numberNotation)}", style = MaterialTheme.typography.bodySmall) }
                             record.scanMode?.let { Text("Scan mode: $it", style = MaterialTheme.typography.bodySmall) }
                         }
                         TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide" else "View") }
