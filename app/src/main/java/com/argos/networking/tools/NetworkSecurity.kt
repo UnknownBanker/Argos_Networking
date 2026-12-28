@@ -1,4 +1,6 @@
 package com.argos.networking
+
+import com.argos.networking.tools.support.formatRefNumber
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
@@ -21,6 +23,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current.applicationContext
+    val numberNotation = context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     var reviewOnly by remember { mutableStateOf(false) }
     var expandedDevices by remember { mutableStateOf(emptySet<Long>()) }
 
@@ -56,27 +61,27 @@ fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("DEVICES", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    Text(devices.size.toString(), style = MaterialTheme.typography.headlineSmall)
+                    Text(formatRefNumber("Devices", devices.size.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("SERVICES", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    Text(totalFindings.toString(), style = MaterialTheme.typography.headlineSmall)
+                    Text(formatRefNumber("Services", totalFindings.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("NEEDS REVIEW", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    Text(reviewCount.toString(), style = MaterialTheme.typography.headlineSmall, color = if (reviewCount > 0) colors.error else colors.primary)
+                    Text(formatRefNumber("Needs Review", reviewCount.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall, color = if (reviewCount > 0) colors.error else colors.primary)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("$affectedCount devices have detected services · ${reviewDevices.size} need review · ${cautionDevices.size} have caution items")
-            Text("No common scanned ports found on ${devices.size - affectedCount} devices.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text("${formatRefNumber("Affected Devices", affectedCount.toString(), numberNotation)} devices have detected services · ${formatRefNumber("Needs Review", reviewDevices.size.toString(), numberNotation)} need review · ${formatRefNumber("Caution Devices", cautionDevices.size.toString(), numberNotation)} have caution items")
+            Text("No common scanned ports found on ${formatRefNumber("Unaffected Devices", (devices.size - affectedCount).toString(), numberNotation)} devices.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = !reviewOnly, onClick = { reviewOnly = false }, label = { Text("All devices") })
-        FilterChip(selected = reviewOnly, onClick = { reviewOnly = true }, label = { Text("Needs review (${reviewDevices.size})") })
+        FilterChip(selected = reviewOnly, onClick = { reviewOnly = true }, label = { Text("Needs review (${formatRefNumber("Needs Review", reviewDevices.size.toString(), numberNotation)})") })
     }
 
     val visibleDevices = devices.filter { device ->
