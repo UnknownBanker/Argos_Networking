@@ -86,9 +86,9 @@ internal fun formatRefNumber(label: String, value: String, notation: String): St
         "Usable Hosts", "Total Hosts", "Total Addresses", "Addresses", "Possible Networks", "Network Space",
         "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices",
         "Watched", "Online", "Offline", "Device Changes", "Latency Samples",
-        "Services", "Needs Review", "Affected Devices", "Caution Devices", "Unaffected Devices", "Access Points", "Saved Plans", "DNS Addresses", "Trusted", "Untrusted", "Unknown", "Device Groups", "Identified Devices", "Hosts Checked", "Open Ports")
+        "Services", "Needs Review", "Affected Devices", "Caution Devices", "Unaffected Devices", "Access Points", "Saved Plans", "DNS Addresses", "Trusted", "Untrusted", "Unknown", "Device Groups", "Identified Devices", "Hosts Checked", "Open Ports", "Total addresses", "/64 subnets")
     if (label !in numericLabels || !value.matches(Regex("\\d+"))) return value
-    val number = value.toLongOrNull() ?: return value
+    val number = runCatching { java.math.BigInteger(value) }.getOrNull() ?: return value
     val locale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
     return java.text.NumberFormat.getIntegerInstance(locale).format(number)
 }
