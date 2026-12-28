@@ -276,6 +276,10 @@ private fun shareNetworkMapPdf(context: Context, devices: List<Device>, lan: Loc
 fun NetworkMapScreen(devices: List<Device>) {
     val context = LocalContext.current.applicationContext
     val thisDeviceIcon = remember(context) { detectHostDeviceIcon(context) }
+    val numberNotation = remember(context) {
+        context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+            .getString("number_notation", "international") ?: "international"
+    }
     var lan by remember(context) { mutableStateOf<LocalNet?>(null) }
     LaunchedEffect(context) {
         while (isActive) {
@@ -349,7 +353,7 @@ fun NetworkMapScreen(devices: List<Device>) {
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val stats = listOf(
-            Triple("DEVICES", devices.size.toString(), "devices"),
+            Triple("DEVICES", formatRefNumber("Devices", devices.size.toString(), numberNotation), "devices"),
             Triple("GATEWAY", if (gateway == null) "Not found" else "Found", "wifi"),
             Triple("THIS DEVICE", if (devices.any { it.isSelf }) "Included" else "Not found", thisDeviceIcon)
         )
@@ -388,8 +392,9 @@ fun NetworkMapScreen(devices: List<Device>) {
 
     Spacer(Modifier.height(14.dp))
     Text("DEVICE TRUST", style = MaterialTheme.typography.labelMedium, color = colors.primary)
-    Text("Trusted: " + (trustCounts["Trusted"] ?: 0) + "  ·  Untrusted: " +
-        (trustCounts["Untrusted"] ?: 0) + "  ·  Unknown: " + (trustCounts["Unknown"] ?: 0),
+    Text("Trusted: " + formatRefNumber("Trusted", (trustCounts["Trusted"] ?: 0).toString(), numberNotation) + "  ·  Untrusted: " +
+        formatRefNumber("Untrusted", (trustCounts["Untrusted"] ?: 0).toString(), numberNotation) + "  ·  Unknown: " +
+        formatRefNumber("Unknown", (trustCounts["Unknown"] ?: 0).toString(), numberNotation),
         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("All", "Trusted", "Untrusted", "Unknown").chunked(2).forEach { options ->
@@ -432,7 +437,7 @@ fun NetworkMapScreen(devices: List<Device>) {
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("CONNECTED DEVICE GROUPS", style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant)
-            Text(filteredDevices.size.toString(), style = MaterialTheme.typography.labelMedium,
+            Text(formatRefNumber("Devices", filteredDevices.size.toString(), numberNotation), style = MaterialTheme.typography.labelMedium,
                 color = colors.primary)
         }
         Spacer(Modifier.height(8.dp))
@@ -460,7 +465,7 @@ fun NetworkMapScreen(devices: List<Device>) {
                                         Spacer(Modifier.size(8.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(category, style = MaterialTheme.typography.titleSmall)
-                                            Text(members.size.toString() + " device" +
+                                            Text(formatRefNumber("Devices", members.size.toString(), numberNotation) + " device" +
                                                 if (members.size == 1) "" else "s",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = colors.onSurfaceVariant)
@@ -496,8 +501,10 @@ fun NetworkMapScreen(devices: List<Device>) {
         label = { Text("Search name, IP, hostname or device type") },
         singleLine = true, modifier = Modifier.fillMaxWidth())
     Spacer(Modifier.height(4.dp))
-    Text("Showing " + filteredDevices.size + " of " + regularDevices.size +
-        " devices · " + identifiedCount + " identified · " + categoryCount + " groups",
+    Text("Showing " + formatRefNumber("Devices", filteredDevices.size.toString(), numberNotation) + " of " +
+        formatRefNumber("Devices", regularDevices.size.toString(), numberNotation) + " devices · " +
+        formatRefNumber("Identified Devices", identifiedCount.toString(), numberNotation) + " identified · " +
+        formatRefNumber("Device Groups", categoryCount.toString(), numberNotation) + " groups",
         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
