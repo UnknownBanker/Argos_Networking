@@ -594,7 +594,7 @@ fun WifiTab(
                 title = { Text("Scan History") },
                 text = {
                     Text(if (lastScanAtMillis != null) {
-                        "Last scan: ${scanTime ?: "Available"}\nDevices discovered: ${st.lastScanDeviceCount ?: devices.size}\nDuration: $durationLabel\nHosts checked: ${st.lastScanHostsChecked ?: 0}"
+                        "Last scan: ${scanTime ?: "Available"}\nDevices discovered: ${formatRefNumber("Devices", (st.lastScanDeviceCount ?: devices.size).toString(), numberNotation)}\nDuration: $durationLabel\nHosts checked: ${formatRefNumber("Hosts Checked", (st.lastScanHostsChecked ?: 0).toString(), numberNotation)}"
                     } else "No completed scan is available yet.")
                 },
                 confirmButton = {
@@ -606,8 +606,8 @@ fun WifiTab(
         if (devices.isNotEmpty()) {
             val report = buildString {
                 appendLine("Argos Network Scan Report")
-                appendLine("Devices found: ${devices.size}")
-                appendLine("Open ports: ${devices.sumOf { it.openPorts.size }}")
+                appendLine("Devices found: ${formatRefNumber("Devices", devices.size.toString(), numberNotation)}")
+                appendLine("Open ports: ${formatRefNumber("Open Ports", devices.sumOf { it.openPorts.size }.toString(), numberNotation)}")
                 appendLine()
                 devices.forEachIndexed { index, device ->
                     appendLine("Device ${index + 1}")
