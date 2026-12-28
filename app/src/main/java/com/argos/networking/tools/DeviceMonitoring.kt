@@ -1,5 +1,7 @@
 package com.argos.networking
 
+import com.argos.networking.tools.support.formatRefNumber
+
 import android.content.Context
 import androidx.core.content.edit
 import java.net.InetAddress
@@ -187,6 +189,8 @@ private suspend fun probeMonitoredHost(ip: Long): Pair<String, Long?> = withCont
 @Composable
 fun DeviceMonitoringScreen(devices: List<Device>) {
     val context = LocalContext.current.applicationContext
+    val numberNotation = context.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+        .getString("number_notation", "international") ?: "international"
     val initial = remember(context) { DeviceMonitorStore.load(context) }
     var watched by remember { mutableStateOf(initial.first) }
     var events by remember { mutableStateOf(initial.second) }
@@ -247,9 +251,9 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column { Text("WATCHED", style = MaterialTheme.typography.labelSmall); Text(watched.size.toString(), style = MaterialTheme.typography.headlineSmall) }
-                Column { Text("ONLINE", style = MaterialTheme.typography.labelSmall); Text(onlineCount.toString(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary) }
-                Column { Text("OFFLINE", style = MaterialTheme.typography.labelSmall); Text(offlineCount.toString(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.error) }
+                Column { Text("WATCHED", style = MaterialTheme.typography.labelSmall); Text(formatRefNumber("Watched", watched.size.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall) }
+                Column { Text("ONLINE", style = MaterialTheme.typography.labelSmall); Text(formatRefNumber("Online", onlineCount.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary) }
+                Column { Text("OFFLINE", style = MaterialTheme.typography.labelSmall); Text(formatRefNumber("Offline", offlineCount.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.error) }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -329,13 +333,13 @@ fun DeviceMonitoringScreen(devices: List<Device>) {
             Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(10.dp)) {
                     Text("DEVICE CHANGES", style = MaterialTheme.typography.labelSmall)
-                    Text(recentChanges.toString(), style = MaterialTheme.typography.headlineSmall)
+                    Text(formatRefNumber("Device Changes", recentChanges.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall)
                 }
             }
             Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(10.dp)) {
                     Text("LATENCY SAMPLES", style = MaterialTheme.typography.labelSmall)
-                    Text(latencySamples.toString(), style = MaterialTheme.typography.headlineSmall)
+                    Text(formatRefNumber("Latency Samples", latencySamples.toString(), numberNotation), style = MaterialTheme.typography.headlineSmall)
                 }
             }
         }
