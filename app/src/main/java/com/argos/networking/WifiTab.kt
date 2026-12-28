@@ -26,6 +26,10 @@ fun WifiTab(
     onAllowLocalNetwork: () -> Unit = {},
     onAllowLocation: () -> Unit
 ) {
+    val numberNotation = remember(ctx) {
+        ctx.getSharedPreferences("argos_settings", Context.MODE_PRIVATE)
+            .getString("number_notation", "international") ?: "international"
+    }
     var deviceQuery by remember { mutableStateOf("") }
     var deviceFilter by remember { mutableStateOf("All") }
     var trustFilter by remember { mutableStateOf("All") }
@@ -328,23 +332,23 @@ fun WifiTab(
                 Text("Last Scan · " + (if (lastScanAtMillis != null && android.text.format.DateUtils.isToday(lastScanAtMillis)) "Today" else scanTime ?: "Not scanned yet"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${devices.size} Devices discovered", style = MaterialTheme.typography.titleMedium)
+                Text("${formatRefNumber("Devices", devices.size.toString(), numberNotation)} Devices discovered", style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("Trusted", style = MaterialTheme.typography.bodySmall)
-                    Text(trustedCount.toString(), style = MaterialTheme.typography.titleLarge,
+                    Text(formatRefNumber("Trusted", trustedCount.toString(), numberNotation), style = MaterialTheme.typography.titleLarge,
                         color = Color(0xFF16A34A))
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Untrusted", style = MaterialTheme.typography.bodySmall)
-                    Text(untrustedCount.toString(), style = MaterialTheme.typography.titleLarge,
+                    Text(formatRefNumber("Untrusted", untrustedCount.toString(), numberNotation), style = MaterialTheme.typography.titleLarge,
                         color = Color(0xFFF97316))
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Unknown", style = MaterialTheme.typography.bodySmall)
-                    Text(unknownCount.toString(), style = MaterialTheme.typography.titleLarge,
+                    Text(formatRefNumber("Unknown", unknownCount.toString(), numberNotation), style = MaterialTheme.typography.titleLarge,
                         color = Color(0xFF64748B))
                 }
             }
@@ -362,7 +366,7 @@ fun WifiTab(
             }
             if (lastScanAtMillis != null && lastScanDurationMs != null) {
                 Spacer(Modifier.height(5.dp))
-                Text("Duration · $durationLabel    Hosts checked · ${st.lastScanHostsChecked ?: 0}",
+                Text("Duration · $durationLabel    Hosts checked · ${formatRefNumber("Hosts Checked", (st.lastScanHostsChecked ?: 0).toString(), numberNotation)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -389,13 +393,13 @@ fun WifiTab(
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(unknownCount.toString(), style = MaterialTheme.typography.titleLarge)
+                Text(formatRefNumber("Unknown", unknownCount.toString(), numberNotation), style = MaterialTheme.typography.titleLarge)
                 Text("Unknown Devices", style = MaterialTheme.typography.bodySmall)
                 Text("Devices requiring identification", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {
-                Text(devicesWithPorts.toString(), style = MaterialTheme.typography.titleLarge)
+                Text(formatRefNumber("Devices", devicesWithPorts.toString(), numberNotation), style = MaterialTheme.typography.titleLarge)
                 Text("Open Port Devices", style = MaterialTheme.typography.bodySmall)
                 Text("Devices with exposed services", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -403,7 +407,7 @@ fun WifiTab(
         }
         Spacer(Modifier.height(12.dp))
         Text("CONNECTED DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text("${devices.size} devices discovered", style = MaterialTheme.typography.bodySmall,
+        Text("${formatRefNumber("Devices", devices.size.toString(), numberNotation)} devices discovered", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         if (devices.isEmpty()) {
