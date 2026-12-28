@@ -14,6 +14,10 @@ fun Ipv6CalculatorScreen() {
     var input by remember { mutableStateOf("") }
     val result = remember(input) { Ipv6Logic.calculate(input) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val numberNotation = remember(context) {
+        context.getSharedPreferences("argos_settings", android.content.Context.MODE_PRIVATE)
+            .getString("number_notation", "international") ?: "international"
+    }
     Column(Modifier.fillMaxWidth()) {
         Text("IPv6 Calculator", style = MaterialTheme.typography.titleLarge)
         Text("IPv6 address, prefix, network range and address capacity.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -42,8 +46,8 @@ fun Ipv6CalculatorScreen() {
                 "Network: ${result.network}/${result.prefix}",
                 "First address: ${result.network}",
                 "Last address: ${result.last}",
-                "Total addresses: ${result.total}",
-                "/64 subnets: ${result.subnets64}",
+                "Total addresses: ${formatRefNumber("Total addresses", result.total, numberNotation)}",
+                "/64 subnets: ${formatRefNumber("/64 subnets", result.subnets64, numberNotation)}",
                 "Reverse DNS: ${result.reverse}"
             ).joinToString("\n")
             InfoCard("Address details") {
@@ -57,8 +61,8 @@ fun Ipv6CalculatorScreen() {
                 CopyableIpv6Detail("Network", "${result.network}/${result.prefix}")
                 CopyableIpv6Detail("First address", result.network)
                 CopyableIpv6Detail("Last address", result.last)
-                CopyableIpv6Detail("Total addresses", result.total)
-                CopyableIpv6Detail("/64 subnets", result.subnets64)
+                CopyableIpv6Detail("Total addresses", result.total, formatRefNumber("Total addresses", result.total, numberNotation))
+                CopyableIpv6Detail("/64 subnets", result.subnets64, formatRefNumber("/64 subnets", result.subnets64, numberNotation))
             }
             Spacer(Modifier.height(10.dp))
             InfoCard("Reverse DNS") { CopyableIpv6Detail("ip6.arpa", result.reverse) }
@@ -88,12 +92,12 @@ fun Ipv6CalculatorScreen() {
 }
 
 @Composable
-private fun CopyableIpv6Detail(label: String, value: String) {
+private fun CopyableIpv6Detail(label: String, value: String, displayValue: String = value) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.bodyMedium)
+            Text(displayValue, style = MaterialTheme.typography.bodyMedium)
         }
         IconButton(onClick = {
             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
