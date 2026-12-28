@@ -96,7 +96,7 @@ fun ReferenceSubnetScreen() {
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Usable Hosts")
-                        Text(values["Usable Hosts"] ?: values["Hosts"] ?: "—")
+                        Text(formatRefNumber("Usable Hosts", values["Usable Hosts"] ?: values["Hosts"] ?: "—", if (numberLocale == Locale("en", "IN")) "indian" else "international"))
                     }
                 }
             }
