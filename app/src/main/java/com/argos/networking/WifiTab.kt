@@ -277,7 +277,7 @@ fun WifiTab(
             LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
             Text(
                 if (st.progressTotal > 0) {
-                    "Hosts checked: ${st.progressCurrent} / ${st.progressTotal} · ${(progress * 100).toInt()}%"
+                    "Hosts checked: ${formatRefNumber("Hosts Checked", st.progressCurrent.toString(), numberNotation)} / ${formatRefNumber("Hosts Checked", st.progressTotal.toString(), numberNotation)} · ${(progress * 100).toInt()}%"
                 } else "Preparing device discovery...",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
