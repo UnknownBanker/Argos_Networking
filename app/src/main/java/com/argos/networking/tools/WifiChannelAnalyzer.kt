@@ -1,6 +1,5 @@
 package com.argos.networking
 
-import com.argos.networking.tools.support.formatRefNumber
 import android.Manifest
 import android.content.Context
 import android.os.Build
