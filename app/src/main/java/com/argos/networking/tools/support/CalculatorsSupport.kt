@@ -84,7 +84,8 @@ internal fun refRows(value: String): List<Pair<String, String>> {
 internal fun formatRefNumber(label: String, value: String, notation: String): String {
     val numericLabels = setOf("Block Size", "Network Bits", "Host Bits", "Required Hosts", "Available Space",
         "Usable Hosts", "Total Hosts", "Total Addresses", "Addresses", "Possible Networks", "Network Space",
-        "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices")
+        "Major Network Space", "Total Space Required", "Subnets Required", "IP Count", "Devices",
+        "Watched", "Online", "Offline", "Device Changes", "Latency Samples")
     if (label !in numericLabels || !value.matches(Regex("\\d+"))) return value
     val number = value.toLongOrNull() ?: return value
     val locale = if (notation == "indian") java.util.Locale("en", "IN") else java.util.Locale.US
