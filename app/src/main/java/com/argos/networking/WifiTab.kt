@@ -631,7 +631,7 @@ fun WifiTab(
                     val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText("Argos scan report", report))
                     Toast.makeText(ctx, "Scan report copied", Toast.LENGTH_SHORT).show()
-                }) { Text("Copy Report") }
+                }) { AppIcon("content_copy", "Copy Report") }
                 IconButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
@@ -639,7 +639,7 @@ fun WifiTab(
                         putExtra(Intent.EXTRA_TEXT, report)
                     }
                     ctx.startActivity(Intent.createChooser(intent, "Share scan report"))
-                }) { Text("Share Report") }
+                }) { AppIcon("share", "Share Report") }
             }
         }
         }
