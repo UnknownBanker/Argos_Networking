@@ -104,3 +104,65 @@ fun SkeletonInformationCards(count: Int = 4) {
         }
     }
 }
+
+
+@Composable
+fun SkeletonStatCard(modifier: Modifier = Modifier) {
+    Card(modifier.heightIn(min = 108.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SkeletonBlock(Modifier.fillMaxWidth(0.58f), 10.dp)
+            SkeletonBlock(Modifier.fillMaxWidth(0.42f), 28.dp)
+            SkeletonBlock(Modifier.fillMaxWidth(0.68f), 10.dp)
+        }
+    }
+}
+
+@Composable
+fun SkeletonHealthCheckRows(count: Int = 3) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(count) {
+            Card(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        SkeletonBlock(Modifier.fillMaxWidth(0.42f), 14.dp)
+                        SkeletonBlock(Modifier.fillMaxWidth(0.78f), 11.dp)
+                    }
+                    SkeletonBlock(Modifier.width(42.dp), 12.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SkeletonInfoTable(rows: Int = 5) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            repeat(rows) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    SkeletonBlock(Modifier.fillMaxWidth(0.28f), 11.dp)
+                    SkeletonBlock(Modifier.fillMaxWidth(0.42f), 11.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SkeletonSecurityOverview() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkeletonBlock(Modifier.fillMaxWidth(0.48f), 16.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(3) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        SkeletonBlock(Modifier.fillMaxWidth(0.72f), 10.dp)
+                        SkeletonBlock(Modifier.fillMaxWidth(0.58f), 22.dp)
+                    }
+                }
+            }
+            SkeletonBlock(Modifier.fillMaxWidth(0.94f), 11.dp)
+            SkeletonBlock(Modifier.fillMaxWidth(0.72f), 11.dp)
+        }
+    }
+}
