@@ -308,9 +308,7 @@ fun NetworkMapScreen(devices: List<Device>) {
             Text("BUILDING NETWORK MAP", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(10.dp))
-            SkeletonMetricRow(3)
-            Spacer(Modifier.height(10.dp))
-            SkeletonDeviceList(4)
+            SkeletonBlock(Modifier.fillMaxWidth().height(220.dp), 220.dp)
         } else {
             ToolEmptyState("No scan results yet.", "Open Network Discovery and run Network Scan first. Then come back here to see the map.")
         }
