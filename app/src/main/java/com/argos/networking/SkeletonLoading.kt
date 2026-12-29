@@ -15,28 +15,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun skeletonPulseAlpha(): Float {
+private fun skeletonShimmerBrush(): Brush {
     val transition = rememberInfiniteTransition(label = "argosSkeleton")
-    val alpha by transition.animateFloat(
-        initialValue = 0.32f,
-        targetValue = 0.72f,
-        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
-        label = "argosSkeletonAlpha"
+    val progress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1150), RepeatMode.Restart),
+        label = "argosSkeletonShimmer"
     )
-    return alpha
+    val base = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+    val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+    val startX = -360f + (progress * 720f)
+    return Brush.linearGradient(
+        colors = listOf(base, highlight, base),
+        start = Offset(startX, 0f),
+        end = Offset(startX + 360f, 90f)
+    )
 }
 
 @Composable
 fun SkeletonBlock(modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 14.dp) {
-    val alpha = skeletonPulseAlpha()
+    val shimmer = skeletonShimmerBrush()
     Box(
         modifier
             .height(height)
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.12f))
+            .background(shimmer)
     )
 }
 
