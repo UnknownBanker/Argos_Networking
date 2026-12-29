@@ -109,11 +109,10 @@ fun NetworkHealthScreen() {
         }
         Spacer(Modifier.height(10.dp))
         if (loading && result == null) {
-            ToolLoadingState("Checking network connection...")
+            Text("CHECKING NETWORK HEALTH", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
-            SkeletonMetricRow(3)
-            Spacer(Modifier.height(10.dp))
-            SkeletonInformationCards(3)
+            SkeletonInformationCards(4)
         }
         error?.let {
             Card(Modifier.fillMaxWidth()) {
