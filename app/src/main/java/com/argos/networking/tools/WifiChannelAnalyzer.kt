@@ -114,7 +114,7 @@ fun WifiChannelAnalyzerScreen() {
             Spacer(Modifier.height(8.dp))
             SkeletonDeviceList(4)
         } else {
-            if (loading) ToolLoadingState("Scanning for nearby Wi-Fi networks...")
+            if (loading || entries.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
             else if (entries.isEmpty() && status.startsWith("No scan results")) {
                 ToolEmptyState("No scan results available.", "Check Wi-Fi and Location settings, then retry.")
             } else {
