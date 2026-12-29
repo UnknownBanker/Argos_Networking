@@ -848,14 +848,12 @@ fun HomeScreen(devices: List<Device>, onDevices: (List<Device>) -> Unit, onNavig
         }
     }
     Spacer(Modifier.height(12.dp))
-    if (NetworkScanManager.ui.scanning && devices.isEmpty()) {
-        Text("DISCOVERING NETWORK DEVICES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(8.dp))
-        SkeletonMetricRow()
-        Spacer(Modifier.height(10.dp))
-        SkeletonDeviceList(3)
-    } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val waitingForFirstScanResults = NetworkScanManager.ui.scanning && devices.isEmpty()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (waitingForFirstScanResults) {
+            SkeletonStatCard(Modifier.weight(1f))
+            SkeletonStatCard(Modifier.weight(1f))
+        } else {
             StatCard("DEVICES", devices.size.toString(), "Latest scan", Modifier.weight(1f), MaterialTheme.colorScheme.secondary)
             StatCard("OPEN PORTS", openPorts.toString(), "Detected", Modifier.weight(1f), MaterialTheme.colorScheme.tertiary)
         }
