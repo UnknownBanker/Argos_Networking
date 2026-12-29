@@ -64,48 +64,62 @@ fun WifiChannelAnalyzerScreen() {
             loading = true
             status = "Scanning for nearby Wi-Fi networks..."
             scope.launch {
-                val scanResult = withContext(Dispatchers.IO) {
-                    val fineLocationGranted = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                    val nearbyWifiGranted = Build.VERSION.SDK_INT < 33 ||
-                        ContextCompat.checkSelfPermission(
-                            context, Manifest.permission.NEARBY_WIFI_DEVICES
+                try {
+                    val scanResult = withContext(Dispatchers.IO) {
+                        val fineLocationGranted = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.ACCESS_FINE_LOCATION
                         ) == PackageManager.PERMISSION_GRANTED
-                    if (!fineLocationGranted || !nearbyWifiGranted) return@withContext false to emptyList()
-                    try {
-                        val manager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                        val scanStarted = manager.startScan()
-                        if (scanStarted) delay(1800)
-                        val cachedResults = manager.scanResults.map { scan ->
-                            val frequency = scan.frequency
-                            val (channel, band) = wifiChannel(frequency)
-                            WifiChannelEntry(scan.SSID.ifBlank { "(Hidden network)" }, scan.BSSID ?: "Unavailable", frequency, channel, scan.level, band)
-                        }.sortedByDescending { it.rssi }
-                        scanStarted to cachedResults
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: SecurityException) {
-                        false to emptyList()
-                    } catch (_: Exception) {
-                        false to emptyList()
+                        val nearbyWifiGranted = Build.VERSION.SDK_INT < 33 ||
+                            ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.NEARBY_WIFI_DEVICES
+                            ) == PackageManager.PERMISSION_GRANTED
+                        if (!fineLocationGranted || !nearbyWifiGranted) return@withContext false to emptyList()
+                        try {
+                            val manager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                            val scanStarted = manager.startScan()
+                            if (scanStarted) delay(1800)
+                            val cachedResults = manager.scanResults.map { scan ->
+                                val frequency = scan.frequency
+                                val (channel, band) = wifiChannel(frequency)
+                                WifiChannelEntry(scan.SSID.ifBlank { "(Hidden network)" }, scan.BSSID ?: "Unavailable", frequency, channel, scan.level, band)
+                            }.sortedByDescending { it.rssi }
+                            scanStarted to cachedResults
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: SecurityException) {
+                            false to emptyList()
+                        } catch (_: Exception) {
+                            false to emptyList()
+                        }
                     }
+                    val (scanStarted, result) = scanResult
+                    entries = result
+                    status = when {
+                        result.isEmpty() -> "No scan results available. Check Wi-Fi and Location settings, then retry."
+                        scanStarted -> "Found ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} nearby access points."
+                        else -> "Showing ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} cached access points. Android throttled the new scan request."
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = "Wi-Fi scan failed: ${e.message ?: e.javaClass.simpleName}"
+                } finally {
+                    loading = false
                 }
-                val (scanStarted, result) = scanResult
-                entries = result
-                status = when {
-                    result.isEmpty() -> "No scan results available. Check Wi-Fi and Location settings, then retry."
-                    scanStarted -> "Found ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} nearby access points."
-                    else -> "Showing ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} cached access points. Android throttled the new scan request."
-                }
-                loading = false
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Scanning..." else "Refresh Wi-Fi Scan") }
-        if (loading) ToolLoadingState("Scanning for nearby Wi-Fi networks...")
-        else if (entries.isEmpty() && status.startsWith("No scan results")) {
-            ToolEmptyState("No scan results available.", "Check Wi-Fi and Location settings, then retry.")
+        if (loading && entries.isEmpty()) {
+            Text("DISCOVERING ACCESS POINTS", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            SkeletonDeviceList(4)
         } else {
-            Text(status, style = MaterialTheme.typography.bodySmall)
+            if (loading) ToolLoadingState("Scanning for nearby Wi-Fi networks...")
+            else if (entries.isEmpty() && status.startsWith("No scan results")) {
+                ToolEmptyState("No scan results available.", "Check Wi-Fi and Location settings, then retry.")
+            } else {
+                Text(status, style = MaterialTheme.typography.bodySmall)
+            }
         }
         val channelCounts = entries.groupingBy { it.channel }.eachCount().toList().sortedByDescending { it.second }
         if (channelCounts.isNotEmpty()) {
