@@ -278,8 +278,7 @@ fun ScannerScreen(
         if (pendingBluetoothScan) {
             pendingBluetoothScan = false
             bt.scanning = true
-            bt.nearby = emptyList()
-            bt.status = "Scanning for 12 seconds..."
+            bt.status = "Refreshing nearby devices..."
             try {
                 bt.paired = withContext(Dispatchers.IO) { BtScanner.paired(ctx) }
                 val found = BtScanner.scan(ctx) { list -> bt.nearby = list }
