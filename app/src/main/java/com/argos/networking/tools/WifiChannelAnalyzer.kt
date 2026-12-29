@@ -93,8 +93,9 @@ fun WifiChannelAnalyzerScreen() {
                         }
                     }
                     val (scanStarted, result) = scanResult
-                    entries = result
+                    if (result.isNotEmpty()) entries = result
                     status = when {
+                        result.isEmpty() && entries.isNotEmpty() -> "Refresh returned no new results. Showing the previous ${formatRefNumber("Access Points", entries.size.toString(), numberNotation)} access points."
                         result.isEmpty() -> "No scan results available. Check Wi-Fi and Location settings, then retry."
                         scanStarted -> "Found ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} nearby access points."
                         else -> "Showing ${formatRefNumber("Access Points", result.size.toString(), numberNotation)} cached access points. Android throttled the new scan request."
