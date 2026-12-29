@@ -183,7 +183,6 @@ fun BluetoothTab(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             st.scanning = true
-                            st.nearby = emptyList()
                             st.status = "Scanning for 12 seconds..."
                             scope.launch {
                                 try {
