@@ -112,7 +112,26 @@ fun NetworkHealthScreen() {
             Text("CHECKING NETWORK HEALTH", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
-            SkeletonInformationCards(4)
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBlock(Modifier.fillMaxWidth(0.34f), 11.dp)
+                    SkeletonBlock(Modifier.fillMaxWidth(0.78f), 18.dp)
+                    SkeletonBlock(Modifier.fillMaxWidth(0.52f), 11.dp)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("CONNECTIVITY CHECKS", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            SkeletonHealthCheckRows(3)
+            Spacer(Modifier.height(12.dp))
+            Text("NETWORK DETAILS", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            SkeletonInfoTable(5)
         }
         error?.let {
             Card(Modifier.fillMaxWidth()) {
