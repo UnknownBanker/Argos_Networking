@@ -37,7 +37,7 @@ fun NetworkSecurityScreen(devices: List<Device>, onScanAgain: () -> Unit) {
         if (NetworkScanManager.ui.scanning) {
             Text("ANALYZING NETWORK EXPOSURE", style = MaterialTheme.typography.labelMedium, color = colors.primary)
             Spacer(Modifier.height(10.dp))
-            SkeletonMetricRow(3)
+            SkeletonSecurityOverview()
             Spacer(Modifier.height(10.dp))
             SkeletonDeviceList(3)
         } else {
